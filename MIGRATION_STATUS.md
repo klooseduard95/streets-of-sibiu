@@ -2,6 +2,8 @@
 
 Plan: `MIGRATION_PLAN.md` (audit approved 2026-10-15; all §9 recommendations accepted).
 
+**Update 2026-12-08: Delivery 4 (branch `d4-fixes-and-levels`) is implemented — see `DELIVERY_D4.md`. Fixes from the phone demo (touch aim mirrored vertically; controls off-screen on the right), Phase 9 (ghost, manhole spawner, King Rotta), Phase 10 (procedural levels 1–8, warps, barricades, exit, garbage bin), Phase 11 (upgrade window and all reward pools) and the Phase 12 death/win screens with real statistics. 161 tests, 0 failures. The team now tests on a physical Android phone. Final presentation of the complete app: 2026-12-23.**
+
 **Update 2026-11-06: Delivery 3 (weapons, bullets, inventory, interaction, consumables, navigation, basic enemies; branch `d3-weapons-inventory-enemies`) is implemented — see `DELIVERY_D3.md`. 152 tests, 0 failures.** Delivery 2 (dash, parry, ghost trail, damage; branch `d2-dash-parry-ghost-trail`) is implemented — see `DELIVERY_D2.md`. 101 tests, 0 failures.**
 
 **Overall state (2026-10-15): Phases 0–4 are done, and Delivery 1 (menu + start of the game) is ready (see `DELIVERY_D1.md`). Physical-device testing is deferred (no Android phone available; the emulator and desktop are used instead). The migration is NOT complete.** No gameplay has been ported yet.
@@ -18,7 +20,12 @@ Next delivery: **D1 on Wednesday 2026-10-21, morning** (your deadline): the main
 | D1 (Phase 5 walking subset + Phase 12 menu subset) | **Ready** (2026-10-15): menu, tutorial, options, centred music, level-1 start, walking verified against Godot, HUD, pause |
 | 5 (rest), 6 | **Done** (D2) |
 | 7, 8 | **Done** (D3): weapons, bullets, inventory, interaction, consumables, HUD ammo; navigation and basic enemies. Ghost/marshmallow are Phase 9 |
-| 9–14 | Not started |
+| 9 | **Done** (D4): ghost buff orbs (no-op buff preserved: `dmgMult` is an int), manhole spawner (1–3 rats/pigeons now and every 10 s), King Rotta (volleys, charge, phase 2 at ≤ 1000 hp with 6 rats) |
+| 10 | **Done** (D4): generator port of `Module.gd`; 10 000 seeded levels per depth: no overlaps, exactly one exit, every door linked or barricaded; room instances with enemies from spawn nodes, warps with fades, doors locked while enemies live, barricade cones, exit manhole, garbage bin, level 1→8→win |
+| 11 | **Done** (D4): upgrade window (3 cards, pauses, 0.3 s fades), every reward pool, exit-room reward sequence per level, room rewards (small/big), consumable bin once |
+| 12 | **Mostly done** (D4): death and win screens with statistics, pause statistics, retry. **Open:** CRT shader ("Cool thingo") |
+| 13 | **Partly**: edge-to-edge/cutout-safe layout, immersive mode with the platform API. **Open:** release APK with R8, 30-minute session, performance in the largest room |
+| 14 | **Open**: checklist playthrough on the team's phone (levels 1–8) before 2026-12-23 |
 
 ---
 
@@ -261,11 +268,11 @@ Environment: macOS, Gradle JVM = Android Studio JBR 25.0.3 (`JAVA_HOME="/Applica
 
 ## Remaining work
 
-1. **Physical device (deferred):** when an Android phone is available, run `./gradlew :app:installDebug` and repeat the Phase 1 device checks.
-2. Answer open questions O1–O3.
-3. Optional before Wednesday: the "Cool thingo" CRT shader (lower priority than walking, as agreed).
-4. **D2 (2026-11-04):** rest of Phase 5 and Phase 6 (dash with the D-B2 fix, parry, ghost trail), level generation can start in parallel.
-5. Phases 7–14 as in the plan (delivery mapping in plan §10).
+(Updated 2026-12-08; final presentation 2026-12-23.)
+1. Feedback from the 2026-12-09 presentation on the phone (aim, control layout, difficulty).
+2. CRT shader on the main menu ("Cool thingo").
+3. Phase 13: release APK (R8 keep rules), 30-minute session without crash, frame time in the largest room with many enemies.
+4. Phase 14: full playthrough checklist (levels 1–8, every weapon, dash, parry, consumable) on the team's phone; record pass/fail per §3 row.
 
 ## Known differences (register)
 
@@ -282,6 +289,12 @@ Environment: macOS, Gradle JVM = Android Studio JBR 25.0.3 (`JAVA_HOME="/Applica
 | D19 | Parry CHARGE tint `(2, 0.5, 0.5)` is overbright in Godot; libGDX's `SpriteBatch` colour clamps to 1, so red is capped (R8) | SpriteBatch limitation | accepted (shader if wanted later) |
 | D20 | Player sounds (dash, parry, death) play non-positionally at the SFX volume; the original uses `AudioStreamPlayer2D` centred on the player | Listener is at the player anyway | accepted |
 | D21 | Enemy and weapon sounds play non-positionally at the SFX volume | Same as D20 | accepted |
+| D23 | Touch aim shows a crosshair while the right half is held (the original relies on the mouse cursor, which a phone does not have) | Usability on touch screens | added (D4) |
+| D24 | Touch controls are anchored to the visible safe area (system bars, display cutout), not fixed at 1920-px coordinates | Phones with notches or 3-button navigation hid the right-hand buttons | added (D4) |
+| D25 | Upgrade card titles are coloured but not bold/underlined (the original uses BBCode `[b][u]`); the hover style is a plain white border instead of a blended 60-px border | libGDX labels have no BBCode | accepted (D4) |
+| D26 | Each room runs in its own local coordinates; ground items stay in the room where they were dropped | Equivalent: only one room is ever in the tree, and rooms never overlap | accepted (D4) |
+| D27 | Manhole minions spawn exactly at the rolled point (the original adds a further 1–5 px random offset) | Negligible | accepted (D4) |
+| D28 | ModuleBox overlap during generation is strict (touching boxes do not count as overlapping) | Door geometry leaves gaps between neighbouring boxes, so this case does not arise in practice | accepted (D4) |
 | D22 | Enemy/player/projectile overlaps use exact geometry (circles, capsules, rotated rectangles) but are evaluated at the start of each physics tick like Godot's area signals; the order of simultaneous `body_entered` events between hitbox and body follows V7 only for the usual case | Not all V7 trials reproduced | accepted |
 | D17 | Level start: the fade-in is not delayed by level generation frames (the original generates behind the black screen for a few frames) | D1 has no level generation yet | temporary (Phase 10) |
 | D14 | When the camera's x position is exactly on a half pixel, some texels are picked one pixel to the side compared with Godot's Forward+ renderer (34/40 static reference views identical; the rest differ by 1-px texel shifts, layout identical) | Renderer rasterisation detail; in-game the camera moves through sub-pixel positions continuously | accepted (Phase 4) |

@@ -887,3 +887,12 @@ You deliver every two weeks; the first deadline is next week. Each delivery is a
 | D5 | 2026-12-17 | 11, 12 | Upgrades, rewards, consumables; menus, settings, pause, death/win, music and SFX, CRT shader: the full game loop |
 | D6 | 2027-01-14 | 13, 14 | Android hardening, release build, full validation against Godot; **needs a physical Android device** |
 
+### 10.1 Revised schedule — 2026-12-08
+
+D4 slipped (no work between 2026-11-06 and 2026-12-08). The team now tests on a physical Android phone, presents again on 2026-12-09 and presents the complete app on **2026-12-23**. D4 and D5 were merged into one push:
+
+| Delivery | Date | Scope | State |
+|---|---|---|---|
+| D4 | 2026-12-09 | Phone fixes (aim, controls), Phases 9, 10, 11 and the Phase 12 end screens | **done 2026-12-08** (`DELIVERY_D4.md`) |
+| Final | 2026-12-23 | Feedback from 2026-12-09, CRT shader, Phase 13 (release APK, lifecycle, performance), Phase 14 checklist on the team's phone | open; code freeze 2026-12-22 |
+

@@ -70,7 +70,12 @@ class EnemySystem(val runtime: GameRuntime, val player: Player) {
         private set
     var query = NavQuery(NavMesh(emptyList()))
         private set
+    var onEnemyCountChanged: (Int) -> Unit = {}
     var enemyCount = 0
+        set(value) {
+            field = value
+            onEnemyCountChanged(value)
+        }
     var shapeWidth = 20.0
     var shapeHeight = 20.0
     var onEnemySound: (EnemyType, Long) -> Unit = { _, _ -> }
@@ -84,14 +89,21 @@ class EnemySystem(val runtime: GameRuntime, val player: Player) {
         player.body.owner = player
         enemies.clear()
         projectiles.clear()
+        resetCount()
+    }
+
+    private fun resetCount() {
+        val listener = onEnemyCountChanged
+        onEnemyCountChanged = {}
         enemyCount = 0
+        onEnemyCountChanged = listener
     }
 
     fun spawn(type: EnemyType, level: Int, spawnPos: Vec2?): Enemy {
         val enemy = Enemy(type, this, Enemy.statsFor(type), level, spawnPos)
         runtime.callDeferred {
             enemies += enemy
-            world.dynamicBodies += enemy.collider
+            enemy.collider?.let { world.dynamicBodies += it }
         }
         return enemy
     }
@@ -103,16 +115,14 @@ class EnemySystem(val runtime: GameRuntime, val player: Player) {
             val type = table.weightedTypes[random.randiRange(0, table.weightedTypes.size - 1)]
             val angle = Math.toRadians(random.randiRange(0, 359).toDouble())
             val pos = Vec2(position.x + (radius * cos(angle)).toFloat(), position.y + (radius * sin(angle)).toFloat())
-            if (type == EnemyType.RAT || type == EnemyType.PIGEON || type == EnemyType.THIEF || type == EnemyType.CRIMINAL) {
-                spawn(type, level, pos)
-            }
+            spawn(type, level, pos)
         }
     }
 
     fun remove(enemy: Enemy) {
         enemy.free()
         enemies -= enemy
-        world.dynamicBodies.remove(enemy.collider)
+        enemy.collider?.let { world.dynamicBodies.remove(it) }
     }
 
     fun spawnProjectile(params: AttackParams, angle: Double, damage: Double, from: Vec2) {
@@ -121,13 +131,13 @@ class EnemySystem(val runtime: GameRuntime, val player: Player) {
     }
 
     val bulletTargets: List<BulletTarget>
-        get() = enemies.flatMap { listOf(hitboxOf(it), bodyOf(it)) }
+        get() = enemies.flatMap { if (it.shape.bodyRadius != null) listOf(hitboxOf(it), bodyOf(it)) else listOf(hitboxOf(it)) }
 
     private val hitboxes = HashMap<Enemy, BulletTarget>()
     private val bodies = HashMap<Enemy, BulletTarget>()
 
-    private fun hitboxOf(e: Enemy) = hitboxes.getOrPut(e) { CircleTarget(e, TargetKind.ENEMY_HITBOX, 27.0) }
-    private fun bodyOf(e: Enemy) = bodies.getOrPut(e) { CircleTarget(e, TargetKind.ENEMY_BODY, 10.0) }
+    private fun hitboxOf(e: Enemy) = hitboxes.getOrPut(e) { CircleTarget(e, TargetKind.ENEMY_HITBOX, e.shape.hitboxRadius) }
+    private fun bodyOf(e: Enemy) = bodies.getOrPut(e) { CircleTarget(e, TargetKind.ENEMY_BODY, e.shape.bodyRadius ?: 10.0) }
 
     private class CircleTarget(val enemy: Enemy, override val kind: TargetKind, val baseRadius: Double) : BulletTarget {
         override fun overlapsCapsule(ax: Double, ay: Double, bx: Double, by: Double, radius: Double): Boolean {
@@ -177,6 +187,19 @@ class EnemySystem(val runtime: GameRuntime, val player: Player) {
         for (projectile in projectiles.toList()) {
             if (projectile.isFreed) continue
             val hitsPlayer = projectileOverlapsPlayer(projectile)
+            if (projectile.params.isSupport) {
+                val hit = enemies.any { e ->
+                    e.isBasic && !e.isFreed && run {
+                        val dx = e.position.x - projectile.x
+                        val dy = e.position.y - projectile.y
+                        sqrt(dx * dx + dy * dy) <= 10.0 * e.sizeModifier + projectile.params.kind.width / 2
+                    }
+                }
+                if (hit) {
+                    projectile.free()
+                    continue
+                }
+            }
             if (hitsPlayer && !projectile.insidePlayer) {
                 projectile.insidePlayer = true
                 if (!projectile.params.isSupport) {

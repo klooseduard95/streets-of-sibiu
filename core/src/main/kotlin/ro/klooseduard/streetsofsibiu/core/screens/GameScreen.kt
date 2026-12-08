@@ -19,6 +19,7 @@ import ro.klooseduard.streetsofsibiu.core.StreetsOfSibiuGame
 import ro.klooseduard.streetsofsibiu.core.input.AimInput
 import ro.klooseduard.streetsofsibiu.core.input.KeyboardInput
 import ro.klooseduard.streetsofsibiu.core.input.TouchStick
+import ro.klooseduard.streetsofsibiu.core.platform.SafeArea
 import ro.klooseduard.streetsofsibiu.core.render.GodotView
 import ro.klooseduard.streetsofsibiu.core.render.PaddedTileAtlas
 import ro.klooseduard.streetsofsibiu.core.render.RoomRenderer
@@ -58,6 +59,19 @@ import ro.klooseduard.streetsofsibiu.logic.world.Player
 import ro.klooseduard.streetsofsibiu.logic.world.PlayerSound
 import ro.klooseduard.streetsofsibiu.logic.world.Rgba
 import ro.klooseduard.streetsofsibiu.logic.world.RoomCollision
+import ro.klooseduard.streetsofsibiu.logic.world.Level
+import ro.klooseduard.streetsofsibiu.logic.world.LevelDoor
+import ro.klooseduard.streetsofsibiu.logic.world.LevelGenerator
+import ro.klooseduard.streetsofsibiu.logic.world.LevelRoom
+import ro.klooseduard.streetsofsibiu.logic.world.RoomInstance
+import ro.klooseduard.streetsofsibiu.logic.data.LevelRules
+import ro.klooseduard.streetsofsibiu.logic.data.RewardPool
+import ro.klooseduard.streetsofsibiu.logic.data.UpgradeCard
+import ro.klooseduard.streetsofsibiu.logic.data.UpgradePools
+import ro.klooseduard.streetsofsibiu.logic.runtime.ProcessMode
+import ro.klooseduard.streetsofsibiu.core.ui.UpgradeWindow
+import ro.klooseduard.streetsofsibiu.core.ui.DeathView
+import ro.klooseduard.streetsofsibiu.logic.world.PlayerStatsText
 
 class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private val view = GodotView()
@@ -74,7 +88,21 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private val mainBackground = SceneNode()
     private val player = Player(Vec2(996f, 545f), runtime, mainBackground)
     private val camera = CameraRig()
-    private val enemies = EnemySystem(runtime, player)
+    private val generator = LevelGenerator(runtime.random)
+    private var level: Level? = null
+    private val instances = LinkedHashMap<LevelRoom, RoomInstance>()
+    private var active: RoomInstance? = null
+    private val enemies: EnemySystem get() = active?.enemies ?: idleEnemies
+    private val idleEnemies = EnemySystem(runtime, player)
+    private var canWarp = true
+    private var warping = false
+    private val rewardQueue = ArrayDeque<Pair<RewardPool, (() -> Unit)?>>()
+    private var rewardShowing = false
+    private var rewardAfter: (() -> Unit)? = null
+    private val uiNode = SceneNode(ProcessMode.ALWAYS)
+    private val upgradeWindow = UpgradeWindow(game.ui, game::texture, ::chooseUpgrade)
+    private val deathView = DeathView(game.ui, onRetry = { Gdx.app.postRunnable { game.showGame() } }, onMainMenu = ::toMainMenu)
+    private var ended = false
     private val enemyRegions = HashMap<EnemyType, Array<TextureRegion>>()
     private val projectileRegions = HashMap<String, TextureRegion>()
     private var room: RoomDef? = null
@@ -92,6 +120,8 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private var parryButton: Actor? = null
     private var reloadButton: Actor? = null
     private var interactButton: Actor? = null
+    private var pauseButton: Actor? = null
+    private val crosshair: Texture
     private val settingsView: SettingsView = SettingsView(game.ui, game.texture("menu.png"), game.buses, game.music::applyVolumes) { hideSettings() }
     private val pauseView: PauseView = PauseView(game.ui, onResume = ::resumeFromPause, onSettings = { settingsView.isVisible = true }, onMainMenu = ::toMainMenu)
     private val stick = TouchStick(actions, stage.viewport)
@@ -108,19 +138,29 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         }
         rangedRegion = flipped(game.texture(RANGED_TEXTURE))
         circle = Texture(Pixmap(128, 128, Pixmap.Format.RGBA8888).apply { setColor(Color.WHITE); fillCircle(64, 64, 63) })
+        crosshair = Texture(Pixmap(64, 64, Pixmap.Format.RGBA8888).apply {
+            setColor(Color.WHITE)
+            for (r in 26..29) drawCircle(32, 32, r)
+            fillRectangle(30, 4, 4, 18); fillRectangle(30, 42, 4, 18)
+            fillRectangle(4, 30, 18, 4); fillRectangle(42, 30, 18, 4)
+            fillCircle(32, 32, 3)
+        }).apply { setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear) }
 
         stage.addActor(blackScreen)
         stage.addActor(hud)
         stage.addActor(interactLabel)
+        stage.addActor(upgradeWindow)
         pauseView.isVisible = false
         settingsView.isVisible = false
         stage.addActor(pauseView)
+        stage.addActor(deathView)
         stage.addActor(settingsView)
         if (Gdx.app.type == Application.ApplicationType.Android) {
-            stage.addActor(game.ui.godotDefaultButton("II", 32).apply {
+            pauseButton = game.ui.godotDefaultButton("II", 32).apply {
                 godotBounds(1820f, 20f, 80f, 80f)
                 addListener(object : ChangeListener() { override fun changed(event: ChangeEvent?, actor: Actor?) = togglePause() })
-            })
+            }
+            stage.addActor(pauseButton)
         }
         if (Gdx.app.type == Application.ApplicationType.Android) addActionButtons()
         game.devDash?.let { player.selectedDash = DashType.valueOf(it.uppercase()) }
@@ -128,9 +168,9 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         player.mousePosition = ::aimWorldPosition
         player.onSound = ::playPlayerSound
         player.onStatsChanged = ::updateHealthUi
+        player.onDeathAnimationFinished = { showEndScreen(currentLevel, isWin = false) }
         player.onWeaponSound = game::playSfx
         player.bullets.targets = { enemies.bulletTargets }
-        enemies.onEnemySound = ::playEnemySound
         player.inventory.onChanged = ::refreshInventory
         game.devItems?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.forEach { id ->
             Weapons.all.firstOrNull { it.id == id || it.name.equals(id, ignoreCase = true) }?.let(player.inventory::addItem)
@@ -140,6 +180,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
 
         camera.enterTree()
         camera.update(player.position, TICK)
+        game.devLevel?.toIntOrNull()?.let { currentLevel = (it - 1).coerceIn(0, LevelRules.LEVEL_COUNT - 1) }
         finishLevel()
     }
 
@@ -148,6 +189,18 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         parryButton = actionButton("PARRY", Action.PARRY, 1500f, 820f, 150f)
         reloadButton = actionButton("R", Action.RELOAD, 1320f, 840f, 120f)
         interactButton = actionButton("E", Action.INTERACT, 1180f, 840f, 120f)
+    }
+
+    private fun layoutControls() {
+        val safe = SafeArea.inView(stage.viewport, Gdx.graphics.width, Gdx.graphics.height, UiKit.VIEW_W, UiKit.VIEW_H)
+        val r = safe.right - CONTROL_MARGIN
+        val b = safe.bottom - CONTROL_MARGIN
+        pauseButton?.godotBounds(r - 80f, safe.top + CONTROL_MARGIN, 80f, 80f)
+        dashButton?.godotBounds(r - 180f, b - 300f, 180f, 180f)
+        parryButton?.godotBounds(r - 380f, b - 190f, 150f, 150f)
+        reloadButton?.godotBounds(r - 560f, b - 160f, 120f, 120f)
+        interactButton?.godotBounds(r - 700f, b - 160f, 120f, 120f)
+        hud.x = safe.left
     }
 
     private fun actionButton(text: String, action: Action, x: Float, y: Float, size: Float): Actor =
@@ -178,8 +231,22 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         },
     )
 
+    private fun showEndScreen(levelNumber: Int, isWin: Boolean) {
+        if (ended) return
+        ended = true
+        runtime.paused = true
+        deathView.setup(PlayerStatsText.format(player, levelNumber), isWin)
+        deathView.panelAlpha = 0f
+        runtime.createTween(uiNode).setTrans(TransitionType.SINE)
+            .tweenProperty({ deathView.panelAlpha.toDouble() }, { deathView.panelAlpha = it.toFloat() }, 1.0, 1.0)
+    }
+
     private fun finishLevel() {
         currentLevel++
+        if (currentLevel > LevelRules.LEVEL_COUNT) {
+            showEndScreen(LevelRules.LEVEL_COUNT, isWin = true)
+            return
+        }
         val tween = runtime.createTween(mainBackground)
         tween.tweenProperty({ blackAlpha }, { blackAlpha = it }, 1.0, 0.25)
         tween.onFinished { generateLevel() }
@@ -187,21 +254,147 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
 
     private fun generateLevel() {
         isInTransition = true
-        val spawn = RoomCatalog.room(RoomCatalog.SPAWN_ROOM)
         runtime.callDeferred {
-            room = spawn
-            world = RoomCollision.world(spawn)
-            player.bullets.world = world
-            enemies.attach(world, RoomNav.mesh(spawn))
+            player.interaction.clearItems()
+            instances.values.forEach { it.setActive(false) }
+            instances.clear()
+            val generated = generator.generate(currentLevel)
+            level = generated
+            for (r in generated.rooms) {
+                val inst = RoomInstance(r, runtime, player, currentLevel)
+                inst.enemies.onEnemySound = ::playEnemySound
+                inst.onCleared = ::roomCleared
+                inst.setActive(false)
+                instances[r] = inst
+                inst.spawnFinisherContent(onConsumable = { showRewards(listOf(RewardPool.CONSUMABLES)) {} }, onBoss = { spawnBoss(inst) })
+            }
+            val spawnInst = instances.getValue(generated.spawnRoom)
+            enterRoom(spawnInst)
+            spawnInst.setActive(true)
+            val spawn = generated.spawnRoom.def
             spawnDevEnemies(spawn.moduleBox.center)
-            camera.setLimitsFromModuleBox(spawn.moduleBox)
             camera.resetSmoothing(player.position, TICK)
             player.body.position = spawn.moduleBox.center
+            spawnInst.markInside(player.position, PLAYER_RADIUS, PLAYER_HALF_SEGMENT)
             spawnDevGround(spawn.moduleBox.center)
             isInTransition = false
+            if (game.startRoom == "exit") generated.exitRoom?.let { instances[it] }?.let { exitInst ->
+                spawnInst.setActive(false)
+                player.body.position = exitInst.room.center
+                enterRoom(exitInst)
+                exitInst.setActive(true)
+                exitInst.enemies.enemies.toList().forEach { it.takeDamage(1e9) }
+                runtime.callDeferred { exitInst.enemies.enemies.toList().forEach { it.takeDamage(1e9) } }
+            }
+            game.devReward?.let { name -> RewardPool.entries.firstOrNull { it.godotName == name }?.let { showRewards(listOf(it)) {} } }
             val fadeOut = runtime.createTween(mainBackground)
             fadeOut.tweenProperty({ blackAlpha }, { blackAlpha = it }, 0.0, 0.25)
             fadeOut.onFinished { if (pauseRequested) togglePause() }
+        }
+    }
+
+    private fun enterRoom(inst: RoomInstance) {
+        active = inst
+        room = inst.room.def
+        world = inst.world
+        player.bullets.clear()
+        player.bullets.world = inst.world
+        player.interaction.items = inst.items
+        player.interaction.fixtures = inst.fixtures.map { it.interactable }
+        camera.setLimitsFromModuleBox(inst.room.def.moduleBox)
+        camera.resetSmoothing(player.position, TICK)
+    }
+
+    private fun refreshFixtures() {
+        active?.let { player.interaction.fixtures = it.fixtures.map { f -> f.interactable } }
+    }
+
+    private fun spawnBoss(inst: RoomInstance) {
+        inst.enemies.spawn(EnemyType.KING_ROTTA, currentLevel, inst.room.center)
+    }
+
+    private fun roomCleared(inst: RoomInstance) {
+        runtime.createTimer(1.0, processAlways = false).onTimeout {
+            val r = inst.room
+            if (r.isExitRoom) {
+                showRewards(LevelRules.exitRewards(currentLevel)) {
+                    inst.addExit { finishLevel() }
+                    refreshFixtures()
+                    inst.enableWarps()
+                }
+            } else {
+                val pool = r.type?.let(LevelRules::roomReward)
+                showRewards(listOfNotNull(pool)) {}
+                inst.enableWarps()
+            }
+        }
+    }
+
+    private fun showRewards(pools: List<RewardPool>, then: () -> Unit) {
+        if (pools.isEmpty()) {
+            then()
+            return
+        }
+        pools.forEachIndexed { i, p -> rewardQueue.addLast(p to if (i == pools.lastIndex) then else null) }
+        if (!rewardShowing) nextReward()
+    }
+
+    private fun nextReward() {
+        val (pool, after) = rewardQueue.removeFirstOrNull() ?: return
+        rewardShowing = true
+        rewardAfter = after
+        val cards = UpgradePools.pool(pool).toMutableList()
+        if (pool.shuffle) runtime.random.shuffle(cards)
+        upgradeWindow.show(cards.take(pool.numChoices))
+        runtime.paused = true
+        upgradeWindow.contentAlpha = 0f
+        runtime.createTween(uiNode).setTrans(TransitionType.SINE)
+            .tweenProperty({ upgradeWindow.contentAlpha.toDouble() }, { upgradeWindow.contentAlpha = it.toFloat() }, 1.0, 0.3)
+    }
+
+    private fun chooseUpgrade(card: UpgradeCard) {
+        when (card) {
+            is UpgradeCard.WeaponCard -> player.interaction.spawn(GameItem(player.position, card.item))
+            is UpgradeCard.ConsumableCard -> player.interaction.spawn(GameItem(player.position, card.item))
+            is UpgradeCard.DashCard -> player.selectedDash = card.dash
+            is UpgradeCard.ParryCard -> player.selectedParry = card.parry
+            is UpgradeCard.StatCard -> player.addPermanentBuff(card.modifiers.mapKeys { it.key.godotName })
+        }
+        val fadeOut = runtime.createTween(uiNode).setTrans(TransitionType.SINE)
+        fadeOut.tweenProperty({ upgradeWindow.contentAlpha.toDouble() }, { upgradeWindow.contentAlpha = it.toFloat() }, 0.0, 0.3)
+        fadeOut.onFinished {
+            upgradeWindow.hide()
+            runtime.paused = false
+            val after = rewardAfter
+            rewardAfter = null
+            runtime.createTimer(0.1, processAlways = false).onTimeout {
+                rewardShowing = false
+                after?.invoke()
+                if (!rewardShowing) nextReward()
+            }
+        }
+    }
+
+    private fun doWarpSequence(target: LevelDoor) {
+        val targetInst = instances[target.room] ?: return
+        canWarp = false
+        player.canTakeDmg = true
+        warping = true
+        targetInst.setActive(false)
+        val fadeIn = runtime.createTween(mainBackground)
+        fadeIn.tweenProperty({ blackAlpha }, { blackAlpha = it }, 1.0, 0.25)
+        fadeIn.onFinished {
+            player.body.position = target.def.arrival
+            active?.setActive(false)
+            enterRoom(targetInst)
+            targetInst.markInside(player.position, PLAYER_RADIUS, PLAYER_HALF_SEGMENT)
+            val fadeOut = runtime.createTween(mainBackground)
+            fadeOut.tweenProperty({ blackAlpha }, { blackAlpha = it }, 0.0, 0.25)
+            fadeOut.onFinished {
+                targetInst.setActive(true)
+                warping = false
+                canWarp = true
+            }
         }
     }
 
@@ -214,13 +407,16 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         }
     }
 
-    private fun playEnemySound(type: EnemyType, roll: Long) = game.playSfx(
-        when (type) {
+    private fun playEnemySound(type: EnemyType, roll: Long) {
+        val sound = when (type) {
             EnemyType.RAT -> "Music/Rat.mp3"
             EnemyType.PIGEON -> "Music/Pigeon.mp3"
+            EnemyType.MARSHMALLOW -> "Music/EnemySpawner.mp3"
+            EnemyType.GHOST, EnemyType.KING_ROTTA -> return
             else -> if (roll in 0..2) "Music/CeTelefonAi.mp3" else "Music/Grunt.mp3"
-        },
-    )
+        }
+        game.playSfx(sound)
+    }
 
     private fun enemyFrames(type: EnemyType): Array<TextureRegion>? {
         val looks = EnemyTypes.looks(type) ?: return null
@@ -234,21 +430,47 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         }
     }
 
+    private fun drawCentered(region: TextureRegion, cx: Float, cy: Float, scale: Float) {
+        val w = region.regionWidth * scale
+        val h = region.regionHeight * scale
+        batch.draw(region, cx - w / 2, cy - h / 2, w, h)
+    }
+
+    private fun sineInOut(t: Double): Double = -(kotlin.math.cos(Math.PI * t) - 1) / 2
+
+    private fun bob(elapsed: Double, limit: Double): Float {
+        val t = elapsed % 2.0
+        return (if (t < 1.0) limit * sineInOut(t) else limit * (1 - sineInOut(t - 1.0))).toFloat()
+    }
+
     private fun drawEnemy(enemy: Enemy) {
-        val frames = enemyFrames(enemy.type) ?: return
-        val region = frames[enemy.frame.coerceIn(0, frames.size - 1)]
         val s = enemy.sizeModifier.toFloat()
-        val w = region.regionWidth * s
-        val h = region.regionHeight * s
+        val shape = enemy.shape
+        val px = enemy.position.x
+        val py = enemy.position.y
         batch.setColor(1f, 1f, 1f, enemy.alpha.toFloat())
-        batch.draw(region, enemy.position.x - w / 2, enemy.position.y - h / 2, w, h)
+        if (enemy.type == EnemyType.KING_ROTTA) {
+            drawCentered(regionFor(EnemyTypes.KING_SHADOW_TEXTURE), px, py + 120f * s, 2.6093745f * s)
+            val frames = kingFrames ?: run {
+                val t = game.texture(EnemyTypes.KING_TEXTURE)
+                Array(2) { i -> TextureRegion(t, i * t.width / 2, 0, t.width / 2, t.height).apply { flip(false, true) } }.also { kingFrames = it }
+            }
+            drawCentered(frames[if (enemy.facesRight) 1 else 0], px, py + bob(enemy.elapsed, 5.0) * s, shape.spriteScale.toFloat() * s)
+            drawCentered(regionFor(EnemyTypes.KING_CROWN_TEXTURE), px, py + (-139f + bob(enemy.elapsed, 10.0)) * s, 2.2916665f * s)
+        } else {
+            val frames = enemyFrames(enemy.type) ?: return
+            val region = frames[enemy.frame.coerceIn(0, frames.size - 1)]
+            drawCentered(region, px, py + shape.spriteOffsetY.toFloat() * s, shape.spriteScale.toFloat() * s)
+        }
         if (enemy.healthBarAlpha > 0 && enemy.maxHp > 0) {
             val fill = (enemy.healthBarValue / enemy.maxHp).coerceIn(0.0, 1.0).toFloat()
             batch.setColor(1f, 0f, 0f, (enemy.healthBarAlpha * enemy.alpha).toFloat())
-            batch.draw(game.ui.white, enemy.position.x + HEALTH_BAR_X * s, enemy.position.y + HEALTH_BAR_Y * s, HEALTH_BAR_W * s * fill, HEALTH_BAR_H * s)
+            batch.draw(game.ui.white, px + shape.barX.toFloat() * s, py + shape.barY.toFloat() * s, shape.barW.toFloat() * s * fill, shape.barH.toFloat() * s)
         }
         batch.setColor(1f, 1f, 1f, 1f)
     }
+
+    private var kingFrames: Array<TextureRegion>? = null
 
     private fun drawEnemyProjectile(p: EnemyProjectile) {
         val kind = p.params.kind
@@ -259,7 +481,6 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     }
 
     private fun spawnDevGround(center: Vec2) {
-        player.interaction.clearItems()
         val all: List<ItemDef> = Weapons.all + Consumables.all
         game.devGround?.split(';')?.map { it.trim() }?.filter { it.isNotEmpty() }?.forEach { entry ->
             val (id, offset) = entry.split('@').let { it[0] to it.getOrElse(1) { "0,0" } }
@@ -297,17 +518,17 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     }
 
     private fun updateHealthUi() {
-        hud.setStats(player.hp, player.maxHp, player.shield)
+        hud.setStats(player.hp, player.stat("max_hp", player.maxHp), player.shield)
         runtime.createTween(mainBackground).setTrans(TransitionType.SINE).setEase(EaseType.OUT)
             .tweenProperty({ hud.hpBarValue }, { hud.hpBarValue = it }, player.hp, 0.2)
     }
 
     private fun togglePause() {
-        if (isInTransition) return
+        if (isInTransition || rewardShowing || ended) return
         if (pauseView.isVisible) {
             resumeFromPause()
         } else if (!runtime.paused) {
-            pauseView.setStats(currentLevel, player.hp, player.maxHp, player.shield)
+            pauseView.setStats(PlayerStatsText.format(player, currentLevel))
             pauseView.isVisible = true
             runtime.paused = true
         }
@@ -336,6 +557,11 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
 
     override fun flushPhysicsQueries() {
         if (runtime.paused) return
+        val inst = active
+        if (inst != null && !warping) {
+            val door = inst.doorEntered(player.position, PLAYER_RADIUS, PLAYER_HALF_SEGMENT)
+            if (door != null && canWarp) door.connection?.let(::doWarpSequence)
+        }
         player.bullets.flushPhysicsQueries()
         player.interaction.flushPhysicsQueries()
         enemies.flushPhysicsQueries()
@@ -348,17 +574,19 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
                 p.x.coerceIn(camera.limitLeft + 40f, camera.limitRight - 40f),
                 p.y.coerceIn(camera.limitTop + 40f, camera.limitBottom - 40f),
             )
-            player.physicsProcess(actions, world, delta)
+            if (!warping) player.physicsProcess(actions, world, delta)
             player.bullets.physicsProcess(delta)
-            enemies.physicsProcess(delta)
+            if (!warping) enemies.physicsProcess(delta)
         }
         camera.update(player.position, delta.toFloat())
     }
 
     override fun process(delta: Double) {
         if (runtime.paused) return
-        player.process(delta)
-        enemies.process(delta)
+        if (!warping) {
+            player.process(delta)
+            enemies.process(delta)
+        }
         if (actions.isJustPressed(Action.INTERACT)) player.interaction.interactPressed()
         player.interaction.process()
     }
@@ -369,6 +597,16 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         batch.projectionMatrix = view.camera.combined
         batch.begin()
         room?.let { roomRenderer.draw(batch, it, Vec2.ZERO, camera.screenTopLeft, view.width, view.height) }
+        active?.let { inst ->
+            val cone = regionFor(CONE_TEXTURE)
+            for (r in inst.room.barricadeRects) batch.draw(cone, r.x, r.y, r.width, r.height)
+            for (f in inst.fixtures) {
+                val region = regionFor(f.kind.texture)
+                batch.setColor(1f, 1f, 1f, f.alpha.toFloat())
+                batch.draw(region, f.position.x - region.regionWidth / 2f, f.position.y - region.regionHeight / 2f)
+                batch.setColor(1f, 1f, 1f, 1f)
+            }
+        }
         for (enemy in enemies.enemies) drawEnemy(enemy)
         for (p in enemies.projectiles) drawEnemyProjectile(p)
         for (item in player.interaction.items) {
@@ -397,11 +635,17 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         parryButton?.isVisible = !runtime.paused
         reloadButton?.isVisible = !runtime.paused
         interactButton?.isVisible = !runtime.paused
+        layoutControls()
         stage.act(Gdx.graphics.deltaTime)
         stage.viewport.apply()
         stage.draw()
         stage.batch.begin()
         stick.draw(stage.batch, circle)
+        if (aimInput.isTouching && !runtime.paused) {
+            stage.batch.setColor(1f, 1f, 1f, 0.8f)
+            stage.batch.draw(crosshair, aimInput.aim.x - 32f, UiKit.VIEW_H - aimInput.aim.y - 32f, 64f, 64f)
+            stage.batch.setColor(1f, 1f, 1f, 1f)
+        }
         stage.batch.end()
     }
 
@@ -416,6 +660,8 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     }
 
     private fun flipped(texture: Texture) = TextureRegion(texture).apply { flip(false, true) }
+
+    private fun regionFor(path: String) = itemRegions.getOrPut(path) { flipped(game.texture(path)) }
 
     private fun drawPlayerSprite(frameIndex: Int, at: Vec2, scale: Double, r: Double, g: Double, b: Double, a: Double) {
         val frame = playerFrames[frameIndex]
@@ -452,16 +698,17 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         batch.dispose()
         atlas.dispose()
         circle.dispose()
+        crosshair.dispose()
         stage.dispose()
         settingsView.disposeTextures()
     }
 
     companion object {
         private const val TICK = (1.0 / 60).toFloat()
-        private const val HEALTH_BAR_X = -38f
-        private const val HEALTH_BAR_Y = 19f
-        private const val HEALTH_BAR_W = 76.5f
-        private const val HEALTH_BAR_H = 8.5f
+        private const val CONTROL_MARGIN = 24f
+        private const val PLAYER_RADIUS = 30.0
+        private const val PLAYER_HALF_SEGMENT = 12.5
+        private const val CONE_TEXTURE = "cone.png"
         private const val RANGED_TEXTURE = "item/item_assets/bullet_player.png"
         private const val MELEE_TEXTURE = "item/item_assets/lines.png"
     }

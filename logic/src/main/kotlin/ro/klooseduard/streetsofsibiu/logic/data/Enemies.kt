@@ -61,6 +61,28 @@ object EnemyTypes {
         EnemyType.KING_ROTTA -> null
     }
 
+    data class Shape(
+        val hitboxRadius: Double,
+        val bodyRadius: Double?,
+        val spriteScale: Double,
+        val spriteOffsetY: Double,
+        val barX: Double,
+        val barY: Double,
+        val barW: Double,
+        val barH: Double,
+    )
+
+    fun shape(type: EnemyType): Shape = when (type) {
+        EnemyType.GHOST -> Shape(21.264227, null, 1.0, -6.8480043, -36.36526, 23.14153, 35.8849324 * 2.0300024, 3.955016 * 2.0300024)
+        EnemyType.MARSHMALLOW -> Shape(33.38165, null, 0.4657585, 0.0, -30.0, 35.0, 18.0 * 3.2244675, 2.0 * 3.2244675)
+        EnemyType.KING_ROTTA -> Shape(146.5776, 103.04368, 2.0949874, 0.0, -134.00002, 171.0, 270.0, 30.0)
+        else -> Shape(27.0, 10.0, 1.0, 0.0, -38.0, 19.0, 76.5, 8.5)
+    }
+
+    const val KING_TEXTURE = "enemy/enemy_assets/KingRotta.png"
+    const val KING_CROWN_TEXTURE = "enemy/enemy_assets/floating_crown.png"
+    const val KING_SHADOW_TEXTURE = "enemy/enemy_assets/rat_shadow.png"
+
     data class LevelScaling(val hpPerLevel: Double, val dmgPerLevel: Double)
 
     fun levelScaling(type: EnemyType): LevelScaling? = when (type) {

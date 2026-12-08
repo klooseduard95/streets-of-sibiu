@@ -30,20 +30,7 @@ class PauseView(ui: UiKit, onResume: () -> Unit, onSettings: () -> Unit, onMainM
         addActor(row)
     }
 
-    fun setStats(level: Int, hp: Double, maxHp: Double, shield: Double) {
-        stats.setText(
-            "Player Statistics\n" +
-                "--------------------------\n" +
-                "Level: %d/8\n".format(java.util.Locale.ROOT, level) +
-                "HP: %d / %d\n".format(java.util.Locale.ROOT, hp.toInt(), maxHp.toInt()) +
-                "Shield: %d\n".format(java.util.Locale.ROOT, shield.toInt()) +
-                "Bonus Damage: %d%%\n".format(java.util.Locale.ROOT, 0) +
-                "Speed mult: %.2fX\n".format(java.util.Locale.ROOT, 1.0) +
-                "Critical Chance: %d%%\n".format(java.util.Locale.ROOT, 0) +
-                "Enemy Slowness: %d%%\n".format(java.util.Locale.ROOT, 0) +
-                "Damage Reduction: %d\n".format(java.util.Locale.ROOT, 0) +
-                "Bonus Ammo Capacity: %d\n".format(java.util.Locale.ROOT, 0) +
-                "Sniper Cooldown Reduction: -%.2fs\n".format(java.util.Locale.ROOT, 0.0),
-        )
+    fun setStats(text: String) {
+        stats.setText(text)
     }
 }

@@ -438,3 +438,24 @@ Related documents:
 - Wrote `DELIVERY_D3.md`, updated `MIGRATION_STATUS.md` (phases 7 and 8 done; D21, D22).
 - Merged `d3-weapons-inventory-enemies` into `main`.
 - Next: D4 (due 2026-12-03): ghost, manhole spawner, King Rotta; level generation, warps, barricades, exits.
+
+## 2026-12-08 — Session 20: schedule review, phone fixes, Delivery 4 (Phases 9–11, end screens)
+
+**User:** the complete app is presented in two weeks (final date set to 2026-12-23), with another presentation tomorrow (2026-12-09); speed up. At the last presentation the aim did not work (you could not choose where to shoot) and the controls were off-screen on the right. The team now tests everything on an Android phone. Continue the implementation.
+
+- Schedule review: D1–D3 done; D4 (due 2026-12-03) had not started (no work since 2026-11-06). Revised plan §10.1: D4 now (2026-12-09), final 2026-12-23 with code freeze 2026-12-22. Memory updated: the team has a phone.
+- Branch `d4-fixes-and-levels` from `main`.
+- **Aim bug:** `AimInput` unprojected through the Stage viewport (y-up) but the game used the value as a y-down offset from the camera's top-left, so the vertical aim was mirrored. Fixed in `toView`. Added a crosshair drawn while a touch aims.
+- **Controls off-screen:** targetSdk 37 means edge-to-edge; the buttons sat at fixed 1920-px positions, under the navigation bar or cutout on some phones. `AndroidLauncher` now uses `renderUnderCutout`, `LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS`, hides the system bars with `WindowInsetsController` and records insets in `core.platform.SafeArea`; `GameScreen.layoutControls()` anchors the pause and action buttons to the visible safe rectangle every frame. Emulator check with the tall-cutout and 3-button-nav overlays: all visible; overlays restored afterwards.
+- **Phase 10:** `LevelGenerator` (port of `Module.generateFromNode/generateAll`, including the random calls for disabled doors and the bin roll), `LevelRoom`/`LevelDoor`, barricade cells; `RoomInstance` (collision with barricades, own `EnemySystem` and nav mesh, enemies from spawn nodes, exit spawners, warp doors with enter detection, fixtures). `EnemySystem.onEnemyCountChanged` mirrors the `enemyCount` setter. GameScreen: level generation per level, warp sequence with 0.25 s fades, camera limits per room, room clear → 1 s → rewards → exit/warps, level 8 → King Rotta, level 9 → win.
+- **Phase 11:** `UpgradeWindow` (layout from `upgrade_card.tscn`/`select_upgrade_scene.tscn`), queue of reward pools with the 0.1 s pausable gaps, card effects (drop item, dash, parry, permanent buff).
+- **Phase 12 (part):** `DeathView` (death/win) and `PlayerStatsText` (same text as `death_screen.gd`/`pause_menu.gd`, including the `int()` truncation of the sniper value). HUD max HP now uses the `max_hp` stat.
+- **Phase 9:** ghost (1 s tick, orbs to basic enemies in reach × size, buff is a no-op because `dmgMult` is an int), manhole (1/2/3 minions with 30/50/20 %, every 10 s), King Rotta (attack timer, 30 % charge at 1500 px/s decaying over 0.7 s, volleys, phase 2). Per-type hitbox/body radii, sprite scales and health bar geometry from the scenes (`EnemyTypes.shape`).
+- Dev switches: `level`, `reward`, `room=exit` (game screen), plumbed for desktop and Android.
+- Found while testing: picking up the knife needs slot 3 selected (secondary slot holds Punch) — original behaviour, noted in the delivery note.
+- Tests: 161, 0 failures (`LevelGeneratorTest`, `BossAndLevelFlowTest`). `:app:assembleDebug` OK.
+- Docs: `DELIVERY_D4.md`, `MIGRATION_STATUS.md` (phases 9–14, D23–D28), plan §10.1.
+
+### HANDOFF (2026-12-08)
+- Next: feedback from 2026-12-09; CRT shader; release APK with R8 (`./gradlew :app:assembleRelease`, check keep rules for libGDX/freetype); performance in the largest room; Phase 14 checklist on the team's phone.
+- Emulator overlays for layout checks: `adb shell cmd overlay enable com.android.internal.display.cutout.emulation.tall` and `adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton`; restore with `disable …tall` and `enable-exclusive --category …navbar.gestural`.
