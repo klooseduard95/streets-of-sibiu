@@ -24,6 +24,8 @@ class StreetsOfSibiuGame(
     val devItems: String? = null,
     val devGround: String? = null,
     val devEnemies: String? = null,
+    val devLevel: String? = null,
+    val devReward: String? = null,
 ) : Game() {
     lateinit var fonts: Fonts; private set
     lateinit var ui: UiKit; private set

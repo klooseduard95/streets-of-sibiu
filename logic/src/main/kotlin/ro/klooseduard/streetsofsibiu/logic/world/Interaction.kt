@@ -11,7 +11,11 @@ class Interactable(
     var isInteractable: Boolean = true,
     val radius: Double = GameItem.INTERACTABLE_RADIUS,
     var interact: () -> Unit = {},
+    val halfWidth: Double = 0.0,
+    val halfHeight: Double = 0.0,
 ) {
+    var isEnabled = true
+
     var isFreed = false; internal set
 }
 
@@ -55,7 +59,8 @@ class GameItem(position: Vec2, var def: ItemDef) {
 }
 
 class InteractionSystem(private val player: Player) {
-    val items = mutableListOf<GameItem>()
+    var items = mutableListOf<GameItem>()
+    var fixtures: List<Interactable> = emptyList()
     private val current = mutableListOf<Interactable>()
     private var canInteract = true
 
@@ -80,12 +85,18 @@ class InteractionSystem(private val player: Player) {
         current.removeAll { it.isFreed }
         val px = player.position.x.toDouble()
         val py = player.position.y.toDouble()
-        val inRange = items.filter { !it.isFreed && overlaps(px, py, it.interactable) }.map { it.interactable }
+        val inRange = items.filter { !it.isFreed && overlaps(px, py, it.interactable) }.map { it.interactable } +
+            fixtures.filter { it.isEnabled && !it.isFreed && overlaps(px, py, it) }
         current.removeAll { it !in inRange }
         for (area in inRange) if (area !in current) current += area
     }
 
     private fun overlaps(px: Double, py: Double, area: Interactable): Boolean {
+        if (area.halfWidth > 0) {
+            val cx = px.coerceIn(area.x - area.halfWidth, area.x + area.halfWidth)
+            val cy = py.coerceIn(area.y - area.halfHeight, area.y + area.halfHeight)
+            return (px - cx) * (px - cx) + (py - cy) * (py - cy) < RANGE_RADIUS * RANGE_RADIUS
+        }
         val dx = px - area.x
         val dy = py - area.y
         return sqrt(dx * dx + dy * dy) < RANGE_RADIUS + area.radius

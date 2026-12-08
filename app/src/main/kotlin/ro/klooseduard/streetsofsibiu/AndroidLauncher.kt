@@ -20,7 +20,7 @@ class AndroidLauncher : AndroidApplication() {
             useAccelerometer = false
             useCompass = false
         }
-        initialize(StreetsOfSibiuGame(intent.getStringExtra("screen") ?: "menu", intent.getStringExtra("room"), intent.getStringExtra("dash"), intent.getStringExtra("parry"), intent.getStringExtra("items"), intent.getStringExtra("ground"), intent.getStringExtra("enemies")), config)
+        initialize(StreetsOfSibiuGame(intent.getStringExtra("screen") ?: "menu", intent.getStringExtra("room"), intent.getStringExtra("dash"), intent.getStringExtra("parry"), intent.getStringExtra("items"), intent.getStringExtra("ground"), intent.getStringExtra("enemies"), intent.getStringExtra("level"), intent.getStringExtra("reward")), config)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             window.attributes = window.attributes.apply {
                 layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

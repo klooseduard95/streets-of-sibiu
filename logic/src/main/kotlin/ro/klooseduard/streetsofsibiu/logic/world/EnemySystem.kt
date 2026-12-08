@@ -70,7 +70,12 @@ class EnemySystem(val runtime: GameRuntime, val player: Player) {
         private set
     var query = NavQuery(NavMesh(emptyList()))
         private set
+    var onEnemyCountChanged: (Int) -> Unit = {}
     var enemyCount = 0
+        set(value) {
+            field = value
+            onEnemyCountChanged(value)
+        }
     var shapeWidth = 20.0
     var shapeHeight = 20.0
     var onEnemySound: (EnemyType, Long) -> Unit = { _, _ -> }
@@ -84,7 +89,14 @@ class EnemySystem(val runtime: GameRuntime, val player: Player) {
         player.body.owner = player
         enemies.clear()
         projectiles.clear()
+        resetCount()
+    }
+
+    private fun resetCount() {
+        val listener = onEnemyCountChanged
+        onEnemyCountChanged = {}
         enemyCount = 0
+        onEnemyCountChanged = listener
     }
 
     fun spawn(type: EnemyType, level: Int, spawnPos: Vec2?): Enemy {
