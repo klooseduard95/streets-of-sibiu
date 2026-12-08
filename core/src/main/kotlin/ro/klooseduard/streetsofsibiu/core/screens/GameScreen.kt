@@ -302,7 +302,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     }
 
     private fun spawnBoss(inst: RoomInstance) {
-        repeat(4) { inst.enemies.spawnFromNode(inst.room.center, RoomInstance.SPAWN_RADIUS, currentLevel) }
+        inst.enemies.spawn(EnemyType.KING_ROTTA, currentLevel, inst.room.center)
     }
 
     private fun roomCleared(inst: RoomInstance) {
@@ -399,13 +399,16 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         }
     }
 
-    private fun playEnemySound(type: EnemyType, roll: Long) = game.playSfx(
-        when (type) {
+    private fun playEnemySound(type: EnemyType, roll: Long) {
+        val sound = when (type) {
             EnemyType.RAT -> "Music/Rat.mp3"
             EnemyType.PIGEON -> "Music/Pigeon.mp3"
+            EnemyType.MARSHMALLOW -> "Music/EnemySpawner.mp3"
+            EnemyType.GHOST, EnemyType.KING_ROTTA -> return
             else -> if (roll in 0..2) "Music/CeTelefonAi.mp3" else "Music/Grunt.mp3"
-        },
-    )
+        }
+        game.playSfx(sound)
+    }
 
     private fun enemyFrames(type: EnemyType): Array<TextureRegion>? {
         val looks = EnemyTypes.looks(type) ?: return null
@@ -419,21 +422,47 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         }
     }
 
+    private fun drawCentered(region: TextureRegion, cx: Float, cy: Float, scale: Float) {
+        val w = region.regionWidth * scale
+        val h = region.regionHeight * scale
+        batch.draw(region, cx - w / 2, cy - h / 2, w, h)
+    }
+
+    private fun sineInOut(t: Double): Double = -(kotlin.math.cos(Math.PI * t) - 1) / 2
+
+    private fun bob(elapsed: Double, limit: Double): Float {
+        val t = elapsed % 2.0
+        return (if (t < 1.0) limit * sineInOut(t) else limit * (1 - sineInOut(t - 1.0))).toFloat()
+    }
+
     private fun drawEnemy(enemy: Enemy) {
-        val frames = enemyFrames(enemy.type) ?: return
-        val region = frames[enemy.frame.coerceIn(0, frames.size - 1)]
         val s = enemy.sizeModifier.toFloat()
-        val w = region.regionWidth * s
-        val h = region.regionHeight * s
+        val shape = enemy.shape
+        val px = enemy.position.x
+        val py = enemy.position.y
         batch.setColor(1f, 1f, 1f, enemy.alpha.toFloat())
-        batch.draw(region, enemy.position.x - w / 2, enemy.position.y - h / 2, w, h)
+        if (enemy.type == EnemyType.KING_ROTTA) {
+            drawCentered(regionFor(EnemyTypes.KING_SHADOW_TEXTURE), px, py + 120f * s, 2.6093745f * s)
+            val frames = kingFrames ?: run {
+                val t = game.texture(EnemyTypes.KING_TEXTURE)
+                Array(2) { i -> TextureRegion(t, i * t.width / 2, 0, t.width / 2, t.height).apply { flip(false, true) } }.also { kingFrames = it }
+            }
+            drawCentered(frames[if (enemy.facesRight) 1 else 0], px, py + bob(enemy.elapsed, 5.0) * s, shape.spriteScale.toFloat() * s)
+            drawCentered(regionFor(EnemyTypes.KING_CROWN_TEXTURE), px, py + (-139f + bob(enemy.elapsed, 10.0)) * s, 2.2916665f * s)
+        } else {
+            val frames = enemyFrames(enemy.type) ?: return
+            val region = frames[enemy.frame.coerceIn(0, frames.size - 1)]
+            drawCentered(region, px, py + shape.spriteOffsetY.toFloat() * s, shape.spriteScale.toFloat() * s)
+        }
         if (enemy.healthBarAlpha > 0 && enemy.maxHp > 0) {
             val fill = (enemy.healthBarValue / enemy.maxHp).coerceIn(0.0, 1.0).toFloat()
             batch.setColor(1f, 0f, 0f, (enemy.healthBarAlpha * enemy.alpha).toFloat())
-            batch.draw(game.ui.white, enemy.position.x + HEALTH_BAR_X * s, enemy.position.y + HEALTH_BAR_Y * s, HEALTH_BAR_W * s * fill, HEALTH_BAR_H * s)
+            batch.draw(game.ui.white, px + shape.barX.toFloat() * s, py + shape.barY.toFloat() * s, shape.barW.toFloat() * s * fill, shape.barH.toFloat() * s)
         }
         batch.setColor(1f, 1f, 1f, 1f)
     }
+
+    private var kingFrames: Array<TextureRegion>? = null
 
     private fun drawEnemyProjectile(p: EnemyProjectile) {
         val kind = p.params.kind
@@ -672,10 +701,6 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         private const val PLAYER_RADIUS = 30.0
         private const val PLAYER_HALF_SEGMENT = 12.5
         private const val CONE_TEXTURE = "cone.png"
-        private const val HEALTH_BAR_X = -38f
-        private const val HEALTH_BAR_Y = 19f
-        private const val HEALTH_BAR_W = 76.5f
-        private const val HEALTH_BAR_H = 8.5f
         private const val RANGED_TEXTURE = "item/item_assets/bullet_player.png"
         private const val MELEE_TEXTURE = "item/item_assets/lines.png"
     }

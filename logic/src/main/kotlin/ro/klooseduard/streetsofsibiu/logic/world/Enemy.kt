@@ -53,7 +53,16 @@ class Enemy(
     private var currentTimeToFrame = 0
 
     private val agent: NavAgent
-    val collider: DynamicCollider
+    val collider: DynamicCollider?
+    val shape = EnemyTypes.shape(type)
+    val isBasic = type == EnemyType.RAT || type == EnemyType.PIGEON || type == EnemyType.THIEF || type == EnemyType.CRIMINAL
+    private val level = level
+    var phase = 1; private set
+    private var timeBetweenAttacks = 3.0
+    private var chargeSpeed = 0.0
+    private var chargeDx = 0.0
+    private var chargeDy = 0.0
+    var elapsed = 0.0; private set
 
     val position: Vec2 get() = body.position
 
@@ -74,15 +83,98 @@ class Enemy(
             EnemyType.THIEF, EnemyType.CRIMINAL -> 5
             else -> 0
         }
-        body = KinematicBody(BodyShape(10.0 * sizeModifier, 20.0 * sizeModifier), start, MotionMode.FLOATING).also {
+        val bodyRadius = (shape.bodyRadius ?: 10.0) * sizeModifier
+        body = KinematicBody(BodyShape(bodyRadius, bodyRadius * 2), start, MotionMode.FLOATING).also {
             it.wallMinSlideAngle = 0.0
             it.floorBlockOnWall = false
             it.owner = this
         }
-        collider = DynamicCollider(this, { body.position }, 10.0 * sizeModifier)
+        collider = shape.bodyRadius?.let { DynamicCollider(this, { body.position }, it * sizeModifier) }
         agent = NavAgent(system.query, { body.position })
-        system.runtime.createNodeTimer(this, 1.0, oneShot = false, autostart = true).onTimeout { agroCheck() }
+        val runtime = system.runtime
+        when (type) {
+            EnemyType.GHOST -> runtime.createNodeTimer(this, 1.0, oneShot = false, autostart = true).onTimeout { ghostTick() }
+            EnemyType.MARSHMALLOW -> {
+                spawnMinions()
+                runtime.createNodeTimer(this, hitCooldown, oneShot = false, autostart = true).onTimeout { if (!isDead) spawnMinions() }
+            }
+            EnemyType.KING_ROTTA -> {
+                lateinit var timer: ro.klooseduard.streetsofsibiu.logic.runtime.NodeTimer
+                timer = runtime.createNodeTimer(this, 1.0, oneShot = true, autostart = true).onTimeout { kingAttack(timer) }
+            }
+            else -> runtime.createNodeTimer(this, 1.0, oneShot = false, autostart = true).onTimeout { agroCheck() }
+        }
     }
+
+    private fun ghostTick() {
+        if (isFreed) return
+        val r = reach * sizeModifier
+        for (other in system.enemies) {
+            if (!other.isBasic || other.isFreed) continue
+            val dx = (other.position.x - position.x).toDouble()
+            val dy = (other.position.y - position.y).toDouble()
+            if (sqrt(dx * dx + dy * dy) <= r + 10.0 * other.sizeModifier) {
+                system.spawnProjectile(EnemyAttacks.GHOST_BUFF, atan2(dy, dx), EnemyAttacks.GHOST_BUFF_VALUE, position)
+            }
+        }
+    }
+
+    private fun spawnMinions() {
+        val random = system.runtime.random
+        system.onEnemySound(type, 0)
+        val rng = random.randiRange(1, 10)
+        val amount = if (rng <= 5) 2 else if (rng <= 8) 1 else 3
+        repeat(amount) {
+            val kind = if (random.randiRange(0, 1) == 0) EnemyType.RAT else EnemyType.PIGEON
+            val angle = Math.toRadians(random.randiRange(1, 360).toDouble())
+            val pos = Vec2((position.x + reach * cos(angle)).toFloat(), (position.y + reach * sin(angle)).toFloat())
+            system.spawn(kind, level, pos)
+        }
+    }
+
+    private fun kingAttack(timer: ro.klooseduard.streetsofsibiu.logic.runtime.NodeTimer) {
+        if (isFreed) return
+        val random = system.runtime.random
+        if (hp <= 1000 && phase < 2) {
+            timeBetweenAttacks = 2.0
+            phase = 2
+            for (i in 0 until 6) {
+                val a = Math.toRadians(60.0 * i)
+                system.spawn(EnemyType.RAT, level, Vec2((position.x + 50 * cos(a)).toFloat(), (position.y + 50 * sin(a)).toFloat()))
+            }
+        }
+        if (random.randiRange(1, 10) <= 3) {
+            val p = system.player.position
+            val dx = (p.x - position.x).toDouble()
+            val dy = (p.y - position.y).toDouble()
+            val len = sqrt(dx * dx + dy * dy)
+            chargeDx = if (len > 0) dx / len else 0.0
+            chargeDy = if (len > 0) dy / len else 0.0
+            chargeSpeed = 1500.0
+            system.runtime.createTween(this).tweenProperty({ chargeSpeed }, { chargeSpeed = it }, 0.0, 0.7)
+            timer.start(1.0)
+        } else {
+            shotgun()
+            timer.start(timeBetweenAttacks)
+        }
+    }
+
+    private fun shotgun() {
+        val damage = dmg * dmgMult
+        fun volley(offsetDeg: Double, steps: IntRange) {
+            val p = system.player.position
+            val main = atan2((p.y - position.y).toDouble(), (p.x - position.x).toDouble())
+            for (k in steps) system.spawnProjectile(EnemyAttacks.KING_ORB, main + Math.toRadians(offsetDeg) * k, damage, position)
+        }
+        if (phase == 1) {
+            volley(30.0, -1..1)
+        } else {
+            volley(20.0, -2..2)
+            system.runtime.createTimer(0.1, processAlways = false).onTimeout { if (!isFreed) volley(20.0, -2..2) }
+        }
+    }
+
+    val facesRight: Boolean get() = position.x < system.player.position.x
 
     private fun applyLevelScaling(level: Int) {
         val n = level - 1
@@ -125,6 +217,13 @@ class Enemy(
 
     fun physicsProcess(delta: Double) {
         if (isFreed) return
+        elapsed += delta
+        if (type == EnemyType.KING_ROTTA) {
+            body.velocity = DVec(chargeDx * chargeSpeed, chargeDy * chargeSpeed)
+            body.moveAndSlide(system.world, delta)
+            return
+        }
+        if (!isBasic) return
         animate()
         currentTimeToFrame += 1
         if (!isIdle) pathFind(delta)
