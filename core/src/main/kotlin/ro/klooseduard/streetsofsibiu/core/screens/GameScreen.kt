@@ -70,6 +70,8 @@ import ro.klooseduard.streetsofsibiu.logic.data.UpgradeCard
 import ro.klooseduard.streetsofsibiu.logic.data.UpgradePools
 import ro.klooseduard.streetsofsibiu.logic.runtime.ProcessMode
 import ro.klooseduard.streetsofsibiu.core.ui.UpgradeWindow
+import ro.klooseduard.streetsofsibiu.core.ui.DeathView
+import ro.klooseduard.streetsofsibiu.logic.world.PlayerStatsText
 
 class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private val view = GodotView()
@@ -99,6 +101,8 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private var rewardAfter: (() -> Unit)? = null
     private val uiNode = SceneNode(ProcessMode.ALWAYS)
     private val upgradeWindow = UpgradeWindow(game.ui, game::texture, ::chooseUpgrade)
+    private val deathView = DeathView(game.ui, onRetry = { Gdx.app.postRunnable { game.showGame() } }, onMainMenu = ::toMainMenu)
+    private var ended = false
     private val enemyRegions = HashMap<EnemyType, Array<TextureRegion>>()
     private val projectileRegions = HashMap<String, TextureRegion>()
     private var room: RoomDef? = null
@@ -149,6 +153,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         pauseView.isVisible = false
         settingsView.isVisible = false
         stage.addActor(pauseView)
+        stage.addActor(deathView)
         stage.addActor(settingsView)
         if (Gdx.app.type == Application.ApplicationType.Android) {
             pauseButton = game.ui.godotDefaultButton("II", 32).apply {
@@ -163,6 +168,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         player.mousePosition = ::aimWorldPosition
         player.onSound = ::playPlayerSound
         player.onStatsChanged = ::updateHealthUi
+        player.onDeathAnimationFinished = { showEndScreen(currentLevel, isWin = false) }
         player.onWeaponSound = game::playSfx
         player.bullets.targets = { enemies.bulletTargets }
         player.inventory.onChanged = ::refreshInventory
@@ -225,8 +231,22 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         },
     )
 
+    private fun showEndScreen(levelNumber: Int, isWin: Boolean) {
+        if (ended) return
+        ended = true
+        runtime.paused = true
+        deathView.setup(PlayerStatsText.format(player, levelNumber), isWin)
+        deathView.panelAlpha = 0f
+        runtime.createTween(uiNode).setTrans(TransitionType.SINE)
+            .tweenProperty({ deathView.panelAlpha.toDouble() }, { deathView.panelAlpha = it.toFloat() }, 1.0, 1.0)
+    }
+
     private fun finishLevel() {
         currentLevel++
+        if (currentLevel > LevelRules.LEVEL_COUNT) {
+            showEndScreen(LevelRules.LEVEL_COUNT, isWin = true)
+            return
+        }
         val tween = runtime.createTween(mainBackground)
         tween.tweenProperty({ blackAlpha }, { blackAlpha = it }, 1.0, 0.25)
         tween.onFinished { generateLevel() }
@@ -467,11 +487,11 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     }
 
     private fun togglePause() {
-        if (isInTransition || rewardShowing) return
+        if (isInTransition || rewardShowing || ended) return
         if (pauseView.isVisible) {
             resumeFromPause()
         } else if (!runtime.paused) {
-            pauseView.setStats(currentLevel, player.hp, player.maxHp, player.shield)
+            pauseView.setStats(PlayerStatsText.format(player, currentLevel))
             pauseView.isVisible = true
             runtime.paused = true
         }
