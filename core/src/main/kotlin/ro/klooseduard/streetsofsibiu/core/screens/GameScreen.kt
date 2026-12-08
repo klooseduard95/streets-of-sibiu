@@ -19,6 +19,7 @@ import ro.klooseduard.streetsofsibiu.core.StreetsOfSibiuGame
 import ro.klooseduard.streetsofsibiu.core.input.AimInput
 import ro.klooseduard.streetsofsibiu.core.input.KeyboardInput
 import ro.klooseduard.streetsofsibiu.core.input.TouchStick
+import ro.klooseduard.streetsofsibiu.core.platform.SafeArea
 import ro.klooseduard.streetsofsibiu.core.render.GodotView
 import ro.klooseduard.streetsofsibiu.core.render.PaddedTileAtlas
 import ro.klooseduard.streetsofsibiu.core.render.RoomRenderer
@@ -92,6 +93,8 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private var parryButton: Actor? = null
     private var reloadButton: Actor? = null
     private var interactButton: Actor? = null
+    private var pauseButton: Actor? = null
+    private val crosshair: Texture
     private val settingsView: SettingsView = SettingsView(game.ui, game.texture("menu.png"), game.buses, game.music::applyVolumes) { hideSettings() }
     private val pauseView: PauseView = PauseView(game.ui, onResume = ::resumeFromPause, onSettings = { settingsView.isVisible = true }, onMainMenu = ::toMainMenu)
     private val stick = TouchStick(actions, stage.viewport)
@@ -108,6 +111,13 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         }
         rangedRegion = flipped(game.texture(RANGED_TEXTURE))
         circle = Texture(Pixmap(128, 128, Pixmap.Format.RGBA8888).apply { setColor(Color.WHITE); fillCircle(64, 64, 63) })
+        crosshair = Texture(Pixmap(64, 64, Pixmap.Format.RGBA8888).apply {
+            setColor(Color.WHITE)
+            for (r in 26..29) drawCircle(32, 32, r)
+            fillRectangle(30, 4, 4, 18); fillRectangle(30, 42, 4, 18)
+            fillRectangle(4, 30, 18, 4); fillRectangle(42, 30, 18, 4)
+            fillCircle(32, 32, 3)
+        }).apply { setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear) }
 
         stage.addActor(blackScreen)
         stage.addActor(hud)
@@ -117,10 +127,11 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         stage.addActor(pauseView)
         stage.addActor(settingsView)
         if (Gdx.app.type == Application.ApplicationType.Android) {
-            stage.addActor(game.ui.godotDefaultButton("II", 32).apply {
+            pauseButton = game.ui.godotDefaultButton("II", 32).apply {
                 godotBounds(1820f, 20f, 80f, 80f)
                 addListener(object : ChangeListener() { override fun changed(event: ChangeEvent?, actor: Actor?) = togglePause() })
-            })
+            }
+            stage.addActor(pauseButton)
         }
         if (Gdx.app.type == Application.ApplicationType.Android) addActionButtons()
         game.devDash?.let { player.selectedDash = DashType.valueOf(it.uppercase()) }
@@ -148,6 +159,18 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         parryButton = actionButton("PARRY", Action.PARRY, 1500f, 820f, 150f)
         reloadButton = actionButton("R", Action.RELOAD, 1320f, 840f, 120f)
         interactButton = actionButton("E", Action.INTERACT, 1180f, 840f, 120f)
+    }
+
+    private fun layoutControls() {
+        val safe = SafeArea.inView(stage.viewport, Gdx.graphics.width, Gdx.graphics.height, UiKit.VIEW_W, UiKit.VIEW_H)
+        val r = safe.right - CONTROL_MARGIN
+        val b = safe.bottom - CONTROL_MARGIN
+        pauseButton?.godotBounds(r - 80f, safe.top + CONTROL_MARGIN, 80f, 80f)
+        dashButton?.godotBounds(r - 180f, b - 300f, 180f, 180f)
+        parryButton?.godotBounds(r - 380f, b - 190f, 150f, 150f)
+        reloadButton?.godotBounds(r - 560f, b - 160f, 120f, 120f)
+        interactButton?.godotBounds(r - 700f, b - 160f, 120f, 120f)
+        hud.x = safe.left
     }
 
     private fun actionButton(text: String, action: Action, x: Float, y: Float, size: Float): Actor =
@@ -397,11 +420,17 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         parryButton?.isVisible = !runtime.paused
         reloadButton?.isVisible = !runtime.paused
         interactButton?.isVisible = !runtime.paused
+        layoutControls()
         stage.act(Gdx.graphics.deltaTime)
         stage.viewport.apply()
         stage.draw()
         stage.batch.begin()
         stick.draw(stage.batch, circle)
+        if (aimInput.isTouching && !runtime.paused) {
+            stage.batch.setColor(1f, 1f, 1f, 0.8f)
+            stage.batch.draw(crosshair, aimInput.aim.x - 32f, UiKit.VIEW_H - aimInput.aim.y - 32f, 64f, 64f)
+            stage.batch.setColor(1f, 1f, 1f, 1f)
+        }
         stage.batch.end()
     }
 
@@ -452,12 +481,14 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         batch.dispose()
         atlas.dispose()
         circle.dispose()
+        crosshair.dispose()
         stage.dispose()
         settingsView.disposeTextures()
     }
 
     companion object {
         private const val TICK = (1.0 / 60).toFloat()
+        private const val CONTROL_MARGIN = 24f
         private const val HEALTH_BAR_X = -38f
         private const val HEALTH_BAR_Y = 19f
         private const val HEALTH_BAR_W = 76.5f

@@ -11,7 +11,10 @@ class AimInput(private val actions: ActionInput<Action>, private val viewport: V
     val aim = Vector2(VIEW_W * 0.75f, VIEW_H / 2)
     private var pointer = -1
 
-    private fun toView(screenX: Int, screenY: Int): Vector2 = viewport.unproject(Vector2(screenX.toFloat(), screenY.toFloat()))
+    var isTouching = false; private set
+
+    private fun toView(screenX: Int, screenY: Int): Vector2 =
+        viewport.unproject(Vector2(screenX.toFloat(), screenY.toFloat())).let { it.set(it.x, VIEW_H - it.y) }
 
     override fun mouseMoved(screenX: Int, screenY: Int): Boolean {
         aim.set(toView(screenX, screenY))
@@ -26,6 +29,7 @@ class AimInput(private val actions: ActionInput<Action>, private val viewport: V
         val p = toView(screenX, screenY)
         if (this.pointer < 0 && (p.x > VIEW_W / 2 || isMouse())) {
             this.pointer = pointer
+            isTouching = !isMouse()
             aim.set(p)
             actions.press(Action.SHOOT)
             return true
@@ -46,12 +50,14 @@ class AimInput(private val actions: ActionInput<Action>, private val viewport: V
         }
         if (pointer != this.pointer) return false
         this.pointer = -1
+        isTouching = false
         actions.release(Action.SHOOT)
         return true
     }
 
     fun releaseAll() {
         pointer = -1
+        isTouching = false
         actions.release(Action.PARRY)
         actions.release(Action.SHOOT)
     }
