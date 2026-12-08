@@ -1,0 +1,138 @@
+package ro.klooseduard.streetsofsibiu.logic.world
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import ro.klooseduard.streetsofsibiu.logic.data.EnemyType
+import ro.klooseduard.streetsofsibiu.logic.data.LevelRules
+import ro.klooseduard.streetsofsibiu.logic.data.RewardPool
+import ro.klooseduard.streetsofsibiu.logic.data.rooms.RoomCatalog
+import ro.klooseduard.streetsofsibiu.logic.math.Vec2
+import ro.klooseduard.streetsofsibiu.logic.nav.RoomNav
+import ro.klooseduard.streetsofsibiu.logic.runtime.ActionInput
+import ro.klooseduard.streetsofsibiu.logic.runtime.FrameHooks
+import ro.klooseduard.streetsofsibiu.logic.runtime.GameLoop
+import ro.klooseduard.streetsofsibiu.logic.runtime.GameRandom
+import ro.klooseduard.streetsofsibiu.logic.runtime.GameRuntime
+
+class BossAndLevelFlowTest {
+    private class Rig(seed: Long, playerPos: Vec2 = Vec2(300f, 545f)) {
+        val runtime = GameRuntime(GameRandom(seed))
+        val input = ActionInput<Action>(runtime)
+        val player = Player(playerPos, runtime)
+        val system = EnemySystem(runtime, player)
+        val room = RoomCatalog.room("SpawnRoom")
+        val world = RoomCollision.world(room)
+        private val loop = GameLoop(runtime, object : FrameHooks {
+            override fun flushPhysicsQueries() = system.flushPhysicsQueries()
+            override fun physicsProcess(delta: Double) = system.physicsProcess(delta)
+            override fun process(delta: Double) = system.process(delta)
+        })
+
+        init {
+            system.attach(world, RoomNav.mesh(room))
+        }
+
+        fun tick(n: Int = 1) = repeat(n) { loop.advance(1.0 / 60) }
+        fun seconds(s: Double) = tick(Math.round(s * 60).toInt())
+    }
+
+    @Test
+    fun kingRottaFiresThreeOrbVolleysOrChargesInPhaseOne() {
+        var volleys = 0
+        var charges = 0
+        repeat(40) { seed ->
+            val rig = Rig(seed.toLong())
+            val king = rig.system.spawn(EnemyType.KING_ROTTA, 8, Vec2(1400f, 545f))
+            rig.tick(1)
+            val start = king.position
+            rig.seconds(1.05)
+            val orbs = rig.system.projectiles.size
+            if (orbs == 3) volleys++ else if (orbs == 0 && king.position != start) charges++
+            assertEquals(1, king.phase)
+        }
+        assertEquals(40, volleys + charges)
+        assertTrue(volleys > charges)
+    }
+
+    @Test
+    fun kingRottaEntersSecondPhaseAtOrBelowThousandHpAndSummonsSixRats() {
+        val rig = Rig(3)
+        val king = rig.system.spawn(EnemyType.KING_ROTTA, 8, Vec2(1400f, 545f))
+        rig.tick(1)
+        assertEquals(2000.0, king.hp, 0.0)
+        assertEquals(1.5, king.sizeModifier, 0.0)
+        king.takeDamage(1000.0)
+        rig.seconds(1.05)
+        assertEquals(2, king.phase)
+        assertEquals(6, rig.system.enemies.count { it.type == EnemyType.RAT })
+        assertEquals(7, rig.system.enemyCount)
+    }
+
+    @Test
+    fun manholeSpawnsOneToThreeMinionsImmediatelyAndEveryTenSeconds() {
+        val counts = IntArray(4)
+        repeat(300) { seed ->
+            val rig = Rig(seed.toLong())
+            rig.system.spawn(EnemyType.MARSHMALLOW, 7, Vec2(1400f, 545f))
+            rig.tick(1)
+            val first = rig.system.enemies.count { it.type == EnemyType.RAT || it.type == EnemyType.PIGEON }
+            assertTrue(first in 1..3)
+            counts[first]++
+            if (seed < 5) {
+                rig.seconds(10.05)
+                val second = rig.system.enemies.count { it.type == EnemyType.RAT || it.type == EnemyType.PIGEON }
+                assertTrue(second - first in 1..3)
+            }
+        }
+        assertTrue("two minions ~50% (${counts.toList()})", counts[2] in 120..180)
+        assertTrue("one minion ~30% (${counts.toList()})", counts[1] in 65..115)
+        assertTrue("three minions ~20% (${counts.toList()})", counts[3] in 35..85)
+    }
+
+    @Test
+    fun ghostOrbsReachBasicEnemiesWithoutHurtingThePlayerOrBuffingThem() {
+        val rig = Rig(5, playerPos = Vec2(1000f, 545f))
+        rig.system.spawn(EnemyType.GHOST, 6, Vec2(1500f, 545f))
+        val rat = rig.system.spawn(EnemyType.RAT, 6, Vec2(1700f, 545f))
+        rig.tick(1)
+        rig.seconds(1.05)
+        assertTrue(rig.system.projectiles.any { it.params.isSupport })
+        rig.seconds(1.0)
+        assertEquals(1, rat.dmgMult)
+        assertEquals(100.0, rig.player.hp, 0.0)
+    }
+
+    @Test
+    fun roomLocksWarpsUntilEnemiesDieThenReportsCleared() {
+        val runtime = GameRuntime(GameRandom(11))
+        val player = Player(Vec2(0f, 0f), runtime)
+        val level = LevelGenerator(GameRandom(11)).generate(1)
+        val fight = level.rooms.first { it.def.spawnNodes.isNotEmpty() }
+        val inst = RoomInstance(fight, runtime, player, 1)
+        var cleared = 0
+        inst.onCleared = { cleared++ }
+        assertTrue(inst.enemies.enemyCount > 0)
+        assertFalse(inst.warpsEnabled)
+        runtime.flushDeferred()
+        inst.enemies.enemies.toList().forEach { it.takeDamage(1e9) }
+        assertEquals(0, inst.enemies.enemyCount)
+        assertEquals(1, cleared)
+    }
+
+    @Test
+    fun exitRoomRewardSequencePerLevelMatchesTheOriginal() {
+        val expected = mapOf(
+            1 to listOf(RewardPool.KNIFE, RewardPool.BIG_UPGRADES),
+            2 to listOf(RewardPool.FIRST_WEAPONS, RewardPool.SMALL_DASH, RewardPool.BIG_UPGRADES),
+            3 to listOf(RewardPool.BASIC_GUN, RewardPool.BIG_UPGRADES),
+            4 to listOf(RewardPool.DASH, RewardPool.BIG_UPGRADES),
+            5 to listOf(RewardPool.SECOND_WEAPONS, RewardPool.BASIC_PARRY, RewardPool.BIG_UPGRADES),
+            6 to listOf(RewardPool.PARRY, RewardPool.BIG_UPGRADES),
+            7 to listOf(RewardPool.BIG_UPGRADES, RewardPool.BIG_UPGRADES),
+            8 to listOf(RewardPool.BIG_UPGRADES),
+        )
+        for ((lvl, pools) in expected) assertEquals("level $lvl", pools, LevelRules.exitRewards(lvl))
+    }
+}

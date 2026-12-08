@@ -18,7 +18,7 @@ import ro.klooseduard.streetsofsibiu.logic.runtime.GameRandom
 
 class StreetsOfSibiuGame(
     private val startScreen: String = "menu",
-    private val startRoom: String? = null,
+    val startRoom: String? = null,
     val devDash: String? = null,
     val devParry: String? = null,
     val devItems: String? = null,

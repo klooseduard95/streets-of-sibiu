@@ -278,6 +278,14 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
             spawnInst.markInside(player.position, PLAYER_RADIUS, PLAYER_HALF_SEGMENT)
             spawnDevGround(spawn.moduleBox.center)
             isInTransition = false
+            if (game.startRoom == "exit") generated.exitRoom?.let { instances[it] }?.let { exitInst ->
+                spawnInst.setActive(false)
+                player.body.position = exitInst.room.center
+                enterRoom(exitInst)
+                exitInst.setActive(true)
+                exitInst.enemies.enemies.toList().forEach { it.takeDamage(1e9) }
+                runtime.callDeferred { exitInst.enemies.enemies.toList().forEach { it.takeDamage(1e9) } }
+            }
             game.devReward?.let { name -> RewardPool.entries.firstOrNull { it.godotName == name }?.let { showRewards(listOf(it)) {} } }
             val fadeOut = runtime.createTween(mainBackground)
             fadeOut.tweenProperty({ blackAlpha }, { blackAlpha = it }, 0.0, 0.25)
@@ -510,7 +518,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     }
 
     private fun updateHealthUi() {
-        hud.setStats(player.hp, player.maxHp, player.shield)
+        hud.setStats(player.hp, player.stat("max_hp", player.maxHp), player.shield)
         runtime.createTween(mainBackground).setTrans(TransitionType.SINE).setEase(EaseType.OUT)
             .tweenProperty({ hud.hpBarValue }, { hud.hpBarValue = it }, player.hp, 0.2)
     }
