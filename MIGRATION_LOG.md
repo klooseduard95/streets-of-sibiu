@@ -459,3 +459,4 @@ Related documents:
 ### HANDOFF (2026-12-08)
 - Next: feedback from 2026-12-09; CRT shader; release APK with R8 (`./gradlew :app:assembleRelease`, check keep rules for libGDX/freetype); performance in the largest room; Phase 14 checklist on the team's phone.
 - Emulator overlays for layout checks: `adb shell cmd overlay enable com.android.internal.display.cutout.emulation.tall` and `adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton`; restore with `disable …tall` and `enable-exclusive --category …navbar.gestural`.
+- 2026-12-08: at the user's request, pushed `main` to `origin` (github.com/klooseduard95/streets-of-sibiu): `d374de3..a894fbf`.
