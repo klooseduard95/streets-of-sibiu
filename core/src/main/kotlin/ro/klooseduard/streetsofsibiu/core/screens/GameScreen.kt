@@ -103,6 +103,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private val upgradeWindow = UpgradeWindow(game.ui, game::texture, ::chooseUpgrade)
     private val deathView = DeathView(game.ui, onRetry = { Gdx.app.postRunnable { game.showGame() } }, onMainMenu = ::toMainMenu)
     private var ended = false
+    private var devHooksApplied = false
     private val enemyRegions = HashMap<EnemyType, Array<TextureRegion>>()
     private val projectileRegions = HashMap<String, TextureRegion>()
     private var room: RoomDef? = null
@@ -272,13 +273,15 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
             enterRoom(spawnInst)
             spawnInst.setActive(true)
             val spawn = generated.spawnRoom.def
-            spawnDevEnemies(spawn.moduleBox.center)
+            val dev = !devHooksApplied
+            devHooksApplied = true
+            if (dev) spawnDevEnemies(spawn.moduleBox.center)
             camera.resetSmoothing(player.position, TICK)
             player.body.position = spawn.moduleBox.center
             spawnInst.markInside(player.position, PLAYER_RADIUS, PLAYER_HALF_SEGMENT)
-            spawnDevGround(spawn.moduleBox.center)
+            if (dev) spawnDevGround(spawn.moduleBox.center)
             isInTransition = false
-            if (game.startRoom == "exit") generated.exitRoom?.let { instances[it] }?.let { exitInst ->
+            if (dev && game.startRoom == "exit") generated.exitRoom?.let { instances[it] }?.let { exitInst ->
                 spawnInst.setActive(false)
                 player.body.position = exitInst.room.center
                 enterRoom(exitInst)
@@ -286,7 +289,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
                 exitInst.enemies.enemies.toList().forEach { it.takeDamage(1e9) }
                 runtime.callDeferred { exitInst.enemies.enemies.toList().forEach { it.takeDamage(1e9) } }
             }
-            game.devReward?.let { name -> RewardPool.entries.firstOrNull { it.godotName == name }?.let { showRewards(listOf(it)) {} } }
+            if (dev) game.devReward?.let { name -> RewardPool.entries.firstOrNull { it.godotName == name }?.let { showRewards(listOf(it)) {} } }
             val fadeOut = runtime.createTween(mainBackground)
             fadeOut.tweenProperty({ blackAlpha }, { blackAlpha = it }, 0.0, 0.25)
             fadeOut.onFinished { if (pauseRequested) togglePause() }
