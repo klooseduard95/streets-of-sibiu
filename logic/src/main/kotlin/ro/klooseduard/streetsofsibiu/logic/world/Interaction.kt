@@ -1,6 +1,7 @@
 package ro.klooseduard.streetsofsibiu.logic.world
 
 import ro.klooseduard.streetsofsibiu.logic.data.ItemDef
+import ro.klooseduard.streetsofsibiu.logic.data.PlayerDefs
 import ro.klooseduard.streetsofsibiu.logic.math.Vec2
 import kotlin.math.sqrt
 
@@ -15,18 +16,31 @@ class Interactable(
     val halfHeight: Double = 0.0,
 ) {
     var isEnabled = true
+    var canUse: () -> Boolean = { true }
 
     var isFreed = false; internal set
 }
 
 class GameItem(position: Vec2, var def: ItemDef) {
-    val x = position.x
-    val y = position.y
     var isFreed = false; private set
     val interactable = Interactable(position.x, position.y, "Pick up " + def.name)
+    val x: Float get() = interactable.x
+    val y: Float get() = interactable.y
 
     init {
         interactable.interact = { pickUp() }
+        interactable.canUse = { canPickUp() }
+    }
+
+    fun moveTo(position: Vec2) {
+        interactable.x = position.x
+        interactable.y = position.y
+    }
+
+    private fun canPickUp(): Boolean {
+        val inventory = player.inventory
+        val slots = PlayerDefs.validSlots(def.type)
+        return slots.size == 1 || inventory.selected in slots || slots.any { inventory.items[it] == null }
     }
 
     internal lateinit var player: Player
@@ -39,7 +53,9 @@ class GameItem(position: Vec2, var def: ItemDef) {
             interactable.isInteractable = false
             free()
         } else {
-            val dropped = inventory.defOf(inventory.swapItem(def))
+            val slots = PlayerDefs.validSlots(def.type)
+            val slot = if (inventory.selected in slots) inventory.selected else slots.singleOrNull() ?: return
+            val dropped = inventory.defOf(inventory.swapItemAt(slot, def))
             if (dropped != null) {
                 def = dropped
                 interactable.interactName = "Switch with " + dropped.name
@@ -85,8 +101,8 @@ class InteractionSystem(private val player: Player) {
         current.removeAll { it.isFreed }
         val px = player.position.x.toDouble()
         val py = player.position.y.toDouble()
-        val inRange = items.filter { !it.isFreed && overlaps(px, py, it.interactable) }.map { it.interactable } +
-            fixtures.filter { it.isEnabled && !it.isFreed && overlaps(px, py, it) }
+        val inRange = fixtures.filter { it.isEnabled && !it.isFreed && overlaps(px, py, it) } +
+            items.filter { !it.isFreed && overlaps(px, py, it.interactable) }.map { it.interactable }
         current.removeAll { it !in inRange }
         for (area in inRange) if (area !in current) current += area
     }
@@ -113,7 +129,7 @@ class InteractionSystem(private val player: Player) {
     fun process() {
         if (current.isNotEmpty() && canInteract) {
             val p = player.position
-            current.sortBy { (it.x - p.x) * (it.x - p.x) + (it.y - p.y) * (it.y - p.y) }
+            current.sortWith(compareBy({ !it.canUse() }, { (it.x - p.x) * (it.x - p.x) + (it.y - p.y) * (it.y - p.y) }))
             if (current[0].isInteractable) {
                 labelText = current[0].interactName
                 labelVisible = true

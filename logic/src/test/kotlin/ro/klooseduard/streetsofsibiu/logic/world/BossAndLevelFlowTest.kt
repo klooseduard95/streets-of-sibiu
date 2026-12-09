@@ -122,6 +122,33 @@ class BossAndLevelFlowTest {
     }
 
     @Test
+    fun rewardItemsDroppedOnTheManholeAreMovedBesideItAndTheExitIsOfferedFromItsCentre() {
+        var moved = 0
+        for (seed in 0 until 200) {
+            val runtime = GameRuntime(GameRandom(seed.toLong()))
+            val player = Player(Vec2(0f, 0f), runtime)
+            val level = LevelGenerator(runtime.random).generate(1 + seed % 7)
+            val exitRoom = level.exitRoom!!
+            val inst = RoomInstance(exitRoom, runtime, player, level.number)
+            player.interaction.items = inst.items
+            val c = exitRoom.center
+            val knife = player.interaction.spawn(GameItem(c, ro.klooseduard.streetsofsibiu.logic.data.Weapons.KNIFE))
+            var exited = 0
+            inst.addExit { exited++ }
+            player.interaction.fixtures = inst.fixtures.map { it.interactable }
+            val inside = kotlin.math.abs(knife.x - c.x) <= RoomInstance.EXIT_HALF_WIDTH && kotlin.math.abs(knife.y - c.y) <= RoomInstance.EXIT_HALF_HEIGHT
+            if (!inside) moved++
+            player.body.position = c
+            player.interaction.flushPhysicsQueries()
+            player.interaction.process()
+            assertEquals("seed $seed", "Exit Level", player.interaction.labelText)
+            player.interaction.interactPressed()
+            assertEquals("seed $seed", 1, exited)
+        }
+        assertEquals(200, moved)
+    }
+
+    @Test
     fun exitRoomRewardSequencePerLevelMatchesTheOriginal() {
         val expected = mapOf(
             1 to listOf(RewardPool.KNIFE, RewardPool.BIG_UPGRADES),

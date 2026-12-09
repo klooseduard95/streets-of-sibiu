@@ -460,3 +460,13 @@ Related documents:
 - Next: feedback from 2026-12-09; CRT shader; release APK with R8 (`./gradlew :app:assembleRelease`, check keep rules for libGDX/freetype); performance in the largest room; Phase 14 checklist on the team's phone.
 - Emulator overlays for layout checks: `adb shell cmd overlay enable com.android.internal.display.cutout.emulation.tall` and `adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton`; restore with `disable …tall` and `enable-exclusive --category …navbar.gestural`.
 - 2026-12-08: at the user's request, pushed `main` to `origin` (github.com/klooseduard95/streets-of-sibiu): `d374de3..a894fbf`.
+
+## Session 21 — 2026-12-09: stuck between levels on the phone
+
+- Report: the team could not get from one level to the next on the phone.
+- Probe (temporary test, removed): 2,956 rooms across levels 1–8; every room reports cleared once its enemies die, and no enemy spawns inside a wall or outside its room. Level flow logic is sound.
+- Desktop run (level 1/2, `room=exit`, scripted taps; on this Mac the harness taps use logical pixels, half the 1920×1080 back buffer): the reward weapon drops at the player's feet, often right on the manhole. E then offers the nearest interactable, the item. A knife cannot be picked up unless slot 3 is selected (original behaviour), so E did nothing and "Exit Level" was never offered.
+- Fix (difference D29): secondary weapons swap with slot 3 regardless of selection (`Inventory.swapItemAt`); `Interactable.canUse` ranks unusable items last; fixtures win ties; `RoomInstance.addExit` moves items on the manhole to a free, nav-reachable spot beside it.
+- Tests: 4 new (InteractionTest ×3, BossAndLevelFlowTest ×1, 200 generated exit rooms). Totals: 165 tests, 0 failures; `:app:assembleDebug` OK.
+- Verified on desktop: level 1 exit shows the knife below the manhole, label "Exit Level", E loads level 2.
+- Installed on the team's phone (moto g15); the user confirmed level 1 → 2 works. Committed and pushed to `main` at the user's request.

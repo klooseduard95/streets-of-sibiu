@@ -4,6 +4,7 @@ import ro.klooseduard.streetsofsibiu.logic.data.LevelRules
 import ro.klooseduard.streetsofsibiu.logic.math.Rect
 import ro.klooseduard.streetsofsibiu.logic.math.Vec2
 import ro.klooseduard.streetsofsibiu.logic.nav.RoomNav
+import ro.klooseduard.streetsofsibiu.logic.physics.DVec
 import ro.klooseduard.streetsofsibiu.logic.physics.StaticWorld
 import ro.klooseduard.streetsofsibiu.logic.runtime.GameRuntime
 
@@ -54,14 +55,35 @@ class RoomInstance(val room: LevelRoom, private val runtime: GameRuntime, player
     }
 
     fun addExit(onExit: () -> Unit) {
-        val area = Interactable(room.center.x, room.center.y, "Exit Level", halfWidth = 109.5, halfHeight = 155.25)
+        val area = Interactable(room.center.x, room.center.y, "Exit Level", halfWidth = EXIT_HALF_WIDTH, halfHeight = EXIT_HALF_HEIGHT)
         val fixture = Fixture(FixtureKind.EXIT, room.center, area).apply { alpha = 0.0 }
         area.interact = {
             area.isEnabled = false
             onExit()
         }
         fixtures += fixture
+        for (item in items) {
+            if (kotlin.math.abs(item.x - room.center.x) <= EXIT_HALF_WIDTH && kotlin.math.abs(item.y - room.center.y) <= EXIT_HALF_HEIGHT) {
+                freeSpotBesideExit(Vec2(item.x, item.y))?.let(item::moveTo)
+            }
+        }
         runtime.createTween(enemies.root).tweenProperty({ fixture.alpha }, { fixture.alpha = it }, 1.0, 0.5)
+    }
+
+    private fun freeSpotBesideExit(from: Vec2): Vec2? {
+        val c = room.center
+        val dx = (EXIT_HALF_WIDTH + ITEM_CLEARANCE).toFloat()
+        val dy = (EXIT_HALF_HEIGHT + ITEM_CLEARANCE).toFloat()
+        val candidates = listOf(Vec2(from.x, c.y + dy), Vec2(from.x, c.y - dy), Vec2(c.x + dx, from.y), Vec2(c.x - dx, from.y))
+        return candidates.firstOrNull { isFreeSpot(it) }
+    }
+
+    private fun isFreeSpot(p: Vec2): Boolean {
+        if (!room.def.moduleBox.contains(p)) return false
+        val m = ITEM_CLEARANCE / 2
+        if (world.queryStatic(p.x - m, p.y - m, p.x + m, p.y + m).isNotEmpty()) return false
+        val end = enemies.query.path(DVec(room.center.x.toDouble(), room.center.y.toDouble()), DVec(p.x.toDouble(), p.y.toDouble())).lastOrNull() ?: return false
+        return kotlin.math.hypot(end.x - p.x, end.y - p.y) <= 5.0
     }
 
     fun enableWarps() {
@@ -100,6 +122,9 @@ class RoomInstance(val room: LevelRoom, private val runtime: GameRuntime, player
 
     companion object {
         const val SPAWN_RADIUS = 100
+        const val EXIT_HALF_WIDTH = 109.5
+        const val EXIT_HALF_HEIGHT = 155.25
+        const val ITEM_CLEARANCE = 60.0
 
         fun capsuleOverlapsRect(p: Vec2, radius: Double, halfSegment: Double, r: Rect): Boolean {
             val cx = p.x.toDouble().coerceIn(r.x.toDouble(), r.right.toDouble())

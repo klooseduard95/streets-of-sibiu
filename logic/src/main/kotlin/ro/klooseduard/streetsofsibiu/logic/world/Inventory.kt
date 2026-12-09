@@ -48,15 +48,15 @@ class Inventory(private val player: Player) {
         return false
     }
 
-    fun swapItem(def: ItemDef): PlayerItem? {
-        val type = def.type
-        if (selected in PlayerDefs.validSlots(type)) {
-            val old = items[selected]
-            items[selected] = fresh(def)
-            onChanged()
-            return old
-        }
-        return null
+    fun swapItem(def: ItemDef): PlayerItem? =
+        if (selected in PlayerDefs.validSlots(def.type)) swapItemAt(selected, def) else null
+
+    fun swapItemAt(slot: Int, def: ItemDef): PlayerItem? {
+        if (slot !in PlayerDefs.validSlots(def.type)) return null
+        val old = items[slot]
+        items[slot] = fresh(def)
+        onChanged()
+        return old
     }
 
     private fun fresh(def: ItemDef): PlayerItem = when (def) {

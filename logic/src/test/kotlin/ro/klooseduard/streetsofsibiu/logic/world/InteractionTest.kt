@@ -113,6 +113,46 @@ class InteractionTest {
     }
 
     @Test
+    fun aSecondaryWeaponSwapsWithTheSecondarySlotWhicheverSlotIsSelected() {
+        val rig = Rig()
+        val ground = rig.ground(Weapons.KNIFE)
+        rig.tick(2)
+        assertEquals(0, rig.player.inventory.selected)
+        rig.pressInteract()
+        assertEquals(Weapons.KNIFE, (rig.player.inventory.items[2] as HeldWeapon).def)
+        assertFalse(ground.isFreed)
+        assertEquals(Weapons.PUNCH, ground.def)
+        rig.tick(2)
+        assertEquals("Switch with Punch", rig.player.interaction.labelText)
+    }
+
+    @Test
+    fun anItemThatCannotBePickedUpDoesNotHideTheExit() {
+        val rig = Rig()
+        rig.player.inventory.addItem(Weapons.MEDIUM_RIFLE)
+        rig.player.inventory.addItem(Weapons.SMG)
+        rig.player.inventory.selected = 3
+        rig.ground(Weapons.NEGEV)
+        var exited = 0
+        val exit = Interactable(500f, 600f, "Exit Level", halfWidth = 109.5, halfHeight = 155.25, interact = { exited++ })
+        rig.player.interaction.fixtures = listOf(exit)
+        rig.tick(2)
+        assertEquals("Exit Level", rig.player.interaction.labelText)
+        rig.pressInteract()
+        assertEquals(1, exited)
+    }
+
+    @Test
+    fun theExitWinsATieWithAnItemOnTheSameSpot() {
+        val rig = Rig()
+        rig.ground(Weapons.KNIFE)
+        val exit = Interactable(500f, 550f, "Exit Level", halfWidth = 109.5, halfHeight = 155.25)
+        rig.player.interaction.fixtures = listOf(exit)
+        rig.tick(2)
+        assertEquals("Exit Level", rig.player.interaction.labelText)
+    }
+
+    @Test
     fun theNearestItemIsOfferedFirst() {
         val rig = Rig()
         rig.ground(Weapons.NEGEV, dx = 100f)
