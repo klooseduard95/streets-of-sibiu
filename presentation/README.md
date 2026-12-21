@@ -21,7 +21,7 @@ Textele portocalii, în cursiv, între `[[ ]]`, sunt locuri de completat. Lista 
 
 | Slide | Ce lipsește (textul din prezentare) |
 |---|---|
-| 1 | `[[Fakultät / Fach]]`; în notițe `[[Wer präsentiert welchen Teil]]` (echipa și profesorul sunt completate) |
+| 1 | în notițe `[[Wer präsentiert welchen Teil]]` (echipa, facultatea și profesorul sunt completate) |
 | 4 | `[[Beginn]]` (începutul jocului Godot); în notițe, 2–3 propoziții despre cum l-ați făcut |
 | 5 | `[[Grund]]`: de ce o portare în Kotlin/libGDX și nu exportul din Godot |
 | 15 | (notițe) perioada Godot, când o avem; atunci se actualizează și diagrama Gantt |
