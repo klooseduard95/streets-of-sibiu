@@ -22,8 +22,9 @@ android {
         applicationId = "ro.klooseduard.streetsofsibiu"
         minSdk = 23
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0-beta1"
+        buildConfigField("String", "FEEDBACK_URL", "\"${providers.gradleProperty("sos.feedbackUrl").orNull ?: ""}\"")
     }
 
     signingConfigs {
@@ -45,6 +46,9 @@ android {
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
+    }
+    buildFeatures {
+        buildConfig = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

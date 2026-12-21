@@ -8,7 +8,10 @@ import com.badlogic.gdx.audio.Sound
 import com.badlogic.gdx.graphics.Texture
 import ro.klooseduard.streetsofsibiu.core.audio.AudioBuses
 import ro.klooseduard.streetsofsibiu.core.audio.MusicDirector
+import ro.klooseduard.streetsofsibiu.core.platform.Feedback
 import ro.klooseduard.streetsofsibiu.core.platform.PerfMonitor
+import ro.klooseduard.streetsofsibiu.core.platform.PlatformInfo
+import ro.klooseduard.streetsofsibiu.core.platform.StaticPlatformInfo
 import ro.klooseduard.streetsofsibiu.core.screens.LoopScreen
 import ro.klooseduard.streetsofsibiu.core.screens.GameScreen
 import ro.klooseduard.streetsofsibiu.core.screens.MainMenuScreen
@@ -29,6 +32,8 @@ class StreetsOfSibiuGame(
     val devLevel: String? = null,
     val devReward: String? = null,
     devPerf: String? = null,
+    val platform: PlatformInfo = StaticPlatformInfo("dev", System.getProperty("os.name") ?: "desktop", "Java " + System.getProperty("java.version")),
+    private val feedbackUrl: String? = null,
 ) : Game() {
     private val perf = devPerf?.let { PerfMonitor({ Gdx.app.nativeHeap }, { if (::ui.isInitialized) ui.styleBoxCount else 0 }) { line -> Gdx.app.log(PerfMonitor.TAG, line) } }
     lateinit var fonts: Fonts; private set
@@ -67,6 +72,13 @@ class StreetsOfSibiuGame(
         val old = screen
         setScreen(next)
         old?.dispose()
+    }
+
+    val feedbackEnabled: Boolean get() = !feedbackUrl.isNullOrBlank()
+
+    fun openFeedback() {
+        val url = feedbackUrl?.takeIf { it.isNotBlank() } ?: return
+        if (Gdx.net.openURI(Feedback.link(url, platform, platform.lastCrash()))) platform.clearCrash()
     }
 
     fun showMainMenu() = switchTo(MainMenuScreen(this))

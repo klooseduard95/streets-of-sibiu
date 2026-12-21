@@ -52,6 +52,12 @@ class MainMenuScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
             val w = maxOf(190f, prefWidth)
             godotBounds(1604f, 942f, w, 49f)
         })
+        if (game.feedbackEnabled) {
+            content.addActor(menu("Feedback") { game.openFeedback() }.apply {
+                val w = maxOf(190f, prefWidth)
+                godotBounds(UiKit.VIEW_W - 1604f - w, 942f, w, 49f)
+            })
+        }
 
         tutorial.setSize(UiKit.VIEW_W, UiKit.VIEW_H)
         tutorial.isVisible = false

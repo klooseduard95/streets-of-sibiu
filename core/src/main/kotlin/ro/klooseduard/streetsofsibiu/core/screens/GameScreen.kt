@@ -104,7 +104,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private var rewardAfter: (() -> Unit)? = null
     private val uiNode = SceneNode(ProcessMode.ALWAYS)
     private val upgradeWindow = UpgradeWindow(game.ui, game::texture, ::chooseUpgrade)
-    private val deathView = DeathView(game.ui, onRetry = { Gdx.app.postRunnable { game.showGame() } }, onMainMenu = ::toMainMenu)
+    private val deathView = DeathView(game.ui, onRetry = { Gdx.app.postRunnable { game.showGame() } }, onMainMenu = ::toMainMenu, onFeedback = if (game.feedbackEnabled) game::openFeedback else null)
     private var ended = false
     private var devHooksApplied = false
     private val enemyRegions = HashMap<EnemyType, Array<TextureRegion>>()

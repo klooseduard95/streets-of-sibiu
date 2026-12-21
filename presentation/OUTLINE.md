@@ -1,6 +1,6 @@
 # Structura prezentării — Streets of Sibiu (13 ianuarie 2027)
 
-**De aprobat de echipă (pasul P4).** După aprobare, fișierul `.pptx` se generează din această structură (P5). Ce e între `[[ ]]` trebuie completat de voi.
+**De aprobat de echipă (pasul P4).** 21 de slide-uri. După aprobare, fișierul `.pptx` se generează din această structură (P5). Ce e între `[[ ]]` trebuie completat de voi.
 
 - Durată țintă: **~15 minute + 3 minute demo + întrebări** `[[confirmați durata primită]]`
 - Limbă: română. Aspect: fundal închis (#15121c), fonturile jocului (Montserrat pentru titluri, Open Sans pentru text), capturi din joc.
@@ -88,15 +88,27 @@
 - **Conținut (5 cifre mari):** 8 035 de linii Kotlin · 166 de teste · 0,2 ms de logică pe cadru în cea mai grea cameră (măsurat pe calculator) · 30 de minute fără nicio cădere (emulator) · `[[FPS de pe telefon, din secțiunea N a listei]]` · APK semnat de 12 MB
 - **Notițe:** Cifrele vin din `data/metrics.json` și din testele de performanță.
 
-### 17. Demo live
+### 17. Validare: `[[N]]` testeri au jucat versiunea beta și au lăsat feedback
+- **Conținut:** cum am distribuit-o (pagina beta, cod QR, fără Play Store) · câte persoane, ce telefoane · nota medie pe categorii (controale, dificultate, grafică, performanță) · top 3 lucruri lăudate, top 3 probleme · ce am reparat din feedback până la prezentare
+- **Imagine:** graficul notelor din formular (generat din răspunsuri) + codul QR al paginii beta
+- **Notițe:** Feedback-ul vine din formularul deschis direct din joc, care completează singur versiunea și modelul telefonului.
+
+### 18. Ce urmează: funcționalități și îmbunătățiri
+- **Conținut (trei coloane):**
+  - *Joc:* salvarea progresului și a setărilor (originalul nu are niciuna) · niveluri, inamici și boși noi · dificultate reglabilă · clasament și realizări
+  - *Experiență pe telefon:* controale reconfigurabile (poziție, mărime) · vibrații la lovituri · suport pentru gamepad · traducere RO/EN · opțiuni de accesibilitate (contrast, butoane mai mari)
+  - *Platformă și calitate:* publicare pe Google Play (testare internă → producție, politică de confidențialitate) · raportare automată a căderilor · versiune iOS (libGDX o permite) · profilare grafică pe telefoane slabe
+- **Notițe:** Lista e prioritizată după feedback-ul testerilor `[[actualizați după beta]]`; câteva bug-uri ale originalului păstrate intenționat (de ex. buff-ul fantomei fără efect) pot fi reparate într-o versiune „remasterizată”.
+
+### 19. Demo live
 - **Conținut:** telefonul conectat la proiector `[[cum: cablu / scrcpy / cameră]]` · video de rezervă
 - **Notițe:** Ordinea demo-ului = lista din `VIDEO_SHOTLIST.md`.
 
-### 18. Ce am învățat
+### 20. Ce am învățat
 - **Conținut:** un plan și un jurnal scrise fac AI-ul util pe termen lung · verificarea automată față de original prinde greșelile AI-ului · testarea pe dispozitiv real rămâne treaba oamenilor · deciziile rămân ale echipei
 - **Notițe:** Limite: agentul nu poate atinge telefonul; emulatorul nu arată performanța reală.
 
-### 19. Întrebări
+### 21. Întrebări
 - **Imagine:** `media/win.png` estompat
 - **Conținut:** mulțumim · link GitHub `[[dacă vreți să-l arătați]]`
 

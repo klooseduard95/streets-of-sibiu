@@ -7,7 +7,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener
 
-class DeathView(ui: UiKit, onRetry: () -> Unit, onMainMenu: () -> Unit) : Group() {
+class DeathView(ui: UiKit, onRetry: () -> Unit, onMainMenu: () -> Unit, onFeedback: (() -> Unit)? = null) : Group() {
     private val stats: Label = ui.label("", 28, face = Fonts.Face.JETBRAINS_MONO_NL, outline = 3, outlineColor = Color(1f, 0.85882354f, 0f, 1f), lineSpacing = 4)
     private val title: Label = ui.label("YOU DIED", 36, glyphColor = Color(0.8027798f, 0.12820488f, 0.22838837f, 1f), outline = 2, outlineColor = Color.BLACK)
     private val panel = Group()
@@ -26,6 +26,7 @@ class DeathView(ui: UiKit, onRetry: () -> Unit, onMainMenu: () -> Unit) : Group(
         buttons.add(title).center().row()
         buttons.add(button("Retry", onRetry)).fillX().padTop(80f).row()
         buttons.add(button("Main Menu", onMainMenu)).fillX().padTop(80f).row()
+        if (onFeedback != null) buttons.add(button("Feedback", onFeedback)).fillX().padTop(80f).row()
         buildPanelRow(ui, row, buttons, stats)
         panel.addActor(row)
         fitPanel(row, background)

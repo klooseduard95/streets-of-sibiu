@@ -1,0 +1,9 @@
+AddType application/vnd.android.package-archive .apk
+Options -Indexes
+<FilesMatch "^(lib|config|config\.sample)\.php$">
+    Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "no-referrer"
+</IfModule>
