@@ -50,7 +50,7 @@ $size = is_file(__DIR__ . '/' . $apk) ? round(filesize(__DIR__ . '/' . $apk) / 1
 <p>Cel mai simplu: butonul <strong>Feedback</strong> din meniul jocului (completează singur modelul telefonului). Sau direct aici:</p>
 <p><a class="button secondary" href="feedback.php">Lasă feedback</a></p>
 
-<footer>Proiect de facultate · versiune de test, nu e publicată în Play Store · formularul nu cere și nu salvează date personale.</footer>
+<footer>Proiect de facultate · versiune de test, nu e publicată în Play Store · formularul nu cere și nu salvează date personale. Dacă jocul se închide neașteptat, la următoarea pornire trimite automat un raport tehnic (versiunea jocului, modelul telefonului, versiunea de Android și primele rânduri ale erorii), fără date personale.</footer>
 </main>
 </body>
 </html>

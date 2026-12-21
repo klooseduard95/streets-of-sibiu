@@ -11,7 +11,7 @@ Răspunsurile se salvează într-o bază de date **MySQL/MariaDB**, așa că mai
 
 - PHP 8.0 sau mai nou, cu extensiile `pdo_mysql` și `mbstring` (standard pe aproape orice hosting cPanel).
 - O bază de date MySQL sau MariaDB.
-- HTTPS recomandat (în cPanel: SSL/TLS → Let's Encrypt, gratuit).
+- **HTTPS obligatoriu** (în cPanel: SSL/TLS → Let's Encrypt, gratuit). Android blochează trimiterea automată a erorilor prin HTTP necriptat.
 
 ## Pașii, o singură dată (pe calculatorul vostru, în folderul proiectului)
 
@@ -58,6 +58,8 @@ Cu File Manager din cPanel sau prin FTP, copiați **tot conținutul** folderului
 ## Date personale
 
 Formularul nu cere nume, e-mail sau alte date personale și nu salvează adresa IP. Pentru limitarea spam-ului (implicit 30 de trimiteri în 10 minute de pe același IP, ca o grupă întreagă de pe același Wi-Fi să poată trimite; reglabil cu `'rate_limit' => N` în `config.php`) se păstrează 10 minute doar o amprentă criptografică a IP-ului, în tabelul `rate_limit`. Câmpurile completate automat de joc sunt versiunea, modelul telefonului, versiunea de Android și, dacă jocul s-a închis neașteptat, primele rânduri ale erorii.
+
+Rapoartele automate de eroare: dacă jocul se închide neașteptat, la următoarea pornire trimite o singură dată aceleași date tehnice la `crash.php`, care le salvează în tabelul `crashes` (secțiunea „Rapoarte automate de eroare” din `results.php`). Pagina de start le anunță testerilor. Nu se trimite nimic dacă jocul nu s-a închis neașteptat.
 
 ## Dacă baza de date nu răspunde
 

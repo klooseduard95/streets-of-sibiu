@@ -38,4 +38,21 @@ class FeedbackTest {
         assertEquals(Feedback.MAX_FRAMES, lines.count { it.startsWith("  at ") } - 1)
         assertTrue(lines.any { it == "cauza: java.lang.IllegalArgumentException: root" })
     }
+
+    @Test
+    fun crashEndpointSitsNextToTheFeedbackForm() {
+        assertEquals("https://example.org/beta/crash.php", Feedback.crashEndpoint("https://example.org/beta/feedback.php?x=1"))
+        assertEquals("https://example.org/crash.php", Feedback.crashEndpoint("https://example.org/feedback.php"))
+        assertEquals(null, Feedback.crashEndpoint("https://example.org"))
+        assertEquals(null, Feedback.crashEndpoint(""))
+    }
+
+    @Test
+    fun crashFormIsUrlEncodedAndCapped() {
+        val body = Feedback.crashForm(info, "boom & bust\n".repeat(500))
+        assertTrue(body.startsWith("versiune=1.0-beta1&telefon=motorola%20moto%20g15&android="))
+        val crash = java.net.URLDecoder.decode(body.substringAfter("eroare="), "UTF-8")
+        assertEquals(Feedback.CRASH_MAX, crash.length)
+        assertFalse(body.substringAfter("eroare=").contains("&"))
+    }
 }

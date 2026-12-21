@@ -27,6 +27,10 @@ class AndroidLauncher : AndroidApplication() {
         override fun clearCrash() {
             crashes.edit().remove(CRASH_KEY).apply()
         }
+        override fun crashUploaded(): Boolean = crashes.getBoolean(UPLOADED_KEY, false)
+        override fun markCrashUploaded() {
+            crashes.edit().putBoolean(UPLOADED_KEY, true).apply()
+        }
     }
 
     private fun recordCrashes() {
@@ -34,7 +38,7 @@ class AndroidLauncher : AndroidApplication() {
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             runCatching {
                 val at = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).format(Date())
-                crashes.edit().putString(CRASH_KEY, Feedback.crashSummary(error, BuildConfig.VERSION_NAME, at)).commit()
+                crashes.edit().putString(CRASH_KEY, Feedback.crashSummary(error, BuildConfig.VERSION_NAME, at)).putBoolean(UPLOADED_KEY, false).commit()
             }
             previous?.uncaughtException(thread, error)
         }
@@ -109,5 +113,6 @@ class AndroidLauncher : AndroidApplication() {
     companion object {
         const val CRASH_PREFS = "sos_beta"
         const val CRASH_KEY = "last_crash"
+        const val UPLOADED_KEY = "last_crash_uploaded"
     }
 }

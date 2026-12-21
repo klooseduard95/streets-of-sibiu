@@ -3,6 +3,8 @@ package ro.klooseduard.streetsofsibiu.core
 import com.badlogic.gdx.Game
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.Input
+import com.badlogic.gdx.Net
+import com.badlogic.gdx.net.HttpRequestBuilder
 import com.badlogic.gdx.Screen
 import com.badlogic.gdx.audio.Sound
 import com.badlogic.gdx.graphics.Texture
@@ -58,6 +60,7 @@ class StreetsOfSibiuGame(
         ui = UiKit(fonts)
         music = MusicDirector(buses) { random.randiRange(1, 250) }
         music.start()
+        uploadPendingCrash()
         when (startScreen) {
             "rooms" -> switchTo(if (startRoom != null) RoomViewerScreen(startRoom) else RoomViewerScreen())
             "game" -> showGame()
@@ -81,6 +84,35 @@ class StreetsOfSibiuGame(
         if (Gdx.net.openURI(Feedback.link(url, platform, platform.lastCrash()))) platform.clearCrash()
     }
 
+    private fun uploadPendingCrash() {
+        val endpoint = feedbackUrl?.let(Feedback::crashEndpoint) ?: return
+        val crash = platform.lastCrash() ?: return
+        if (platform.crashUploaded()) return
+        val request = HttpRequestBuilder().newRequest()
+            .method(Net.HttpMethods.POST)
+            .url(endpoint)
+            .header("Content-Type", "application/x-www-form-urlencoded; charset=utf-8")
+            .content(Feedback.crashForm(platform, crash))
+            .timeout(CRASH_UPLOAD_TIMEOUT_MS)
+            .build()
+        Gdx.net.sendHttpRequest(request, object : Net.HttpResponseListener {
+            override fun handleHttpResponse(response: Net.HttpResponse) {
+                val status = response.status.statusCode
+                val body = response.resultAsString.trim()
+                if (status == 200 && body == "ok") platform.markCrashUploaded()
+                Gdx.app.log(CRASH_LOG_TAG, "crash report sent to $endpoint: HTTP $status $body")
+            }
+
+            override fun failed(t: Throwable?) {
+                Gdx.app.error(CRASH_LOG_TAG, "crash report not sent to $endpoint: $t")
+            }
+
+            override fun cancelled() {
+                Gdx.app.error(CRASH_LOG_TAG, "crash report cancelled")
+            }
+        })
+    }
+
     fun showMainMenu() = switchTo(MainMenuScreen(this))
     fun showOptions() = switchTo(OptionsScreen(this))
     fun showGame() = switchTo(GameScreen(this))
@@ -97,20 +129,25 @@ class StreetsOfSibiuGame(
 
     override fun pause() {
         super.pause()
-        music.pause()
+        if (::music.isInitialized) music.pause()
     }
 
     override fun resume() {
         super.resume()
-        music.resume()
+        if (::music.isInitialized) music.resume()
     }
 
     override fun dispose() {
         screen?.dispose()
         textures.values.forEach { it.dispose() }
         sounds.values.forEach { it.dispose() }
-        ui.dispose()
-        fonts.dispose()
-        music.dispose()
+        if (::ui.isInitialized) ui.dispose()
+        if (::fonts.isInitialized) fonts.dispose()
+        if (::music.isInitialized) music.dispose()
+    }
+
+    companion object {
+        const val CRASH_UPLOAD_TIMEOUT_MS = 10_000
+        const val CRASH_LOG_TAG = "SosCrash"
     }
 }

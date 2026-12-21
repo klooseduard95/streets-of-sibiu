@@ -8,6 +8,8 @@ interface PlatformInfo {
     val os: String
     fun lastCrash(): String? = null
     fun clearCrash() {}
+    fun crashUploaded(): Boolean = true
+    fun markCrashUploaded() {}
 }
 
 class StaticPlatformInfo(override val version: String, override val device: String, override val os: String) : PlatformInfo
@@ -22,6 +24,17 @@ object Feedback {
         val separator = if ('?' in base) '&' else '?'
         return base + separator + params.entries.joinToString("&") { (k, v) -> "$k=${encode(v)}" }
     }
+
+    fun crashEndpoint(feedbackUrl: String): String? {
+        val path = feedbackUrl.substringBefore('?')
+        if (!path.startsWith("https://") && !path.startsWith("http://")) return null
+        val slash = path.lastIndexOf('/')
+        return if (slash < path.indexOf("//") + 2) null else path.substring(0, slash + 1) + "crash.php"
+    }
+
+    fun crashForm(info: PlatformInfo, crash: String): String =
+        linkedMapOf("versiune" to info.version, "telefon" to info.device, "android" to info.os, "eroare" to crash.take(CRASH_MAX))
+            .entries.joinToString("&") { (k, v) -> "$k=${encode(v)}" }
 
     fun crashSummary(error: Throwable, version: String, at: String): String {
         val lines = mutableListOf("$version · $at", describe(error))

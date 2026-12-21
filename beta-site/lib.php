@@ -133,6 +133,11 @@ function ensure_schema(PDO $pdo): void
     $suffix = $mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
     $pdo->exec('CREATE TABLE IF NOT EXISTS feedback (' . implode(', ', $columns) . ')' . $suffix);
     $pdo->exec('CREATE TABLE IF NOT EXISTS rate_limit (client CHAR(64) NOT NULL, at INTEGER NOT NULL)' . $suffix);
+    $crashColumns = ["id $id", 'primit ' . ($mysql ? 'VARCHAR(32)' : 'TEXT') . ' NOT NULL'];
+    foreach (AUTO as $key => $max) {
+        $crashColumns[] = "$key " . ($mysql ? ($max > 255 ? 'TEXT' : "VARCHAR($max)") : 'TEXT') . ' NOT NULL';
+    }
+    $pdo->exec('CREATE TABLE IF NOT EXISTS crashes (' . implode(', ', $crashColumns) . ')' . $suffix);
 }
 
 function rate_limited(): bool
@@ -164,6 +169,18 @@ function store_response(array $row): bool
         error_log('feedback insert failed: ' . $e->getMessage());
         return false;
     }
+}
+
+function store_crash(array $row): bool
+{
+    $columns = array_merge(['primit'], array_keys(AUTO));
+    $sql = 'INSERT INTO crashes (' . implode(', ', $columns) . ') VALUES (' . implode(', ', array_fill(0, count($columns), '?')) . ')';
+    return with_retry(fn() => db()->prepare($sql)->execute(array_map(fn($c) => $row[$c] ?? '', $columns)));
+}
+
+function load_crashes(): array
+{
+    return db()->query('SELECT primit, ' . implode(', ', array_keys(AUTO)) . ' FROM crashes ORDER BY id')->fetchAll();
 }
 
 function load_responses(): array
