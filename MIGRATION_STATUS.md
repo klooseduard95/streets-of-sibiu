@@ -280,9 +280,9 @@ Environment: macOS, Gradle JVM = Android Studio JBR 25.0.3 (`JAVA_HOME="/Applica
 
 | ID | Difference | Reason | Status |
 |---|---|---|---|
-| D1 | Touch controls (Q1) replace keyboard/mouse; keyboard/mouse still supported | Android | approved, not implemented |
+| D1 | Touch controls (Q1) replace keyboard/mouse; keyboard/mouse still supported | Android | **implemented** (D2: stick, aim half, action buttons, pause; keyboard/mouse kept) |
 | D2 | Pillarbox/letterbox on non-16:9 screens (FitViewport) | Device aspect ratios | **implemented** (Phase 1) |
-| D3 | Auto-pause on backgrounding; Android Back = pause | Android lifecycle | approved, not implemented (Back currently uses libGDX's default handling) |
+| D3 | Auto-pause on backgrounding; Android Back = pause | Android lifecycle | **implemented** (`GameScreen.pause()` opens the pause menu; Back/Esc/P toggle pause; backgrounding during level generation pauses after the fade-in, 2026-12-21) |
 | D11 | Physical-device validation postponed; emulator (API 37) used meanwhile | No Android phone available | temporary |
 | D13 | Background music is centred instead of panned left (the original's AudioStreamPlayer2D at world origin panned it left: 62.5 % / 37.5 % in the menu) | Your decision (O2), 2026-10-15 | approved, implement with the music (D1) |
 | D15 | UI re-created in Scene2D from the scene offsets; small layout offsets vs Godot remain (e.g. tutorial Start button ≈ 10 px). Title uses Montserrat (the original's named font; Godot falls back to Open Sans where it is missing) | Engine UI system differs; font decision Q6/O1 | accepted (D1) |
@@ -299,19 +299,20 @@ Environment: macOS, Gradle JVM = Android Studio JBR 25.0.3 (`JAVA_HOME="/Applica
 | D28 | ModuleBox overlap during generation is strict (touching boxes do not count as overlapping) | Door geometry leaves gaps between neighbouring boxes, so this case does not arise in practice | accepted (D4) |
 | D29 | Interaction on the phone: (a) a secondary weapon (knife, bat, chainsaw) always swaps with slot 3, whatever slot is selected; (b) items that cannot be picked up rank after usable interactables; (c) on a tie the exit/bin wins over an item; (d) when the exit appears, ground items lying on the manhole move to the nearest free, reachable spot beside it | Without these, the level 1 knife reward dropped on the manhole hid "Exit Level" and could not be picked up without selecting slot 3, so the player was stuck in level 1 on the phone | accepted (2026-12-09) |
 | D30 | CRT overlay: the menu is rendered to a `FrameBuffer` of the visible viewport and passed through a GLSL ES port of `shader_goesbrrrr.gdshader` with the scene's parameters (curvature 0). `textureLod` → `texture2D`, `FRAGCOORD`/`SCREEN_UV` rebuilt top-left from `gl_FragCoord`, `TIME` wraps at 3600 s like Godot. On pillarboxed screens the effect covers the game view only (Godot covers the window). Like the original, the overlay belongs to the menu: it is off again after Options → Go Back | Engine port | implemented (2026-12-21); compared on the emulator, Godot side-by-side pending a desktop with a display |
+| D31 | Inventory tooltips (`inventory_ui.gd`/`inventory_slot.gd`): coral name and MintCream description, 400-px wrapped centred text on the default tooltip panel (black 50 %, margins 8/2, radius 3), after 0.1 s of hover. Name not bold/underlined (as D25). Placement approximates Godot's: 10 px below-right of the pointer, flipped above / clamped to the screen. Touch: long-press 0.4 s shows it above the finger until release, without selecting the slot. Like the original, a slot that becomes empty keeps the last tooltip | Hover does not exist on touch; Godot's `viewport.cpp` placement code is not in the reference sources | implemented (2026-12-21) |
 | D22 | Enemy/player/projectile overlaps use exact geometry (circles, capsules, rotated rectangles) but are evaluated at the start of each physics tick like Godot's area signals; the order of simultaneous `body_entered` events between hitbox and body follows V7 only for the usual case | Not all V7 trials reproduced | accepted |
 | D17 | Level start: the fade-in is not delayed by level generation frames (the original generates behind the black screen for a few frames) | D1 has no level generation yet | temporary (Phase 10) |
 | D14 | When the camera's x position is exactly on a half pixel, some texels are picked one pixel to the side compared with Godot's Forward+ renderer (34/40 static reference views identical; the rest differ by 1-px texel shifts, layout identical) | Renderer rasterisation detail; in-game the camera moves through sub-pixel positions continuously | accepted (Phase 4) |
 | D12 | Godot's `MainTimerSync` jitter-fix smoothing is not replicated: a tick may land one rendered frame earlier or later; tick rate and per-tick logic are identical. Idle-frame order: Timer nodes are processed after all entities' `_process`, not interleaved by tree order | Simplicity; no gameplay effect | **implemented** (Phase 2) |
 | D4 | Fullscreen window → immersive landscape (`sensorLandscape`). On Android 16+ large screens (≥ 600 dp) the system may ignore the orientation lock | Platform | **implemented** (Phase 1) |
-| D5 | Hover tooltips → long-press | No hover on touch | approved, not implemented |
-| D6 | Bundled fonts instead of machine-dependent system fonts | Fonts absent from the repo | approved, not implemented |
+| D5 | Hover tooltips → long-press | No hover on touch | **implemented** (2026-12-21, see D31) |
+| D6 | Bundled fonts instead of machine-dependent system fonts | Fonts absent from the repo | **implemented** (Montserrat, JetBrains Mono NL, Open Sans SemiBold in `assets/fonts`, OFL) |
 | D7 | RNG sequences differ (distributions identical) | Different PRNG; original unseeded | by nature |
 | D8 | Audio backend differences (mixing, latency, polyphony) | Engine | to measure |
 | D9 | Shader precision on mobile GPUs | GLSL ES | to measure |
 | D10 | App launcher icon from the player sprite instead of the Godot logo | Q7 | **implemented** (Phase 1) |
 | D-U1 | Unused scenes, scripts and assets not ported (plan §1.3, §1.5) | Unreachable in the original | **applied to the asset copy** (Phase 1) |
-| D-B11 | Fresh item instances per run | Q3 | approved, not implemented |
-| D-B18 | Single death screen | Q3 | approved, not implemented |
-| D-B1 | Intended pause/death behaviour ported regardless of the original's parse error | Q4 | approved, not implemented |
+| D-B11 | Fresh item instances per run | Q3 | **implemented** (`WeaponsTest`, "fresh instance, B11") |
+| D-B18 | Single death screen | Q3 | **implemented** (`PlayerMechanicsTest`, "B18: one death screen only") |
+| D-B1 | Intended pause/death behaviour ported regardless of the original's parse error | Q4 | **implemented** (pause and death screens with stats and working buttons) |
 | D-B2 | Medium Dash: invulnerability ends when the slide ends, as for the Short Dash (the original never restores `can_take_dmg`, so the player stays invulnerable until the next room warp or parry). Exact fix: on slide end, MEDIUM restores `can_take_dmg = true` like SHORT, without the SHORT dash's blue tint | Your decision, 2026-10-15 | **implemented** (D2, `PlayerMechanicsTest.mediumDashB2Fix…`) |

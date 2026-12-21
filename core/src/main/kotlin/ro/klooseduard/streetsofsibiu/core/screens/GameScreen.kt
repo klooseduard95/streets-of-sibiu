@@ -24,6 +24,7 @@ import ro.klooseduard.streetsofsibiu.core.render.GodotView
 import ro.klooseduard.streetsofsibiu.core.render.PaddedTileAtlas
 import ro.klooseduard.streetsofsibiu.core.render.RoomRenderer
 import ro.klooseduard.streetsofsibiu.core.ui.HudView
+import ro.klooseduard.streetsofsibiu.core.ui.InventorySlot
 import ro.klooseduard.streetsofsibiu.core.ui.PauseView
 import ro.klooseduard.streetsofsibiu.core.ui.SettingsView
 import ro.klooseduard.streetsofsibiu.core.ui.UiKit
@@ -292,7 +293,12 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
             if (dev) game.devReward?.let { name -> RewardPool.entries.firstOrNull { it.godotName == name }?.let { showRewards(listOf(it)) {} } }
             val fadeOut = runtime.createTween(mainBackground)
             fadeOut.tweenProperty({ blackAlpha }, { blackAlpha = it }, 0.0, 0.25)
-            fadeOut.onFinished { if (pauseRequested) togglePause() }
+            fadeOut.onFinished {
+                if (pauseRequested) {
+                    pauseRequested = false
+                    togglePause()
+                }
+            }
         }
     }
 
@@ -502,10 +508,10 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         hud.setInventory(
             player.inventory.items.map { item ->
                 when (item) {
-                    is HeldWeapon -> item.def?.icon
-                    is HeldConsumable -> item.def?.icon
+                    is HeldWeapon -> item.def
+                    is HeldConsumable -> item.def
                     null -> null
-                }
+                }?.let { InventorySlot(it.icon, it.name, it.description) }
             },
             player.inventory.selected,
         )
@@ -689,7 +695,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         stick.releaseAll()
         aimInput.releaseAll()
         actions.releaseAll()
-        if (!runtime.paused && !isInTransition) togglePause()
+        if (isInTransition) pauseRequested = true else if (!runtime.paused) togglePause()
     }
 
     override fun resize(width: Int, height: Int) {
