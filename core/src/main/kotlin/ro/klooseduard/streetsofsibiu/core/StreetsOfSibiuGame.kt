@@ -30,7 +30,7 @@ class StreetsOfSibiuGame(
     val devReward: String? = null,
     devPerf: String? = null,
 ) : Game() {
-    private val perf = devPerf?.let { PerfMonitor({ Gdx.app.nativeHeap }) { line -> Gdx.app.log(PerfMonitor.TAG, line) } }
+    private val perf = devPerf?.let { PerfMonitor({ Gdx.app.nativeHeap }, { if (::ui.isInitialized) ui.styleBoxCount else 0 }) { line -> Gdx.app.log(PerfMonitor.TAG, line) } }
     lateinit var fonts: Fonts; private set
     lateinit var ui: UiKit; private set
     val buses = AudioBuses()

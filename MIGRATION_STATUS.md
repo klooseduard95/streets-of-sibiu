@@ -26,7 +26,7 @@ Next delivery: **D1 on Wednesday 2026-10-21, morning** (your deadline): the main
 | 10 | **Done** (D4): generator port of `Module.gd`; 10 000 seeded levels per depth: no overlaps, exactly one exit, every door linked or barricaded; room instances with enemies from spawn nodes, warps with fades, doors locked while enemies live, barricade cones, exit manhole, garbage bin, level 1→8→win |
 | 11 | **Done** (D4): upgrade window (3 cards, pauses, 0.3 s fades), every reward pool, exit-room reward sequence per level, room rewards (small/big), consumable bin once |
 | 12 | **Done**: death and win screens with statistics, pause statistics, retry (D4); CRT shader "Cool thingo" on the main menu (2026-12-21, D30) |
-| 13 | **Partly**: edge-to-edge/cutout-safe layout, immersive mode with the platform API; signed release APK (2026-12-21). **Open:** 30-minute session, performance in the largest room |
+| 13 | **Done on the emulator** (2026-12-21): edge-to-edge/cutout-safe layout, immersive mode, signed release APK, logic benchmark for the worst-case rooms (35 enemies 0.21 ms/frame, 105 enemies 0.61 ms), 30-minute soak without crash; a native memory leak (UI style boxes, undisposed pixmaps) found and fixed. **Open:** render frame times on the team's phone (`-e perf 1`, checklist section N) |
 | 14 | **Checklist ready** (`PHONE_CHECKLIST.md`, 2026-12-21); the team runs it on the moto g15 2026-12-30 – 2027-01-04, fixes in G6 (plan §10.2) |
 
 ---

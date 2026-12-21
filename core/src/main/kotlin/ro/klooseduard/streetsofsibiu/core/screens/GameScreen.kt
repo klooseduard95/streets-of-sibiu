@@ -26,6 +26,7 @@ import ro.klooseduard.streetsofsibiu.core.render.RoomRenderer
 import ro.klooseduard.streetsofsibiu.core.ui.HudView
 import ro.klooseduard.streetsofsibiu.core.ui.InventorySlot
 import ro.klooseduard.streetsofsibiu.core.ui.PauseView
+import ro.klooseduard.streetsofsibiu.core.ui.textureOf
 import ro.klooseduard.streetsofsibiu.core.ui.SettingsView
 import ro.klooseduard.streetsofsibiu.core.ui.UiKit
 import ro.klooseduard.streetsofsibiu.core.ui.godotBounds
@@ -140,8 +141,8 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
             TextureRegion(sheet, (i % PlayerDefs.SPRITE_HFRAMES) * fw, (i / PlayerDefs.SPRITE_HFRAMES) * fh, fw, fh).apply { flip(false, true) }
         }
         rangedRegion = flipped(game.texture(RANGED_TEXTURE))
-        circle = Texture(Pixmap(128, 128, Pixmap.Format.RGBA8888).apply { setColor(Color.WHITE); fillCircle(64, 64, 63) })
-        crosshair = Texture(Pixmap(64, 64, Pixmap.Format.RGBA8888).apply {
+        circle = textureOf(Pixmap(128, 128, Pixmap.Format.RGBA8888).apply { setColor(Color.WHITE); fillCircle(64, 64, 63) })
+        crosshair = textureOf(Pixmap(64, 64, Pixmap.Format.RGBA8888).apply {
             setColor(Color.WHITE)
             for (r in 26..29) drawCircle(32, 32, r)
             fillRectangle(30, 4, 4, 18); fillRectangle(30, 42, 4, 18)

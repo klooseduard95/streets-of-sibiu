@@ -2,7 +2,7 @@ package ro.klooseduard.streetsofsibiu.core.platform
 
 import java.util.Locale
 
-class PerfMonitor(private val nativeHeapBytes: () -> Long, private val sink: (String) -> Unit) {
+class PerfMonitor(private val nativeHeapBytes: () -> Long, private val uiStyles: () -> Int, private val sink: (String) -> Unit) {
     private val frameMs = FloatArray(MAX_SAMPLES)
     private var count = 0
     private var elapsed = 0f
@@ -37,9 +37,9 @@ class PerfMonitor(private val nativeHeapBytes: () -> Long, private val sink: (St
         sink(
             String.format(
                 Locale.ROOT,
-                "t=%ds fps=%.1f frame avg=%.1f p95=%.1f max=%.1f slow=%d | loop avg=%.2f max=%.2f | draw avg=%.2f max=%.2f | enemies=%d | heap java=%dMB native=%dMB",
+                "t=%ds fps=%.1f frame avg=%.1f p95=%.1f max=%.1f slow=%d | loop avg=%.2f max=%.2f | draw avg=%.2f max=%.2f | enemies=%d | heap java=%dMB native=%dMB | ui styles=%d",
                 (reports * REPORT_SECONDS).toInt(), count / elapsed, sorted.average(), sorted[(n * 0.95).toInt().coerceAtMost(n - 1)], sorted[n - 1], slow,
-                loopSum / count, loopMax, drawSum / count, drawMax, enemiesMax, javaHeap, nativeHeapBytes() / MB,
+                loopSum / count, loopMax, drawSum / count, drawMax, enemiesMax, javaHeap, nativeHeapBytes() / MB, uiStyles(),
             ),
         )
         count = 0
