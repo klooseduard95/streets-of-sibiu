@@ -26,7 +26,7 @@ Next delivery: **D1 on Wednesday 2026-10-21, morning** (your deadline): the main
 | 10 | **Done** (D4): generator port of `Module.gd`; 10 000 seeded levels per depth: no overlaps, exactly one exit, every door linked or barricaded; room instances with enemies from spawn nodes, warps with fades, doors locked while enemies live, barricade cones, exit manhole, garbage bin, level 1→8→win |
 | 11 | **Done** (D4): upgrade window (3 cards, pauses, 0.3 s fades), every reward pool, exit-room reward sequence per level, room rewards (small/big), consumable bin once |
 | 12 | **Done**: death and win screens with statistics, pause statistics, retry (D4); CRT shader "Cool thingo" on the main menu (2026-12-21, D30) |
-| 13 | **Partly**: edge-to-edge/cutout-safe layout, immersive mode with the platform API. **Open:** release APK with R8, 30-minute session, performance in the largest room |
+| 13 | **Partly**: edge-to-edge/cutout-safe layout, immersive mode with the platform API; signed release APK (2026-12-21). **Open:** 30-minute session, performance in the largest room |
 | 14 | **Open**: checklist playthrough on the team's phone (levels 1–8) before the final presentation on 2027-01-13 (plan §10.2) |
 
 ---
@@ -265,7 +265,7 @@ Environment: macOS, Gradle JVM = Android Studio JBR 25.0.3 (`JAVA_HOME="/Applica
 | Viewport and letterbox per Q2 | `adb exec-out screencap` | **PASS** — content 1920×1080 with 240 px pillarbox bars; content area **pixel-identical** to `menu.png` |
 | Logcat has no errors | `adb logcat --pid=<app> '*:E'` | **PASS** — 0 error lines. Only emulator graphics-stack warnings (libc property access, HWUI EGL config) |
 | Survives background/foreground | HOME → relaunch, twice | **PASS** — same process, frame pixel-identical after resume, no crash. (The first relaunch showed Android's one-time "Viewing full screen" immersive hint, a system overlay.) |
-| Release (R8) build | `./gradlew :app:assembleRelease` | **PASS** (builds; unsigned). R8 warnings only for unused androidx/coroutines classes. Not installed or tested yet (Phase 13) |
+| Release (R8) build | `./gradlew :app:assembleRelease` | **PASS** (2026-12-21): signed with the release key (v1 + v2), 12.1 MB, not debuggable. R8 warnings only for unused androidx/coroutines classes. Emulator smoke test from the launcher icon: menu → tutorial → level 1, movement, exit room with both reward windows, E → level 2 spawn room; no crash |
 | Launches on a **physical Android device** | — | **DEFERRED**: no Android phone available (you only have Apple devices). Re-run when a device is available |
 
 ## Remaining work
