@@ -27,7 +27,7 @@ Next delivery: **D1 on Wednesday 2026-10-21, morning** (your deadline): the main
 | 11 | **Done** (D4): upgrade window (3 cards, pauses, 0.3 s fades), every reward pool, exit-room reward sequence per level, room rewards (small/big), consumable bin once |
 | 12 | **Done**: death and win screens with statistics, pause statistics, retry (D4); CRT shader "Cool thingo" on the main menu (2026-12-21, D30) |
 | 13 | **Partly**: edge-to-edge/cutout-safe layout, immersive mode with the platform API; signed release APK (2026-12-21). **Open:** 30-minute session, performance in the largest room |
-| 14 | **Open**: checklist playthrough on the team's phone (levels 1–8) before the final presentation on 2027-01-13 (plan §10.2) |
+| 14 | **Checklist ready** (`PHONE_CHECKLIST.md`, 2026-12-21); the team runs it on the moto g15 2026-12-30 – 2027-01-04, fixes in G6 (plan §10.2) |
 
 ---
 
