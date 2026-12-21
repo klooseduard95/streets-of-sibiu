@@ -547,3 +547,4 @@ Related documents:
 - **User (2026-12-21):** tested the live beta site on the phone; it works (V1–V2 accepted). Next: empty the test answers, send the link/QR to testers (V3), collect feedback until 2027-01-08.
 - **User:** team: Kloos Eduard-Andreas, Jarda Andrei-Mihai, Farcas Radu Stelian; supervisor: Dr. ing. Kuderna-Iulian Bența. Title slide: names in German order (first name, surname), "Betreuung: Dr.-Ing. Kuderna-Iulian Bența"; faculty/course still a placeholder. PDF re-exported and checked. Not pushed (push only on request).
 - **User:** faculty: Facultatea de Matematică și Informatică, Informatică în limba germană. Title slide: "Fakultät für Mathematik und Informatik · Informatik (deutschsprachig)", supervisor on its own line. PDF re-exported and checked. Not pushed.
+- At the user's request, pushed `main` (title slide with team, faculty and supervisor) to `origin`.
