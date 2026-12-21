@@ -24,3 +24,5 @@ local.properties
 *.jks
 *.keystore
 streets-of-sibiu-release.properties
+# Demo videos are large; keep them out of git
+presentation/media/*.mp4
