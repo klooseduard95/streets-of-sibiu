@@ -65,10 +65,24 @@ function h($value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-function clip(?string $value, int $max): string
+function clip($value, int $max): string
 {
+    if (!is_scalar($value)) {
+        return '';
+    }
     $value = trim(str_replace("\0", '', (string) $value));
-    return mb_substr($value, 0, $max, 'UTF-8');
+    return function_exists('mb_substr') ? mb_substr($value, 0, $max, 'UTF-8') : utf8_prefix($value, $max);
+}
+
+function utf8_prefix(string $value, int $max): string
+{
+    if ($max <= 0) {
+        return '';
+    }
+    if (preg_match('/^.{0,' . $max . '}/su', $value, $match) === 1) {
+        return $match[0];
+    }
+    return substr($value, 0, $max);
 }
 
 function form_token(): string
