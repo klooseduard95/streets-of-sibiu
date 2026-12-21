@@ -13,6 +13,7 @@ import com.badlogic.gdx.utils.Align
 import com.badlogic.gdx.utils.ScreenUtils
 import com.badlogic.gdx.utils.viewport.FitViewport
 import ro.klooseduard.streetsofsibiu.core.StreetsOfSibiuGame
+import ro.klooseduard.streetsofsibiu.core.render.CrtOverlay
 import ro.klooseduard.streetsofsibiu.core.ui.Fonts
 import ro.klooseduard.streetsofsibiu.core.ui.ShadowedLabel
 import ro.klooseduard.streetsofsibiu.core.ui.UiKit
@@ -22,12 +23,17 @@ import ro.klooseduard.streetsofsibiu.core.ui.godotCentered
 class MainMenuScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
     private val ui = game.ui
     private val stage = Stage(FitViewport(UiKit.VIEW_W, UiKit.VIEW_H))
+    private val content = Group()
     private val tutorial = Group()
+    private var crt: CrtOverlay? = null
+    var crtVisible = false
+        private set
 
     init {
-        stage.addActor(Image(game.texture("menu.png")).apply { setSize(UiKit.VIEW_W, UiKit.VIEW_H) })
+        stage.addActor(content)
+        content.addActor(Image(game.texture("menu.png")).apply { setSize(UiKit.VIEW_W, UiKit.VIEW_H) })
 
-        stage.addActor(
+        content.addActor(
             ShadowedLabel("Streets of Sibiu", game.fonts.get(Fonts.Face.MONTSERRAT, 100, lineSpacing = 3), Color.WHITE, Color.BLACK, 17, 0f, 5f)
                 .apply { godotCentered(-412.25f, -422f, 412.25f, -149f) },
         )
@@ -40,9 +46,9 @@ class MainMenuScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
         buttons.add(menu("Start Game") { tutorial.isVisible = true }).size(629f, buttonHeight).row()
         buttons.add(menu("Options") { game.showOptions() }).size(629f, buttonHeight).padTop(26f).row()
         buttons.add(menu("Exit") { Gdx.app.exit() }).size(629f, buttonHeight).padTop(26f).row()
-        stage.addActor(buttons)
+        content.addActor(buttons)
 
-        stage.addActor(menu("Cool thingo") { game.crtEnabled = !game.crtEnabled }.apply {
+        content.addActor(menu("Cool thingo") { toggleCrt() }.apply {
             val w = maxOf(190f, prefWidth)
             godotBounds(1604f, 942f, w, 49f)
         })
@@ -66,6 +72,10 @@ class MainMenuScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
         tutorial.isVisible = true
     }
 
+    fun toggleCrt() {
+        crtVisible = !crtVisible
+    }
+
     override fun show() {
         Gdx.input.inputProcessor = stage
     }
@@ -74,12 +84,31 @@ class MainMenuScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
         ScreenUtils.clear(0f, 0f, 0f, 1f)
         stage.act(delta)
         stage.viewport.apply()
-        stage.draw()
+        if (!crtVisible) {
+            stage.draw()
+            return
+        }
+        val overlay = crt ?: CrtOverlay().also { crt = it }
+        overlay.update(delta)
+        val tutorialShown = tutorial.isVisible
+        tutorial.isVisible = false
+        overlay.capture(stage.viewport) { stage.draw() }
+        tutorial.isVisible = tutorialShown
+        overlay.draw()
+        if (tutorialShown) {
+            content.isVisible = false
+            stage.viewport.apply()
+            stage.draw()
+            content.isVisible = true
+        }
     }
 
     override fun resize(width: Int, height: Int) = stage.viewport.update(width, height, true)
 
-    override fun dispose() = stage.dispose()
+    override fun dispose() {
+        stage.dispose()
+        crt?.dispose()
+    }
 
     companion object {
         const val TUTORIAL_TEXT = "TUTORIAL\n\n-WASD to move\n-Left Click to shoot\n-Right Click to Parry once you unlock it\n" +

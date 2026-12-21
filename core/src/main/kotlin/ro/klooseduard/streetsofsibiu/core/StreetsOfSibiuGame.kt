@@ -35,8 +35,6 @@ class StreetsOfSibiuGame(
     private val textures = HashMap<String, Texture>()
     private val sounds = HashMap<String, Sound>()
 
-    var crtEnabled = false
-
     fun texture(path: String): Texture = textures.getOrPut(path) {
         Texture(Gdx.files.internal(path)).apply { setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest) }
     }

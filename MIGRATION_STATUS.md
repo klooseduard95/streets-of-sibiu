@@ -2,6 +2,8 @@
 
 Plan: `MIGRATION_PLAN.md` (audit approved 2026-10-15; all §9 recommendations accepted).
 
+**Update 2026-12-21: the final presentation moved to 2027-01-13 (code freeze 2027-01-10); the step list is plan §10.2. G1 done: the CRT shader "Cool thingo" is ported (`assets/shaders/crt.frag`, `core.render.CrtOverlay`). 165 tests, 0 failures.**
+
 **Update 2026-12-08: Delivery 4 (branch `d4-fixes-and-levels`) is implemented — see `DELIVERY_D4.md`. Fixes from the phone demo (touch aim mirrored vertically; controls off-screen on the right), Phase 9 (ghost, manhole spawner, King Rotta), Phase 10 (procedural levels 1–8, warps, barricades, exit, garbage bin), Phase 11 (upgrade window and all reward pools) and the Phase 12 death/win screens with real statistics. 161 tests, 0 failures. The team now tests on a physical Android phone. Final presentation of the complete app: 2026-12-23.**
 
 **Update 2026-11-06: Delivery 3 (weapons, bullets, inventory, interaction, consumables, navigation, basic enemies; branch `d3-weapons-inventory-enemies`) is implemented — see `DELIVERY_D3.md`. 152 tests, 0 failures.** Delivery 2 (dash, parry, ghost trail, damage; branch `d2-dash-parry-ghost-trail`) is implemented — see `DELIVERY_D2.md`. 101 tests, 0 failures.**
@@ -23,9 +25,9 @@ Next delivery: **D1 on Wednesday 2026-10-21, morning** (your deadline): the main
 | 9 | **Done** (D4): ghost buff orbs (no-op buff preserved: `dmgMult` is an int), manhole spawner (1–3 rats/pigeons now and every 10 s), King Rotta (volleys, charge, phase 2 at ≤ 1000 hp with 6 rats) |
 | 10 | **Done** (D4): generator port of `Module.gd`; 10 000 seeded levels per depth: no overlaps, exactly one exit, every door linked or barricaded; room instances with enemies from spawn nodes, warps with fades, doors locked while enemies live, barricade cones, exit manhole, garbage bin, level 1→8→win |
 | 11 | **Done** (D4): upgrade window (3 cards, pauses, 0.3 s fades), every reward pool, exit-room reward sequence per level, room rewards (small/big), consumable bin once |
-| 12 | **Mostly done** (D4): death and win screens with statistics, pause statistics, retry. **Open:** CRT shader ("Cool thingo") |
+| 12 | **Done**: death and win screens with statistics, pause statistics, retry (D4); CRT shader "Cool thingo" on the main menu (2026-12-21, D30) |
 | 13 | **Partly**: edge-to-edge/cutout-safe layout, immersive mode with the platform API. **Open:** release APK with R8, 30-minute session, performance in the largest room |
-| 14 | **Open**: checklist playthrough on the team's phone (levels 1–8) before 2026-12-23 |
+| 14 | **Open**: checklist playthrough on the team's phone (levels 1–8) before the final presentation on 2027-01-13 (plan §10.2) |
 
 ---
 
@@ -268,9 +270,9 @@ Environment: macOS, Gradle JVM = Android Studio JBR 25.0.3 (`JAVA_HOME="/Applica
 
 ## Remaining work
 
-(Updated 2026-12-08; final presentation 2026-12-23.)
-1. Feedback from the 2026-12-09 presentation on the phone (aim, control layout, difficulty).
-2. CRT shader on the main menu ("Cool thingo").
+(Updated 2026-12-21; final presentation 2027-01-13; detailed steps in plan §10.2.)
+1. Auto-pause when the app goes to the background (D3); check the register rows still marked "not implemented".
+2. Presentation deck and material (plan §10.2, P1–P6).
 3. Phase 13: release APK (R8 keep rules), 30-minute session without crash, frame time in the largest room with many enemies.
 4. Phase 14: full playthrough checklist (levels 1–8, every weapon, dash, parry, consumable) on the team's phone; record pass/fail per §3 row.
 
@@ -296,6 +298,7 @@ Environment: macOS, Gradle JVM = Android Studio JBR 25.0.3 (`JAVA_HOME="/Applica
 | D27 | Manhole minions spawn exactly at the rolled point (the original adds a further 1–5 px random offset) | Negligible | accepted (D4) |
 | D28 | ModuleBox overlap during generation is strict (touching boxes do not count as overlapping) | Door geometry leaves gaps between neighbouring boxes, so this case does not arise in practice | accepted (D4) |
 | D29 | Interaction on the phone: (a) a secondary weapon (knife, bat, chainsaw) always swaps with slot 3, whatever slot is selected; (b) items that cannot be picked up rank after usable interactables; (c) on a tie the exit/bin wins over an item; (d) when the exit appears, ground items lying on the manhole move to the nearest free, reachable spot beside it | Without these, the level 1 knife reward dropped on the manhole hid "Exit Level" and could not be picked up without selecting slot 3, so the player was stuck in level 1 on the phone | accepted (2026-12-09) |
+| D30 | CRT overlay: the menu is rendered to a `FrameBuffer` of the visible viewport and passed through a GLSL ES port of `shader_goesbrrrr.gdshader` with the scene's parameters (curvature 0). `textureLod` → `texture2D`, `FRAGCOORD`/`SCREEN_UV` rebuilt top-left from `gl_FragCoord`, `TIME` wraps at 3600 s like Godot. On pillarboxed screens the effect covers the game view only (Godot covers the window). Like the original, the overlay belongs to the menu: it is off again after Options → Go Back | Engine port | implemented (2026-12-21); compared on the emulator, Godot side-by-side pending a desktop with a display |
 | D22 | Enemy/player/projectile overlaps use exact geometry (circles, capsules, rotated rectangles) but are evaluated at the start of each physics tick like Godot's area signals; the order of simultaneous `body_entered` events between hitbox and body follows V7 only for the usual case | Not all V7 trials reproduced | accepted |
 | D17 | Level start: the fade-in is not delayed by level generation frames (the original generates behind the black screen for a few frames) | D1 has no level generation yet | temporary (Phase 10) |
 | D14 | When the camera's x position is exactly on a half pixel, some texels are picked one pixel to the side compared with Godot's Forward+ renderer (34/40 static reference views identical; the rest differ by 1-px texel shifts, layout identical) | Renderer rasterisation detail; in-game the camera moves through sub-pixel positions continuously | accepted (Phase 4) |
