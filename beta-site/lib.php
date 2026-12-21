@@ -26,7 +26,6 @@ const TEXTS = [
 
 const AUTO = ['versiune' => 64, 'telefon' => 120, 'android' => 64, 'eroare' => 1500];
 const TEXT_MAX = 2000;
-const STORAGE_GUARD = "<?php exit; ?>\n";
 
 function config(): array
 {
@@ -40,15 +39,6 @@ function config(): array
         $config = require $file;
     }
     return $config;
-}
-
-function data_dir(): string
-{
-    $dir = config()['data_dir'] ?? (__DIR__ . '/data');
-    if (!is_dir($dir)) {
-        mkdir($dir, 0750, true);
-    }
-    return rtrim($dir, '/');
 }
 
 function h(mixed $value): string
@@ -80,69 +70,105 @@ function token_age(?string $token): ?int
     return time() - (int) $time;
 }
 
+function db(): PDO
+{
+    static $pdo = null;
+    if ($pdo !== null) {
+        return $pdo;
+    }
+    $config = config();
+    $dsn = $config['db_dsn'] ?? ('sqlite:' . __DIR__ . '/data/feedback.sqlite');
+    $pdo = new PDO($dsn, $config['db_user'] ?? null, $config['db_pass'] ?? null, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+        PDO::ATTR_TIMEOUT => 10,
+    ]);
+    if (str_starts_with($dsn, 'sqlite:')) {
+        $pdo->exec('PRAGMA busy_timeout = 10000');
+        with_retry(fn() => $pdo->query('PRAGMA journal_mode = WAL')->fetchColumn());
+    }
+    with_retry(fn() => ensure_schema($pdo));
+    return $pdo;
+}
+
+function with_retry(callable $operation): mixed
+{
+    for ($attempt = 1; ; $attempt++) {
+        try {
+            return $operation();
+        } catch (PDOException $e) {
+            $busy = str_contains($e->getMessage(), 'locked') || str_contains($e->getMessage(), 'busy') || ($e->errorInfo[1] ?? 0) === 1213;
+            if (!$busy || $attempt >= 5) {
+                throw $e;
+            }
+            usleep(random_int(30000, 120000) * $attempt);
+        }
+    }
+}
+
+function is_mysql(PDO $pdo): bool
+{
+    return $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
+}
+
+function ensure_schema(PDO $pdo): void
+{
+    $mysql = is_mysql($pdo);
+    $id = $mysql ? 'BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+    $short = $mysql ? 'VARCHAR(32)' : 'TEXT';
+    $columns = ["id $id", 'primit ' . ($mysql ? 'VARCHAR(32)' : 'TEXT') . ' NOT NULL'];
+    foreach (AUTO as $key => $max) {
+        $columns[] = "$key " . ($mysql ? ($max > 255 ? 'TEXT' : "VARCHAR($max)") : 'TEXT') . ' NOT NULL';
+    }
+    foreach (array_keys(CHOICES) as $key) {
+        $columns[] = "$key $short NOT NULL";
+    }
+    foreach (array_merge(array_keys(RATINGS), ['dificultate']) as $key) {
+        $columns[] = "$key " . ($mysql ? 'TINYINT UNSIGNED' : 'INTEGER') . ' NOT NULL';
+    }
+    foreach (array_keys(TEXTS) as $key) {
+        $columns[] = "$key TEXT NOT NULL";
+    }
+    $suffix = $mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
+    $pdo->exec('CREATE TABLE IF NOT EXISTS feedback (' . implode(', ', $columns) . ')' . $suffix);
+    $pdo->exec('CREATE TABLE IF NOT EXISTS rate_limit (client CHAR(64) NOT NULL, at INTEGER NOT NULL)' . $suffix);
+}
+
 function rate_limited(): bool
 {
-    $file = data_dir() . '/rate.php';
-    $key = hash_hmac('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown', config()['secret']);
+    return with_retry(fn() => check_rate(db()));
+}
+
+function check_rate(PDO $pdo): bool
+{
+    $client = hash_hmac('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown', config()['secret']);
     $now = time();
-    $handle = fopen($file, 'c+');
-    if ($handle === false) {
-        return false;
+    $pdo->prepare('DELETE FROM rate_limit WHERE at < ?')->execute([$now - 600]);
+    $count = $pdo->prepare('SELECT COUNT(*) FROM rate_limit WHERE client = ?');
+    $count->execute([$client]);
+    if ((int) $count->fetchColumn() >= (int) (config()['rate_limit'] ?? 30)) {
+        return true;
     }
-    flock($handle, LOCK_EX);
-    $raw = stream_get_contents($handle);
-    $state = json_decode(substr((string) $raw, strlen(STORAGE_GUARD)), true) ?: [];
-    $state = array_filter($state, fn($times) => is_array($times) && max($times) > $now - 600);
-    $recent = array_values(array_filter($state[$key] ?? [], fn($t) => $t > $now - 600));
-    $limited = count($recent) >= 5;
-    if (!$limited) {
-        $recent[] = $now;
-    }
-    $state[$key] = $recent;
-    ftruncate($handle, 0);
-    rewind($handle);
-    fwrite($handle, STORAGE_GUARD . json_encode($state));
-    flock($handle, LOCK_UN);
-    fclose($handle);
-    return $limited;
+    $pdo->prepare('INSERT INTO rate_limit (client, at) VALUES (?, ?)')->execute([$client, $now]);
+    return false;
 }
 
 function store_response(array $row): bool
 {
-    $file = data_dir() . '/responses.php';
-    $handle = fopen($file, 'c+');
-    if ($handle === false) {
+    $columns = columns();
+    $sql = 'INSERT INTO feedback (' . implode(', ', $columns) . ') VALUES (' . implode(', ', array_fill(0, count($columns), '?')) . ')';
+    try {
+        return with_retry(fn() => db()->prepare($sql)->execute(array_map(fn($c) => $row[$c] ?? '', $columns)));
+    } catch (PDOException $e) {
+        error_log('feedback insert failed: ' . $e->getMessage());
         return false;
     }
-    flock($handle, LOCK_EX);
-    if (fstat($handle)['size'] === 0) {
-        fwrite($handle, STORAGE_GUARD);
-    }
-    fseek($handle, 0, SEEK_END);
-    $ok = fwrite($handle, json_encode($row, JSON_UNESCAPED_UNICODE) . "\n") !== false;
-    fflush($handle);
-    flock($handle, LOCK_UN);
-    fclose($handle);
-    return $ok;
 }
 
 function load_responses(): array
 {
-    $file = data_dir() . '/responses.php';
-    if (!is_file($file)) {
-        return [];
-    }
-    $rows = [];
-    foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $i => $line) {
-        if ($i === 0 && str_starts_with($line, '<?php')) {
-            continue;
-        }
-        $row = json_decode($line, true);
-        if (is_array($row)) {
-            $rows[] = $row;
-        }
-    }
-    return $rows;
+    return db()->query('SELECT ' . implode(', ', columns()) . ' FROM feedback ORDER BY id')->fetchAll();
 }
 
 function columns(): array

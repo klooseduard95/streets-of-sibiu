@@ -920,7 +920,7 @@ The final presentation moved from 2026-12-23 to **Wednesday 2027-01-13**. It nee
 
 #### 10.2.1 Beta validation with testers — added 2026-12-21
 
-The team wants the game validated by several people before the presentation, without Google Play (no time for a store listing). Decisions (2026-12-21): the APK is distributed from a static page on the team's own domain; feedback goes to a PHP form on the same hosting (no third-party service); the game gets a "Feedback" button (main menu and end screens) that opens the form with version, phone model and Android version filled in; crashes are saved on the phone and attached to the next feedback. The deck gets a "Validation" slide and a "What comes next" slide.
+The team wants the game validated by several people before the presentation, without Google Play (no time for a store listing). Decisions (2026-12-21): the APK is distributed from a static page on the team's own domain; feedback goes to a PHP form on the same hosting (no third-party service), stored in a MySQL/MariaDB database so several people can submit at the same time (decided later the same day); the game gets a "Feedback" button (main menu and end screens) that opens the form with version, phone model and Android version filled in; crashes are saved on the phone and attached to the next feedback. The deck gets a "Validation" slide and a "What comes next" slide.
 
 | # | Step | Target | Done when |
 |---|---|---|---|

@@ -14,8 +14,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $age = token_age($_POST['token'] ?? null);
     if (($_POST['website'] ?? '') !== '' || $age === null || $age < 3 || $age > 86400) {
         $errors[] = 'Formularul a expirat. Reîncarcă pagina și trimite din nou.';
-    } elseif (rate_limited()) {
-        $errors[] = 'Ai trimis deja mai multe răspunsuri. Încearcă din nou peste câteva minute.';
+    } else {
+        try {
+            if (rate_limited()) {
+                $errors[] = 'Ai trimis deja mai multe răspunsuri. Încearcă din nou peste câteva minute.';
+            }
+        } catch (PDOException $e) {
+            error_log('feedback database unavailable: ' . $e->getMessage());
+            $errors[] = 'Serverul nu poate salva acum răspunsurile. Te rugăm să încerci mai târziu.';
+        }
     }
     $row = ['primit' => gmdate('c')] + $auto;
     foreach (CHOICES as $key => $choice) {

@@ -13,14 +13,22 @@ if (isset($_GET['logout'])) {
 }
 
 $loginError = false;
+$dbDown = false;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!rate_limited() && password_verify((string) ($_POST['password'] ?? ''), (string) config()['admin_password_hash'])) {
+    $limited = true;
+    try {
+        $limited = rate_limited();
+    } catch (PDOException $e) {
+        error_log('results database unavailable: ' . $e->getMessage());
+        $dbDown = true;
+    }
+    if (!$limited && password_verify((string) ($_POST['password'] ?? ''), (string) config()['admin_password_hash'])) {
         session_regenerate_id(true);
         $_SESSION['admin'] = true;
         header('Location: results.php');
         exit;
     }
-    $loginError = true;
+    $loginError = !$dbDown;
 }
 
 if (empty($_SESSION['admin'])) {
@@ -29,13 +37,20 @@ if (empty($_SESSION['admin'])) {
 <meta name="robots" content="noindex"><title>Rezultate — autentificare</title><link rel="stylesheet" href="style.css"></head>
 <body><main><h1>Rezultate feedback</h1>
 <?php if ($loginError): ?><div class="card error"><p>Parolă greșită.</p></div><?php endif; ?>
+<?php if ($dbDown): ?><div class="card error"><p>Baza de date nu răspunde. Verificați datele din config.php (db_dsn, db_user, db_pass).</p></div><?php endif; ?>
 <form method="post"><label for="password">Parola</label><input id="password" type="password" name="password" autocomplete="current-password" required>
 <p><button class="button" type="submit">Intră</button></p></form></main></body></html>
 <?php
     exit;
 }
 
-$rows = load_responses();
+try {
+    $rows = load_responses();
+} catch (PDOException $e) {
+    error_log('results database unavailable: ' . $e->getMessage());
+    http_response_code(503);
+    exit('<!DOCTYPE html><html lang="ro"><meta charset="utf-8"><link rel="stylesheet" href="style.css"><main><h1>Rezultate feedback</h1><div class="card error"><p>Baza de date nu răspunde. Verificați datele din config.php (db_dsn, db_user, db_pass).</p></div></main></html>');
+}
 $columns = columns();
 
 function cell(string $value): string
