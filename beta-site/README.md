@@ -28,24 +28,34 @@ Răspunsurile se salvează într-o bază de date **MySQL/MariaDB**, așa că mai
    Întreabă gazda (de obicei `localhost`), numele bazei, utilizatorul și parola bazei; parola nu se vede când o tastați. Scrie `beta-site/config.php` (nu intră în git) și afișează **o singură dată** parola pentru `results.php`. Notați-o.
 3. **APK-ul beta**, cu adresa reală a formularului (înlocuiți domeniul):
    ```
-   tools/beta/build_beta.sh https://DOMENIUL-VOSTRU/streets-of-sibiu/feedback.php
+   tools/beta/build_beta.sh https://mobile.klooseduard.ro/feedback.php
    ```
    Pune `streets-of-sibiu-1.0-beta1.apk` în `beta-site/`. Este semnat cu cheia de release.
 4. **Codul QR** al paginii (o dată: `pip3 install qrcode pillow`):
    ```
-   python3 tools/beta/make_qr.py https://DOMENIUL-VOSTRU/streets-of-sibiu/
+   python3 tools/beta/make_qr.py https://mobile.klooseduard.ro/
    ```
 
 ## Urcarea
 
-Cu File Manager din cPanel sau prin FTP, copiați **tot conținutul** folderului `beta-site/` în `public_html/streets-of-sibiu/`. Includeți și fișierele ascunse `.htaccess` (din rădăcină și din `data/`), `config.php` și APK-ul. `README.md` nu e necesar.
+Adresa paginii: **https://mobile.klooseduard.ro/** (un subdomeniu, deci fișierele merg direct în folderul lui, nu într-un subfolder).
+
+1. În cPanel → *Domains* (sau *Subdomains*): creați `mobile.klooseduard.ro`, dacă nu există. Notați **Document Root** (de ex. `public_html/mobile` sau `mobile.klooseduard.ro`).
+2. Tot acolo, la *SSL/TLS Status*: rulați AutoSSL / Let's Encrypt pentru `mobile.klooseduard.ro` (HTTPS e obligatoriu).
+3. Pe calculator, după pașii 1–4 de mai sus:
+   ```
+   tools/beta/package_site.sh
+   ```
+   Verifică să existe `config.php`, APK-ul și codul QR și face arhiva `dist/mobile-klooseduard-ro.zip`. Arhiva conține parolele bazei: nu o trimiteți nimănui și ștergeți-o după urcare.
+4. În File Manager, deschideți Document Root-ul subdomeniului, urcați arhiva, apoi *Extract*. Fișierele trebuie să fie direct acolo (`index.php`, `feedback.php`, `.htaccess`, …), nu într-un folder în plus. Ștergeți arhiva de pe server după extragere.
+5. Dacă urcați prin FTP în loc de arhivă, activați afișarea fișierelor ascunse ca să copiați și `.htaccess` (din rădăcină și din `data/`).
 
 ## Verificarea înainte de a trimite linkul
 
-1. Deschideți `https://DOMENIUL-VOSTRU/streets-of-sibiu/` pe un telefon Android, descărcați și instalați jocul.
+1. Deschideți `https://mobile.klooseduard.ro/` pe un telefon Android, descărcați și instalați jocul.
 2. Din meniul jocului apăsați **Feedback**: formularul trebuie să apară cu versiunea și telefonul completate. Trimiteți un răspuns de test.
-3. Deschideți `.../results.php`, intrați cu parola și verificați răspunsul.
-4. Deschideți `.../config.php` în browser: pagina trebuie să fie **goală** sau „Forbidden” (datele de conectare sunt protejate).
+3. Deschideți `https://mobile.klooseduard.ro/results.php`, intrați cu parola și verificați răspunsul.
+4. Deschideți `https://mobile.klooseduard.ro/config.php` în browser: pagina trebuie să fie **goală** sau „Forbidden” (datele de conectare sunt protejate).
 5. Ștergeți răspunsurile de test: în cPanel → *phpMyAdmin* → baza voastră → tabelul `feedback` → *Empty* (sau SQL: `TRUNCATE feedback;`).
 
 ## O versiune nouă (de ex. beta2)

@@ -26,3 +26,5 @@ local.properties
 streets-of-sibiu-release.properties
 # Demo videos are large; keep them out of git
 presentation/media/*.mp4
+# Packaged beta site (contains config.php with database credentials)
+/dist/
