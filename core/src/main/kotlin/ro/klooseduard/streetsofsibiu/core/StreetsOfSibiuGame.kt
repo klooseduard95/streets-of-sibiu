@@ -8,6 +8,8 @@ import com.badlogic.gdx.audio.Sound
 import com.badlogic.gdx.graphics.Texture
 import ro.klooseduard.streetsofsibiu.core.audio.AudioBuses
 import ro.klooseduard.streetsofsibiu.core.audio.MusicDirector
+import ro.klooseduard.streetsofsibiu.core.platform.PerfMonitor
+import ro.klooseduard.streetsofsibiu.core.screens.LoopScreen
 import ro.klooseduard.streetsofsibiu.core.screens.GameScreen
 import ro.klooseduard.streetsofsibiu.core.screens.MainMenuScreen
 import ro.klooseduard.streetsofsibiu.core.screens.OptionsScreen
@@ -26,7 +28,9 @@ class StreetsOfSibiuGame(
     val devEnemies: String? = null,
     val devLevel: String? = null,
     val devReward: String? = null,
+    devPerf: String? = null,
 ) : Game() {
+    private val perf = devPerf?.let { PerfMonitor({ Gdx.app.nativeHeap }) { line -> Gdx.app.log(PerfMonitor.TAG, line) } }
     lateinit var fonts: Fonts; private set
     lateinit var ui: UiKit; private set
     val buses = AudioBuses()
@@ -71,6 +75,10 @@ class StreetsOfSibiuGame(
 
     override fun render() {
         super.render()
+        perf?.let { monitor ->
+            val loopScreen = screen as? LoopScreen
+            monitor.frame(Gdx.graphics.deltaTime, loopScreen?.lastLoopNanos ?: 0L, loopScreen?.lastDrawNanos ?: 0L, (screen as? GameScreen)?.enemyCount ?: 0)
+        }
         music.treePaused = (screen as? GameScreen)?.isTreePaused ?: false
         music.update(Gdx.graphics.deltaTime)
     }

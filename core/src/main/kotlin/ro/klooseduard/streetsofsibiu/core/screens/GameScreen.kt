@@ -94,6 +94,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private val instances = LinkedHashMap<LevelRoom, RoomInstance>()
     private var active: RoomInstance? = null
     private val enemies: EnemySystem get() = active?.enemies ?: idleEnemies
+    val enemyCount: Int get() = enemies.enemies.size
     private val idleEnemies = EnemySystem(runtime, player)
     private var canWarp = true
     private var warping = false
