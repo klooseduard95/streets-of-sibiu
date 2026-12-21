@@ -216,7 +216,7 @@ overlay(s, 0.9)
 textbox(s, MARGIN, Inches(2.55), Inches(11.5), Inches(0.4), "PROJEKT · ABSCHLUSSPRÄSENTATION", size=14, color=ACCENT, bold=True)
 textbox(s, MARGIN, Inches(3.0), Inches(12), Inches(1.2), "Streets of Sibiu", size=60, font=TITLE_FONT)
 textbox(s, MARGIN, Inches(4.2), Inches(11.8), Inches(1.0), "Vom Godot-Spiel zur Android-App – entwickelt gemeinsam mit einem KI-Agenten", size=24, color=TEXT)
-textbox(s, MARGIN, Inches(5.45), Inches(11.5), Inches(1.4), ["[[Teammitglieder]]", "[[Fakultät / Fach]] · Betreuung: [[Dozent/in]]", "13. Januar 2027"], size=18, color=MUTED, spacing=4)
+textbox(s, MARGIN, Inches(5.45), Inches(11.5), Inches(1.4), ["Eduard-Andreas Kloos · Andrei-Mihai Jarda · Radu Stelian Farcas", "[[Fakultät / Fach]] · Betreuung: Dr.-Ing. Kuderna-Iulian Bența", "13. Januar 2027"], size=18, color=MUTED, spacing=4)
 
 s = new_slide("Der Spielablauf in zwei Sätzen: Man betritt einen Raum, besiegt alle Gegner, wählt eine Belohnung und zieht weiter. Die Level werden zufällig aus handgezeichneten Räumen erzeugt; in Level 8 wartet King Rotta.",
               "Teil 1 · Das Spiel", "Streets of Sibiu ist ein Roguelite aus der Vogelperspektive – in den Straßen von Sibiu")
