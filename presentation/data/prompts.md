@@ -1,0 +1,29 @@
+# Prompturi reale și ce au produs
+
+Sursa: `MIGRATION_LOG.md` (cererea notată la începutul fiecărei sesiuni) și, pentru 8–9 și 21 decembrie, textul exact tastat. Cele marcate cu „exact” sunt copiate cuvânt cu cuvânt; celelalte sunt rezumatul din jurnal.
+
+| # | Data | Prompt | Ce a făcut agentul AI | Rezultat |
+|---|---|---|---|---|
+| 1 | 2026-10-15 | (rezumat) Auditează proiectul Godot și scrie planul de migrare; nu implementa nimic. | A citit cele 42 de scripturi, 57 de scene și 24 de resurse; a decodat formatul binar al hărților din cele 21 de camere; a găsit 19 bug-uri ale originalului și 18 comportamente ale motorului Godot de reprodus | `MIGRATION_PLAN.md` (~14 000 de cuvinte), 9 întrebări de decizie (Q1–Q9) |
+| 2 | 2026-10-15 | (exact) „Approved, go with your recommendations and start Phase 1.” | Schelet libGDX cu 4 module (`logic`, `core`, `app`, `desktop`), primul build pe emulator | Proiectul rulează pe desktop și emulator |
+| 3 | 2026-10-15 | (exact) „Fix the Medium Dash, init git, and continue with Phase 0. I have to deliver something each 2 weeks (first deadline is next week) so we will work iteratively in phases, not all at once. I don't have an Android phone to use right now. I have only Apple devices, so we'll test later. Save everything we do in a log file for future use and context.” | A instalat Godot 4.6.1, a rulat 10 sonde în jocul original și a salvat „date de referință” (traiectorii, cadre, randări); a început jurnalul | Decizia D-B2 (repararea Medium Dash), jurnalul `MIGRATION_LOG.md`, calendar cu livrări la 2 săptămâni |
+| 4 | 2026-10-15 | (exact) „continue with Phase 3” | Convertor Python pentru camere, datele jocului transcrise, teste de paritate | 20 de camere convertite, 24 de teste de paritate |
+| 5 | 2026-10-15 | (exact) „continue with Phase 4. Font i guess is fine for now, fix the left-panned music and i have to deliver a first part (not the whole game just maybe the start of the game and the menu) until wednesday morning.” | Randarea camerelor și camera video, comparate pixel cu pixel cu Godot | 34 din 40 de imagini identice pixel cu pixel cu originalul |
+| 6 | 2026-10-15 | (exact) „continue, walking is more important than the retro effect” | Meniu, tutorial, opțiuni, muzică, mers cu coliziuni verificat pe traseele din Godot | Livrarea D1 |
+| 7 | 2026-10-20 | (rezumat, în română) Scrie progresul pentru profesor și „aș prefera să elimini comentariile din cod”. | Rezumat pentru profesor, deck scurt de 9 slide-uri, toate comentariile scoase din cod | Prezentarea din 21 octombrie |
+| 8 | 2026-11-06 | (rezumat) Continuă cu următoarea implementare, ramură nouă din main, urmează planul. | Dash, parry, urma de fantome, daune și moarte; butoane pe ecran | Livrarea D2, 101 teste |
+| 9 | 2026-11-06 | (rezumat) Începe livrarea 3 pe o ramură nouă; începe cu inamicii. | Arme, inventar, obiecte; navigare A* portată și verificată pe traseele din Godot; inamici cu AI | Livrarea D3, 152 de teste |
+| 10 | 2026-12-08 | (exact) „in 2 saptamani vrem sa prezentam aplicatia completa. cred ca trebuie sa marim pasul. cum stam cu planificarea?” | Revizuirea calendarului: D4 nu începuse; plan nou cu D4 + D5 comasate | Calendar revizuit (§10.1) |
+| 11 | 2026-12-08 | (exact) „…La ultima prezentare a aratat destul de bine, nu a functionat corect aim-ul tragerilor, nu puteam practic selecta unde sa tragem si controllerele erau iesite din viewpoint spre dreapta. Noi testam pe un telefon cu android totul. Continua implementarea” | A găsit axa verticală inversată la țintire și butoanele puse în coordonate fixe, sub bara de navigare; a reparat ambele; a implementat nivelurile 1–8, boss-ul și recompensele | Livrarea D4, 161 de teste |
+| 12 | 2026-12-09 | (exact) „nu reusesc sa trec dintr-un nivel in altul.” | A simulat 2 956 de camere; a găsit cauza: recompensa cădea pe capacul de ieșire și ascundea „Exit Level” | Reparat (D29), confirmat pe telefon |
+| 13 | 2026-12-09 | (exact) „problema e ca ordinea nivelelor nu e corecta. si spawn-ul se face tot intr-o zona gresita” | A găsit că opțiunile de test se aplicau la fiecare nivel, nu doar la primul | Reparat, confirmat pe telefon |
+| 14 | 2026-12-21 | (exact) „in 13 ianuarie trebuie sa prezentam tot proiectul. Pentru asta avem nevoie ca jocul sa fie complet functional sa avem o prezentare power point cu tot parcursul dezvoltarii, cum am folosit AI, prompturi, diagrama GAAND(sau cum se numeste). Incepe pas cu pas cu fiecare lucru de implementat si generat.” | Plan G1–G6 / P1–P6; shader-ul CRT; tooltip-urile care lipseau; APK semnat; benchmark; test de 30 de minute; lista de verificare pentru telefon | Pașii G1–G5 în aceeași zi |
+| 15 | 2026-12-21 | (exact) „da, creează cheia acolo și continuă cu G3” | Cheie de semnare în afara repo-ului, build de release verificat pe emulator | APK de release semnat |
+| 16 | 2026-12-21 | (exact) „continuă cu G4” | Benchmark al logicii, monitor de performanță, test de 30 de minute | A găsit o scurgere de memorie nativă (stilurile UI și pixmap-urile) |
+
+## Tipare observate
+
+- **Prompturi scurte, context lung.** După primele zile, cele mai multe prompturi au 2–5 cuvinte („continue with Phase 3”, „continuă cu G4”). Contextul vine din plan, status și jurnal, pe care agentul le citește la începutul fiecărei sesiuni.
+- **Omul decide, AI-ul execută și verifică.** Deciziile (ce bug-uri ale originalului se păstrează, fonturile, iconița, ce se testează, unde stă cheia de semnare) au fost luate de echipă la întrebările agentului.
+- **Rapoartele de pe telefon au fost cele mai valoroase prompturi.** O propoziție („nu reușesc să trec dintr-un nivel în altul”) a dus la o investigație cu simulare și la o reparație confirmată în aceeași oră.
+- **Reguli permanente din prompturi:** „fără comentarii în cod”, „salvează totul în jurnal”, „fără nicio referință la unealta AI în commit-uri”: agentul le-a păstrat ca memorie între sesiuni.

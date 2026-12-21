@@ -10,14 +10,23 @@ import com.badlogic.gdx.scenes.scene2d.utils.Drawable
 import ro.klooseduard.streetsofsibiu.logic.GodotProjectSettings
 
 class UiKit(val fonts: Fonts) {
-    val white: Texture = Texture(Pixmap(1, 1, Pixmap.Format.RGBA8888).apply { setColor(Color.WHITE); fill() })
-    private val styleBoxes = mutableListOf<StyleBoxFlat>()
+    val white: Texture = textureOf(Pixmap(1, 1, Pixmap.Format.RGBA8888).apply { setColor(Color.WHITE); fill() })
+    private val styleBoxes = HashMap<FlatKey, StyleBoxFlat>()
+
+    private data class FlatKey(
+        val bg: Color, val corner: Int, val border: Int, val borderColor: Color, val shadowSize: Int,
+        val shadowOffsetY: Float, val shadowColor: Color, val drawCenter: Boolean, val expand: Float,
+    )
 
     fun flat(
         bg: Color, corner: Int = 0, border: Int = 0, borderColor: Color = Color.CLEAR,
         shadowSize: Int = 0, shadowOffsetY: Float = 0f, shadowColor: Color = Color(0f, 0f, 0f, 0.6f),
         drawCenter: Boolean = true, expand: Float = 0f,
-    ): StyleBoxFlat = StyleBoxFlat(bg, corner, border, borderColor, shadowSize, 0f, shadowOffsetY, shadowColor, drawCenter, expand).also { styleBoxes += it }
+    ): StyleBoxFlat = styleBoxes.getOrPut(FlatKey(Color(bg), corner, border, Color(borderColor), shadowSize, shadowOffsetY, Color(shadowColor), drawCenter, expand)) {
+        StyleBoxFlat(Color(bg), corner, border, Color(borderColor), shadowSize, 0f, shadowOffsetY, Color(shadowColor), drawCenter, expand)
+    }
+
+    val styleBoxCount: Int get() = styleBoxes.size
 
     fun color(c: Color): Drawable = ColorDrawable(c, white)
 
@@ -55,7 +64,7 @@ class UiKit(val fonts: Fonts) {
 
     fun dispose() {
         white.dispose()
-        styleBoxes.forEach { it.dispose() }
+        styleBoxes.values.forEach { it.dispose() }
     }
 
     companion object {
@@ -99,6 +108,12 @@ class ShadowedLabel(
         font.draw(batch, text, tx, ty)
         font.color = Color.WHITE
     }
+}
+
+fun textureOf(pixmap: Pixmap): Texture = try {
+    Texture(pixmap)
+} finally {
+    pixmap.dispose()
 }
 
 fun Actor.godotBounds(x: Float, y: Float, w: Float, h: Float, parentHeight: Float = UiKit.VIEW_H) {

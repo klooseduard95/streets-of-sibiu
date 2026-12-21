@@ -2,6 +2,8 @@
 
 Plan: `MIGRATION_PLAN.md` (audit approved 2026-10-15; all §9 recommendations accepted).
 
+**Update 2026-12-21: the final presentation moved to 2027-01-13 (code freeze 2027-01-10); the step list is plan §10.2. G1 done: the CRT shader "Cool thingo" is ported (`assets/shaders/crt.frag`, `core.render.CrtOverlay`). 165 tests, 0 failures.**
+
 **Update 2026-12-08: Delivery 4 (branch `d4-fixes-and-levels`) is implemented — see `DELIVERY_D4.md`. Fixes from the phone demo (touch aim mirrored vertically; controls off-screen on the right), Phase 9 (ghost, manhole spawner, King Rotta), Phase 10 (procedural levels 1–8, warps, barricades, exit, garbage bin), Phase 11 (upgrade window and all reward pools) and the Phase 12 death/win screens with real statistics. 161 tests, 0 failures. The team now tests on a physical Android phone. Final presentation of the complete app: 2026-12-23.**
 
 **Update 2026-11-06: Delivery 3 (weapons, bullets, inventory, interaction, consumables, navigation, basic enemies; branch `d3-weapons-inventory-enemies`) is implemented — see `DELIVERY_D3.md`. 152 tests, 0 failures.** Delivery 2 (dash, parry, ghost trail, damage; branch `d2-dash-parry-ghost-trail`) is implemented — see `DELIVERY_D2.md`. 101 tests, 0 failures.**
@@ -23,9 +25,9 @@ Next delivery: **D1 on Wednesday 2026-10-21, morning** (your deadline): the main
 | 9 | **Done** (D4): ghost buff orbs (no-op buff preserved: `dmgMult` is an int), manhole spawner (1–3 rats/pigeons now and every 10 s), King Rotta (volleys, charge, phase 2 at ≤ 1000 hp with 6 rats) |
 | 10 | **Done** (D4): generator port of `Module.gd`; 10 000 seeded levels per depth: no overlaps, exactly one exit, every door linked or barricaded; room instances with enemies from spawn nodes, warps with fades, doors locked while enemies live, barricade cones, exit manhole, garbage bin, level 1→8→win |
 | 11 | **Done** (D4): upgrade window (3 cards, pauses, 0.3 s fades), every reward pool, exit-room reward sequence per level, room rewards (small/big), consumable bin once |
-| 12 | **Mostly done** (D4): death and win screens with statistics, pause statistics, retry. **Open:** CRT shader ("Cool thingo") |
-| 13 | **Partly**: edge-to-edge/cutout-safe layout, immersive mode with the platform API. **Open:** release APK with R8, 30-minute session, performance in the largest room |
-| 14 | **Open**: checklist playthrough on the team's phone (levels 1–8) before 2026-12-23 |
+| 12 | **Done**: death and win screens with statistics, pause statistics, retry (D4); CRT shader "Cool thingo" on the main menu (2026-12-21, D30) |
+| 13 | **Done on the emulator** (2026-12-21): edge-to-edge/cutout-safe layout, immersive mode, signed release APK, logic benchmark for the worst-case rooms (35 enemies 0.21 ms/frame, 105 enemies 0.61 ms), 30-minute soak without crash; a native memory leak (UI style boxes, undisposed pixmaps) found and fixed. **Open:** render frame times on the team's phone (`-e perf 1`, checklist section N) |
+| 14 | **Checklist ready** (`PHONE_CHECKLIST.md`, 2026-12-21); the team runs it on the moto g15 2026-12-30 – 2027-01-04, fixes in G6 (plan §10.2) |
 
 ---
 
@@ -263,14 +265,14 @@ Environment: macOS, Gradle JVM = Android Studio JBR 25.0.3 (`JAVA_HOME="/Applica
 | Viewport and letterbox per Q2 | `adb exec-out screencap` | **PASS** — content 1920×1080 with 240 px pillarbox bars; content area **pixel-identical** to `menu.png` |
 | Logcat has no errors | `adb logcat --pid=<app> '*:E'` | **PASS** — 0 error lines. Only emulator graphics-stack warnings (libc property access, HWUI EGL config) |
 | Survives background/foreground | HOME → relaunch, twice | **PASS** — same process, frame pixel-identical after resume, no crash. (The first relaunch showed Android's one-time "Viewing full screen" immersive hint, a system overlay.) |
-| Release (R8) build | `./gradlew :app:assembleRelease` | **PASS** (builds; unsigned). R8 warnings only for unused androidx/coroutines classes. Not installed or tested yet (Phase 13) |
+| Release (R8) build | `./gradlew :app:assembleRelease` | **PASS** (2026-12-21): signed with the release key (v1 + v2), 12.1 MB, not debuggable. R8 warnings only for unused androidx/coroutines classes. Emulator smoke test from the launcher icon: menu → tutorial → level 1, movement, exit room with both reward windows, E → level 2 spawn room; no crash |
 | Launches on a **physical Android device** | — | **DEFERRED**: no Android phone available (you only have Apple devices). Re-run when a device is available |
 
 ## Remaining work
 
-(Updated 2026-12-08; final presentation 2026-12-23.)
-1. Feedback from the 2026-12-09 presentation on the phone (aim, control layout, difficulty).
-2. CRT shader on the main menu ("Cool thingo").
+(Updated 2026-12-21; final presentation 2027-01-13; detailed steps in plan §10.2.)
+1. Auto-pause when the app goes to the background (D3); check the register rows still marked "not implemented".
+2. Presentation deck and material (plan §10.2, P1–P6).
 3. Phase 13: release APK (R8 keep rules), 30-minute session without crash, frame time in the largest room with many enemies.
 4. Phase 14: full playthrough checklist (levels 1–8, every weapon, dash, parry, consumable) on the team's phone; record pass/fail per §3 row.
 
@@ -278,9 +280,9 @@ Environment: macOS, Gradle JVM = Android Studio JBR 25.0.3 (`JAVA_HOME="/Applica
 
 | ID | Difference | Reason | Status |
 |---|---|---|---|
-| D1 | Touch controls (Q1) replace keyboard/mouse; keyboard/mouse still supported | Android | approved, not implemented |
+| D1 | Touch controls (Q1) replace keyboard/mouse; keyboard/mouse still supported | Android | **implemented** (D2: stick, aim half, action buttons, pause; keyboard/mouse kept) |
 | D2 | Pillarbox/letterbox on non-16:9 screens (FitViewport) | Device aspect ratios | **implemented** (Phase 1) |
-| D3 | Auto-pause on backgrounding; Android Back = pause | Android lifecycle | approved, not implemented (Back currently uses libGDX's default handling) |
+| D3 | Auto-pause on backgrounding; Android Back = pause | Android lifecycle | **implemented** (`GameScreen.pause()` opens the pause menu; Back/Esc/P toggle pause; backgrounding during level generation pauses after the fade-in, 2026-12-21) |
 | D11 | Physical-device validation postponed; emulator (API 37) used meanwhile | No Android phone available | temporary |
 | D13 | Background music is centred instead of panned left (the original's AudioStreamPlayer2D at world origin panned it left: 62.5 % / 37.5 % in the menu) | Your decision (O2), 2026-10-15 | approved, implement with the music (D1) |
 | D15 | UI re-created in Scene2D from the scene offsets; small layout offsets vs Godot remain (e.g. tutorial Start button ≈ 10 px). Title uses Montserrat (the original's named font; Godot falls back to Open Sans where it is missing) | Engine UI system differs; font decision Q6/O1 | accepted (D1) |
@@ -296,19 +298,23 @@ Environment: macOS, Gradle JVM = Android Studio JBR 25.0.3 (`JAVA_HOME="/Applica
 | D27 | Manhole minions spawn exactly at the rolled point (the original adds a further 1–5 px random offset) | Negligible | accepted (D4) |
 | D28 | ModuleBox overlap during generation is strict (touching boxes do not count as overlapping) | Door geometry leaves gaps between neighbouring boxes, so this case does not arise in practice | accepted (D4) |
 | D29 | Interaction on the phone: (a) a secondary weapon (knife, bat, chainsaw) always swaps with slot 3, whatever slot is selected; (b) items that cannot be picked up rank after usable interactables; (c) on a tie the exit/bin wins over an item; (d) when the exit appears, ground items lying on the manhole move to the nearest free, reachable spot beside it | Without these, the level 1 knife reward dropped on the manhole hid "Exit Level" and could not be picked up without selecting slot 3, so the player was stuck in level 1 on the phone | accepted (2026-12-09) |
+| D30 | CRT overlay: the menu is rendered to a `FrameBuffer` of the visible viewport and passed through a GLSL ES port of `shader_goesbrrrr.gdshader` with the scene's parameters (curvature 0). `textureLod` → `texture2D`, `FRAGCOORD`/`SCREEN_UV` rebuilt top-left from `gl_FragCoord`, `TIME` wraps at 3600 s like Godot. On pillarboxed screens the effect covers the game view only (Godot covers the window). Like the original, the overlay belongs to the menu: it is off again after Options → Go Back | Engine port | implemented (2026-12-21); compared on the emulator, Godot side-by-side pending a desktop with a display |
+| D31 | Inventory tooltips (`inventory_ui.gd`/`inventory_slot.gd`): coral name and MintCream description, 400-px wrapped centred text on the default tooltip panel (black 50 %, margins 8/2, radius 3), after 0.1 s of hover. Name not bold/underlined (as D25). Placement approximates Godot's: 10 px below-right of the pointer, flipped above / clamped to the screen. Touch: long-press 0.4 s shows it above the finger until release, without selecting the slot. Like the original, a slot that becomes empty keeps the last tooltip | Hover does not exist on touch; Godot's `viewport.cpp` placement code is not in the reference sources | implemented (2026-12-21) |
+| D32 | "Feedback" button in the main menu (mirrors "Cool thingo" on the left) and on the death/win screens; opens the beta feedback form with version, phone model and Android version filled in. Shown only when the build has a feedback URL (`-Psos.feedbackUrl`) | Beta validation with testers (no Play Store) | added (2026-12-21) |
+| D33 | Crash capture: an uncaught exception is summarised (type, message, 6 frames, root cause, ≤ 1,500 chars) into the app's private preferences. On the next launch the game posts it once to `crash.php` next to the feedback form (INTERNET permission; HTTPS only in release; result logged under tag `SosCrash`), and it is also attached to the next feedback, then cleared. The beta page tells testers | Testers' phones are not reachable | added (2026-12-21) |
 | D22 | Enemy/player/projectile overlaps use exact geometry (circles, capsules, rotated rectangles) but are evaluated at the start of each physics tick like Godot's area signals; the order of simultaneous `body_entered` events between hitbox and body follows V7 only for the usual case | Not all V7 trials reproduced | accepted |
 | D17 | Level start: the fade-in is not delayed by level generation frames (the original generates behind the black screen for a few frames) | D1 has no level generation yet | temporary (Phase 10) |
 | D14 | When the camera's x position is exactly on a half pixel, some texels are picked one pixel to the side compared with Godot's Forward+ renderer (34/40 static reference views identical; the rest differ by 1-px texel shifts, layout identical) | Renderer rasterisation detail; in-game the camera moves through sub-pixel positions continuously | accepted (Phase 4) |
 | D12 | Godot's `MainTimerSync` jitter-fix smoothing is not replicated: a tick may land one rendered frame earlier or later; tick rate and per-tick logic are identical. Idle-frame order: Timer nodes are processed after all entities' `_process`, not interleaved by tree order | Simplicity; no gameplay effect | **implemented** (Phase 2) |
 | D4 | Fullscreen window → immersive landscape (`sensorLandscape`). On Android 16+ large screens (≥ 600 dp) the system may ignore the orientation lock | Platform | **implemented** (Phase 1) |
-| D5 | Hover tooltips → long-press | No hover on touch | approved, not implemented |
-| D6 | Bundled fonts instead of machine-dependent system fonts | Fonts absent from the repo | approved, not implemented |
+| D5 | Hover tooltips → long-press | No hover on touch | **implemented** (2026-12-21, see D31) |
+| D6 | Bundled fonts instead of machine-dependent system fonts | Fonts absent from the repo | **implemented** (Montserrat, JetBrains Mono NL, Open Sans SemiBold in `assets/fonts`, OFL) |
 | D7 | RNG sequences differ (distributions identical) | Different PRNG; original unseeded | by nature |
 | D8 | Audio backend differences (mixing, latency, polyphony) | Engine | to measure |
 | D9 | Shader precision on mobile GPUs | GLSL ES | to measure |
 | D10 | App launcher icon from the player sprite instead of the Godot logo | Q7 | **implemented** (Phase 1) |
 | D-U1 | Unused scenes, scripts and assets not ported (plan §1.3, §1.5) | Unreachable in the original | **applied to the asset copy** (Phase 1) |
-| D-B11 | Fresh item instances per run | Q3 | approved, not implemented |
-| D-B18 | Single death screen | Q3 | approved, not implemented |
-| D-B1 | Intended pause/death behaviour ported regardless of the original's parse error | Q4 | approved, not implemented |
+| D-B11 | Fresh item instances per run | Q3 | **implemented** (`WeaponsTest`, "fresh instance, B11") |
+| D-B18 | Single death screen | Q3 | **implemented** (`PlayerMechanicsTest`, "B18: one death screen only") |
+| D-B1 | Intended pause/death behaviour ported regardless of the original's parse error | Q4 | **implemented** (pause and death screens with stats and working buttons) |
 | D-B2 | Medium Dash: invulnerability ends when the slide ends, as for the Short Dash (the original never restores `can_take_dmg`, so the player stays invulnerable until the next room warp or parry). Exact fix: on slide end, MEDIUM restores `can_take_dmg = true` like SHORT, without the SHORT dash's blue tint | Your decision, 2026-10-15 | **implemented** (D2, `PlayerMechanicsTest.mediumDashB2Fix…`) |

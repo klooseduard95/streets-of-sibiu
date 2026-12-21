@@ -20,3 +20,13 @@ local.properties
 /tools/godot-reference/engine/
 /tools/godot-reference/downloads/
 /tools/godot-reference/project-copy/
+# Signing keys and their passwords stay outside the repository
+*.jks
+*.keystore
+streets-of-sibiu-release.properties
+# Demo videos are large; keep them out of git
+presentation/media/*.mp4
+# Packaged beta site (contains config.php with database credentials)
+/dist/
+# Office lock files
+~$*

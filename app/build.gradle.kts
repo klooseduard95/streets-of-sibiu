@@ -1,6 +1,12 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
 }
+
+val releaseSigning = file(providers.gradleProperty("sos.signing").orNull ?: "${System.getProperty("user.home")}/.android/streets-of-sibiu-release.properties")
+    .takeIf { it.isFile }
+    ?.let { props -> Properties().apply { props.inputStream().use { load(it) } } }
 
 val gdxNativeAbis = listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
 val gdxNativesDir = layout.buildDirectory.dir("gdx-natives")
@@ -16,17 +22,33 @@ android {
         applicationId = "ro.klooseduard.streetsofsibiu"
         minSdk = 23
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0-beta1"
+        buildConfigField("String", "FEEDBACK_URL", "\"${providers.gradleProperty("sos.feedbackUrl").orNull ?: ""}\"")
+    }
+
+    signingConfigs {
+        if (releaseSigning != null) {
+            create("release") {
+                storeFile = file(releaseSigning.getProperty("storeFile"))
+                storePassword = releaseSigning.getProperty("storePassword")
+                keyAlias = releaseSigning.getProperty("keyAlias")
+                keyPassword = releaseSigning.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
+    }
+    buildFeatures {
+        buildConfig = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

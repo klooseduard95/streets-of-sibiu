@@ -24,7 +24,9 @@ import ro.klooseduard.streetsofsibiu.core.render.GodotView
 import ro.klooseduard.streetsofsibiu.core.render.PaddedTileAtlas
 import ro.klooseduard.streetsofsibiu.core.render.RoomRenderer
 import ro.klooseduard.streetsofsibiu.core.ui.HudView
+import ro.klooseduard.streetsofsibiu.core.ui.InventorySlot
 import ro.klooseduard.streetsofsibiu.core.ui.PauseView
+import ro.klooseduard.streetsofsibiu.core.ui.textureOf
 import ro.klooseduard.streetsofsibiu.core.ui.SettingsView
 import ro.klooseduard.streetsofsibiu.core.ui.UiKit
 import ro.klooseduard.streetsofsibiu.core.ui.godotBounds
@@ -93,6 +95,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private val instances = LinkedHashMap<LevelRoom, RoomInstance>()
     private var active: RoomInstance? = null
     private val enemies: EnemySystem get() = active?.enemies ?: idleEnemies
+    val enemyCount: Int get() = enemies.enemies.size
     private val idleEnemies = EnemySystem(runtime, player)
     private var canWarp = true
     private var warping = false
@@ -101,7 +104,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private var rewardAfter: (() -> Unit)? = null
     private val uiNode = SceneNode(ProcessMode.ALWAYS)
     private val upgradeWindow = UpgradeWindow(game.ui, game::texture, ::chooseUpgrade)
-    private val deathView = DeathView(game.ui, onRetry = { Gdx.app.postRunnable { game.showGame() } }, onMainMenu = ::toMainMenu)
+    private val deathView = DeathView(game.ui, onRetry = { Gdx.app.postRunnable { game.showGame() } }, onMainMenu = ::toMainMenu, onFeedback = if (game.feedbackEnabled) game::openFeedback else null)
     private var ended = false
     private var devHooksApplied = false
     private val enemyRegions = HashMap<EnemyType, Array<TextureRegion>>()
@@ -138,8 +141,8 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
             TextureRegion(sheet, (i % PlayerDefs.SPRITE_HFRAMES) * fw, (i / PlayerDefs.SPRITE_HFRAMES) * fh, fw, fh).apply { flip(false, true) }
         }
         rangedRegion = flipped(game.texture(RANGED_TEXTURE))
-        circle = Texture(Pixmap(128, 128, Pixmap.Format.RGBA8888).apply { setColor(Color.WHITE); fillCircle(64, 64, 63) })
-        crosshair = Texture(Pixmap(64, 64, Pixmap.Format.RGBA8888).apply {
+        circle = textureOf(Pixmap(128, 128, Pixmap.Format.RGBA8888).apply { setColor(Color.WHITE); fillCircle(64, 64, 63) })
+        crosshair = textureOf(Pixmap(64, 64, Pixmap.Format.RGBA8888).apply {
             setColor(Color.WHITE)
             for (r in 26..29) drawCircle(32, 32, r)
             fillRectangle(30, 4, 4, 18); fillRectangle(30, 42, 4, 18)
@@ -292,7 +295,12 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
             if (dev) game.devReward?.let { name -> RewardPool.entries.firstOrNull { it.godotName == name }?.let { showRewards(listOf(it)) {} } }
             val fadeOut = runtime.createTween(mainBackground)
             fadeOut.tweenProperty({ blackAlpha }, { blackAlpha = it }, 0.0, 0.25)
-            fadeOut.onFinished { if (pauseRequested) togglePause() }
+            fadeOut.onFinished {
+                if (pauseRequested) {
+                    pauseRequested = false
+                    togglePause()
+                }
+            }
         }
     }
 
@@ -502,10 +510,10 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         hud.setInventory(
             player.inventory.items.map { item ->
                 when (item) {
-                    is HeldWeapon -> item.def?.icon
-                    is HeldConsumable -> item.def?.icon
+                    is HeldWeapon -> item.def
+                    is HeldConsumable -> item.def
                     null -> null
-                }
+                }?.let { InventorySlot(it.icon, it.name, it.description) }
             },
             player.inventory.selected,
         )
@@ -689,7 +697,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         stick.releaseAll()
         aimInput.releaseAll()
         actions.releaseAll()
-        if (!runtime.paused && !isInTransition) togglePause()
+        if (isInTransition) pauseRequested = true else if (!runtime.paused) togglePause()
     }
 
     override fun resize(width: Int, height: Int) {

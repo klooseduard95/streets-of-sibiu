@@ -15,7 +15,7 @@ import ro.klooseduard.streetsofsibiu.core.audio.AudioBuses
 import kotlin.math.roundToInt
 
 class SettingsView(ui: UiKit, background: Texture, private val buses: AudioBuses, onChanged: () -> Unit, onBack: () -> Unit) : Group() {
-    private val grabber = Texture(Pixmap(16, 16, Pixmap.Format.RGBA8888).apply {
+    private val grabber = textureOf(Pixmap(16, 16, Pixmap.Format.RGBA8888).apply {
         blending = Pixmap.Blending.None
         for (y in 0 until 16) for (x in 0 until 16) {
             val d = kotlin.math.sqrt((x + 0.5f - 8f) * (x + 0.5f - 8f) + (y + 0.5f - 8f) * (y + 0.5f - 8f))
