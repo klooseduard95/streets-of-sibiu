@@ -236,10 +236,10 @@ def scene_flow():
     save(fig, "scene_flow")
 
 
-def tests_growth():
+def tests_growth(metrics):
     points = [
         ("Faza 1\n15.10", 5), ("Faza 2\n15.10", 42), ("Faza 3\n15.10", 66), ("Faza 4\n15.10", 72), ("D1\n15.10", 74),
-        ("D2\n06.11", 101), ("D3\n06.11", 152), ("D4\n08.12", 161), ("Telefon\n09.12", 165), ("Final\n21.12", 166),
+        ("D2\n06.11", 101), ("D3\n06.11", 152), ("D4\n08.12", 161), ("Telefon\n09.12", 165), ("Final\n21.12", metrics["tests"]["tests"]),
     ]
     fig, ax = plt.subplots(figsize=(13.33, 7.5))
     fig.subplots_adjust(left=0.07, right=0.97, top=0.84, bottom=0.14)
@@ -267,7 +267,7 @@ def main():
     architecture(metrics)
     ai_loop()
     scene_flow()
-    tests_growth()
+    tests_growth(metrics)
     print("figures written to", OUT)
 
 

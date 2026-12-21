@@ -38,3 +38,16 @@ date	hash	message
 2026-12-21	0fbc41f	Signed release build from a local key outside the repository
 2026-12-21	54e1013	Performance budget test for the worst-case rooms; perf monitor switch for phone measurements
 2026-12-21	4c02141	Phone checklist for the final validation (Phase 14)
+2026-12-21	839b756	Presentation data: metrics collector, timeline, prompts, AI workflow facts
+2026-12-21	cf851e1	Presentation figures: Gantt, architecture, AI work loop, scene flow, test growth
+2026-12-21	d16453a	Fix native memory growth across runs: cache UI style boxes, dispose pixmaps after upload
+2026-12-21	66dcd33	Pause and death panels grow to fit their content like the original; game screenshots for the deck
+2026-12-21	dcb4d50	Shot list for the backup demo video recorded on the phone
+2026-12-21	5cb0b91	Presentation outline for approval
+2026-12-21	99671f7	Beta validation: download page and feedback form for the team's hosting, in-game Feedback button, crash capture, version 1.0-beta1; future-features and validation slides in the outline
+2026-12-21	4ea62f3	Beta feedback stored in MySQL/MariaDB with retries and clear errors when the database is down; SQLite only for local tests
+2026-12-21	6b81037	Automatic crash reports to the beta site; fix a crash when the app is closed before its first frame
+2026-12-21	82fab3f	Beta site for https://mobile.klooseduard.ro: feedback URL in release builds, QR code, packaging script and upload steps
+2026-12-21	58cdc65	Beta site works on PHP 7.4 as well; redirect HTTP to HTTPS
+2026-12-21	fee639d	Beta site works without mbstring; ignore array input in form fields
+2026-12-21	a5a7554	Log: live beta site verified

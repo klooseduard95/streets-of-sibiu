@@ -19,14 +19,14 @@
       "test_lines": 3536
     },
     "core": {
-      "main_files": 23,
-      "main_lines": 2440,
-      "test_files": 1,
-      "test_lines": 59
+      "main_files": 24,
+      "main_lines": 2586,
+      "test_files": 2,
+      "test_lines": 117
     },
     "app": {
       "main_files": 1,
-      "main_lines": 79,
+      "main_lines": 118,
       "test_files": 0,
       "test_lines": 0
     },
@@ -38,19 +38,19 @@
     }
   },
   "port_totals": {
-    "main_lines": 8035,
-    "test_lines": 3595,
-    "kotlin_files": 91,
-    "tool_files": 15,
-    "tool_lines": 985,
+    "main_lines": 8220,
+    "test_lines": 3653,
+    "kotlin_files": 93,
+    "tool_files": 18,
+    "tool_lines": 1045,
     "shaders": 2
   },
   "tests": {
-    "tests": 166,
+    "tests": 171,
     "failures": 0
   },
   "git": {
-    "commits": 39,
+    "commits": 52,
     "working_days": 6,
     "commits_per_day": {
       "2026-10-15": 12,
@@ -58,7 +58,7 @@
       "2026-11-06": 10,
       "2026-12-08": 9,
       "2026-12-09": 2,
-      "2026-12-21": 5
+      "2026-12-21": 18
     }
   },
   "sessions": [
@@ -174,7 +174,7 @@
     }
   ],
   "registers": {
-    "differences_registered": 36,
+    "differences_registered": 38,
     "original_bugs_found": 19,
     "engine_behaviours_found": 18,
     "verification_items": 15
@@ -183,16 +183,16 @@
   "godot_probes": 10,
   "docs": {
     "MIGRATION_PLAN.md": {
-      "lines": 919,
-      "words": 14187
+      "lines": 931,
+      "words": 14452
     },
     "MIGRATION_STATUS.md": {
-      "lines": 318,
-      "words": 5342
+      "lines": 320,
+      "words": 5510
     },
     "MIGRATION_LOG.md": {
-      "lines": 498,
-      "words": 7993
+      "lines": 540,
+      "words": 10614
     },
     "PHONE_CHECKLIST.md": {
       "lines": 179,

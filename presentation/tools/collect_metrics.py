@@ -76,10 +76,11 @@ def commits():
 def sessions():
     log = (ROOT / "MIGRATION_LOG.md").read_text(encoding="utf-8")
     found = re.findall(r"^## (?:(\d{4}-\d{2}-\d{2}) — Session (\d+)|Session (\d+) — (\d{4}-\d{2}-\d{2}))[:\s—]*(.*)$", log, re.M)
-    result = []
+    result = {}
     for a_date, a_num, b_num, b_date, title in found:
-        result.append({"session": int(a_num or b_num), "date": a_date or b_date, "title": title.strip(" —:")})
-    return result
+        number = int(a_num or b_num)
+        result.setdefault(number, {"session": number, "date": a_date or b_date, "title": title.strip(" —:")})
+    return [result[k] for k in sorted(result)]
 
 
 def docs():
