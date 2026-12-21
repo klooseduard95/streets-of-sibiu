@@ -64,8 +64,8 @@ Scurtăturile se aplică doar primului nivel al unei rulări. După test: force-
 |---|---|---|---|---|
 | C1 | Trageți cu degetul pe jumătatea stângă | Personajul merge în cele 8 direcții, animația urmează direcția; se oprește când ridicați degetul | | |
 | C2 | Mergeți în pereți și pe lângă colțuri | Nu trece prin pereți; alunecă de-a lungul lor | | |
-| C3 | Țineți apăsat pe jumătatea dreaptă | Apare ținta; Punch lovește spre punctul atins | | |
-| C4 | Mutați degetul pe dreapta în sus, jos, stânga, dreapta | Loviturile merg exact unde e degetul (și pe verticală) | | |
+| C3 | Puneți degetul pe jumătatea dreaptă și trageți-l într-o direcție (joystick de țintire) | Apare al doilea joystick (portocaliu) și ținta; cât timp e împins, personajul trage/lovește în direcția lui; când lăsați degetul, se oprește | | |
+| C4 | Rotiți joystick-ul de țintire în toate direcțiile; apoi o atingere scurtă pe dreapta | Loviturile urmează direcția joystick-ului (și pe verticală); atingerea scurtă dă un singur foc în ultima direcție (muniția scade cu 1) | | |
 | C5 | Mișcare și țintire în același timp (două degete) | Ambele merg simultan | | |
 | C6 | Butoanele DASH, PARRY, E, R și pauza (sus-dreapta) | Toate sunt vizibile complet, nimic nu e tăiat de margine, cameră sau bara de navigare | | |
 | C7 | Atingeți fiecare slot din inventar | Slotul atins devine galben (selectat) | | |
@@ -104,7 +104,7 @@ Scurtăturile se aplică doar primului nivel al unei rulări. După test: force-
 | F1 | Fără dash deblocat, apăsați DASH | O alunecare scurtă de ~40 px (ca în original) | | |
 | F2 | Short: mergeți și apăsați DASH | Teleport scurt pe direcția de mers, apoi alunecare; personajul se colorează albastru; o urmă de „fantome”; nu primește daune în timpul alunecării; 1 s pauză până la următorul | | |
 | F3 | Medium | Ca Short, cu pauză de 0,5 s și +2 muniție la arma din mână | | |
-| F4 | Long („Teleport”): țineți ținta pe dreapta, apoi DASH | Teleport la punctul țintit; fără invulnerabilitate | | |
+| F4 | Long („Teleport”): țintiți cu joystick-ul drept (cât de mult îl împingeți = cât de departe), lăsați-l, apoi DASH | Teleport în direcția țintită, la distanța arătată de țintă (150–600 px); fără invulnerabilitate | | |
 
 ## G. Parry (scurtătură: `-e parry normal`, `medium`, `charge` și `-e enemies 'thief@300,0'`)
 

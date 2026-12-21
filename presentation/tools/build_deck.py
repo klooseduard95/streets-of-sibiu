@@ -225,7 +225,7 @@ textbox(s, MARGIN, Inches(1.9), Inches(5.3), Inches(2.9), [
     "Ratten, Tauben, Diebe, Geister, Gullys",
     "Endboss: King Rotta, zwei Phasen",
     "Waffen, Dash, Parry, Belohnungen",
-    "Joystick links, Zielen mit dem Finger",
+    "Zwei Joysticks: laufen und zielen",
 ], size=18, bullets=True, spacing=8)
 picture(s, MEDIA / "combat.png", Inches(6.2), Inches(1.85), w=Inches(6.5), border=True)
 picture(s, MEDIA / "boss.png", MARGIN, Inches(4.85), w=Inches(3.6), border=True)
@@ -385,7 +385,7 @@ for i, (value, label, color) in enumerate([
     (str(tests), "automatische Tests, alle grün", AI),
     ("0,2 ms", "Logik pro Frame im schwersten Raum (Rechner)", TEXT),
     ("30 min", "Spielzeit ohne Absturz (Emulator)", TEXT),
-    ("12 MB", "signierte APK, Version 1.0-beta1", TEXT),
+    ("12 MB", "signierte APK, Version 1.0-beta2", TEXT),
     ("[[FPS]]", "auf dem Handy (moto g15, Abschnitt N der Checkliste)", TEAM),
 ]):
     stat(s, MARGIN + (i % 3) * Inches(4.05), Inches(1.95) + (i // 3) * Inches(2.2), Inches(3.85), Inches(2.0), value, label, color)

@@ -129,7 +129,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private val settingsView: SettingsView = SettingsView(game.ui, game.texture("menu.png"), game.buses, game.music::applyVolumes) { hideSettings() }
     private val pauseView: PauseView = PauseView(game.ui, onResume = ::resumeFromPause, onSettings = { settingsView.isVisible = true }, onMainMenu = ::toMainMenu)
     private val stick = TouchStick(actions, stage.viewport)
-    private val aimInput = AimInput(actions, stage.viewport)
+    private val aimInput = AimInput(actions, stage.viewport, { runtime.physicsFrames })
 
     val isTreePaused: Boolean get() = runtime.paused
 
@@ -222,6 +222,10 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         }
 
     private fun aimWorldPosition(): Vec2 {
+        if (aimInput.usesStick) {
+            val p = player.position
+            return Vec2(p.x + aimInput.direction.x * aimInput.distance, p.y + aimInput.direction.y * aimInput.distance)
+        }
         val topLeft = camera.screenTopLeft
         return Vec2(topLeft.x + aimInput.aim.x, topLeft.y + aimInput.aim.y)
     }
@@ -650,11 +654,15 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         stage.act(Gdx.graphics.deltaTime)
         stage.viewport.apply()
         stage.draw()
+        aimInput.update()
         stage.batch.begin()
         stick.draw(stage.batch, circle)
+        aimInput.draw(stage.batch, circle)
         if (aimInput.isTouching && !runtime.paused) {
+            val target = aimWorldPosition()
+            val topLeft = camera.screenTopLeft
             stage.batch.setColor(1f, 1f, 1f, 0.8f)
-            stage.batch.draw(crosshair, aimInput.aim.x - 32f, UiKit.VIEW_H - aimInput.aim.y - 32f, 64f, 64f)
+            stage.batch.draw(crosshair, target.x - topLeft.x - 32f, UiKit.VIEW_H - (target.y - topLeft.y) - 32f, 64f, 64f)
             stage.batch.setColor(1f, 1f, 1f, 1f)
         }
         stage.batch.end()

@@ -41,7 +41,7 @@ $size = is_file(__DIR__ . '/' . $apk) ? round(filesize(__DIR__ . '/' . $apk) / 1
 <h2>Cum se joacă</h2>
 <ul>
 <li><strong>Stânga ecranului:</strong> trage cu degetul ca să mergi.</li>
-<li><strong>Dreapta ecranului:</strong> ține apăsat unde vrei să tragi.</li>
+<li><strong>Dreapta ecranului:</strong> al doilea joystick – împinge-l în direcția în care vrei să tragi; personajul trage cât timp îl ții împins. O atingere scurtă = un singur foc.</li>
 <li><strong>Butoane:</strong> E (interacționezi, ieși din nivel), R (reîncarci), DASH și PARRY (după ce le deblochezi), pauză sus-dreapta.</li>
 <li>Atinge un slot din inventar ca să-l alegi; ține apăsat pe el ca să vezi ce face obiectul.</li>
 </ul>
