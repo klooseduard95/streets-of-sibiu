@@ -28,3 +28,5 @@ streets-of-sibiu-release.properties
 presentation/media/*.mp4
 # Packaged beta site (contains config.php with database credentials)
 /dist/
+# Office lock files
+~$*
