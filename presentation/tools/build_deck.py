@@ -287,20 +287,48 @@ for i, (value, label) in enumerate([(str(sessions), "Arbeitssitzungen"), (str(co
 
 figure_slide(FIG / "ai_loop.png", "Jede Sitzung beginnt mit dem Logbuch und endet mit einem Commit. Plan, Status und Logbuch sind das „Gedächtnis“ des Projekts – deshalb können die Prompts kurz sein.")
 
-s = new_slide("Die wertvollsten Prompts waren Fehlerberichte vom Handy: Ein einziger Satz führte zu einer vollständigen Untersuchung und zu einer bestätigten Korrektur innerhalb derselben Stunde. Rumänische Prompts stehen im Original, mit Übersetzung.",
-              "Teil 3 · Einsatz von KI", "Die Prompts waren kurz – der Kontext stand in den Dokumenten")
-examples = [
-    ("„Fix the Medium Dash, init git, and continue with Phase 0. I have to deliver something each 2 weeks…“", None, "Plan mit Lieferungen alle 2 Wochen, Projekt-Logbuch"),
-    ("„continue, walking is more important than the retro effect“", None, "Lieferung D1: Menü, Tutorial, Laufen – geprüft an Godot-Bewegungsdaten"),
-    ("„nu reușesc să trec dintr-un nivel în altul.“", "„Ich komme nicht von einem Level ins nächste.“", "Simulation von 2 956 Räumen, Ursache gefunden, behoben, auf dem Handy bestätigt"),
-    ("„continuă cu G4“", "„Weiter mit G4.“", "Benchmark + 30-Minuten-Test → Speicherleck gefunden und behoben"),
-]
-for i, (prompt, translation, result) in enumerate(examples):
-    y = Inches(1.9) + i * Inches(1.18)
-    rect(s, MARGIN, y, W - 2 * MARGIN, Inches(1.02), fill=PANEL, line=LINE)
-    lines = [prompt] + ([(translation, {"size": 12, "color": MUTED})] if translation else [])
-    textbox(s, MARGIN + Inches(0.25), y + Inches(0.1), Inches(6.6), Inches(0.9), lines, size=15, italic=True, spacing=2)
-    textbox(s, MARGIN + Inches(7.1), y + Inches(0.12), Inches(4.85), Inches(0.85), "→ " + result, size=14, color=MUTED)
+refined = json.loads((DATA / "prompts_refined.json").read_text(encoding="utf-8"))
+s = new_slide("Die wertvollsten Prompts waren Fehlerberichte vom Handy. Für die Präsentation haben wir unsere Prompts nachträglich nach den Regeln auf der nächsten Folie überarbeitet; klein darunter steht jeweils der Originalwortlaut (alle Originale: data/prompts.md). Gearbeitet wurde mit den Originalen – der Kontext kam aus Plan, Status und Logbuch.",
+              "Teil 3 · Einsatz von KI", "Vom spontanen Prompt zum guten Prompt")
+textbox(s, MARGIN, Inches(1.4), W - 2 * MARGIN, Inches(0.4), "Überarbeitet nach unseren Prompt-Regeln (nächste Folie) · klein darunter der Originalwortlaut", size=13, color=MUTED)
+for i, idx in enumerate([2, 11, 13, 15]):
+    item = refined["prompts"][idx]
+    y = Inches(1.85) + i * Inches(1.22)
+    rect(s, MARGIN, y, W - 2 * MARGIN, Inches(1.1), fill=PANEL, line=LINE)
+    original = item["original"] if len(item["original"]) <= 95 else item["original"][:92].rstrip() + "…"
+    textbox(s, MARGIN + Inches(0.25), y + Inches(0.08), Inches(7.6), Inches(1.0), [
+        "„" + item["refined"] + "“",
+        ("Original: „" + original + "“", {"size": 10, "color": MUTED}),
+    ], size=12, italic=True, spacing=3)
+    textbox(s, MARGIN + Inches(8.05), y + Inches(0.12), Inches(3.95), Inches(0.9), "→ " + item["result"], size=13, color=MUTED)
+
+s = new_slide("Jeder überarbeitete Prompt folgt diesen fünf Regeln. Nicht jeder Prompt braucht alle fünf – bei Folgeaufträgen liefern Plan und Logbuch den Kontext. Beispiel unten: der Auftrag für die signierte Release-APK.",
+              "Teil 3 · Einsatz von KI", "Unsere Prompt-Regeln: knapp, aber vollständig")
+rule_colors = [ACCENT, AI, TEAM, RGBColor(0x0A, 0xAC, 0x23), TEXT]
+for i, (name, text) in enumerate(refined["rules"]):
+    x = MARGIN + i * Inches(2.45)
+    rect(s, x, Inches(1.95), Inches(2.3), Inches(2.3), fill=PANEL, line=LINE)
+    rect(s, x, Inches(1.95), Inches(2.3), Inches(0.08), fill=rule_colors[i], radius=False)
+    textbox(s, x + Inches(0.18), Inches(2.15), Inches(1.95), Inches(0.5), name, size=19, bold=True)
+    textbox(s, x + Inches(0.18), Inches(2.7), Inches(1.95), Inches(1.5), text, size=12, color=MUTED)
+rect(s, MARGIN, Inches(4.55), W - 2 * MARGIN, Inches(1.85), fill=PANEL, line=LINE)
+textbox(s, MARGIN + Inches(0.25), Inches(4.65), Inches(6), Inches(0.4), "Beispiel", size=12, color=MUTED, bold=True)
+box = s.shapes.add_textbox(MARGIN + Inches(0.25), Inches(5.05), W - 2 * MARGIN - Inches(0.5), Inches(1.3))
+box.text_frame.word_wrap = True
+para = box.text_frame.paragraphs[0]
+for text, color in [
+    ("„Erstelle den Signaturschlüssel unter ~/.android", TEXT), (" [Kontext]", AI),
+    (", außerhalb von Git", TEXT), (" [Rahmen]", TEAM),
+    (". Setze dann G3 um: signierte Release-APK", TEXT), (" [Ziel]", ACCENT),
+    (", auf dem Emulator geprüft", TEXT), (" [Abnahme]", RGBColor(0x0A, 0xAC, 0x23)), (".“", TEXT),
+]:
+    run = para.add_run()
+    run.text = text
+    run.font.size = Pt(17)
+    run.font.name = BODY_FONT
+    run.font.italic = color == TEXT
+    run.font.bold = color != TEXT
+    run.font.color.rgb = color
 
 s = new_slide("Der Agent fragte bei jeder Entscheidung nach, die nicht seine war: welche Fehler wir behalten, welche Steuerung, wo der Signaturschlüssel liegt, wie die Testversion verteilt wird.",
               "Teil 3 · Einsatz von KI", "Das Team hat entschieden, die KI hat umgesetzt und geprüft")
@@ -423,29 +451,11 @@ textbox(s, MARGIN, Inches(2.4), Inches(8), Inches(1.2), "Vielen Dank!", size=60,
 textbox(s, MARGIN, Inches(3.65), Inches(8.3), Inches(1.4), ["Fragen?", ("mobile.klooseduard.ro · [[GitHub-Link, falls gezeigt]]", {"size": 16, "color": MUTED})], size=26, spacing=8)
 picture(s, FIG / "qr_beta.png", Inches(9.6), Inches(2.3), w=Inches(2.8))
 
-prompts_de = [
-    ("15.10.2026", "(Zusammenfassung) Analysiere das Godot-Projekt und schreibe den Migrationsplan; noch nichts implementieren.", "MIGRATION_PLAN.md (~14 000 Wörter), 9 Entscheidungsfragen"),
-    ("15.10.2026", "„Approved, go with your recommendations and start Phase 1.“", "Projekt läuft auf Desktop und Emulator"),
-    ("15.10.2026", "„Fix the Medium Dash, init git, and continue with Phase 0. I have to deliver something each 2 weeks…“", "Entscheidung D-B2, Logbuch, Plan mit 2-Wochen-Lieferungen"),
-    ("15.10.2026", "„continue with Phase 3“", "20 Räume konvertiert, 24 Paritätstests"),
-    ("15.10.2026", "„continue with Phase 4. … i have to deliver a first part … until wednesday morning.“", "34 von 40 Raumbildern pixelgenau identisch"),
-    ("15.10.2026", "„continue, walking is more important than the retro effect“", "Lieferung D1"),
-    ("20.10.2026", "(übers.) Schreib den Fortschritt für den Dozenten auf; „ich würde es vorziehen, die Kommentare aus dem Code zu entfernen“.", "Präsentation am 21. Oktober"),
-    ("06.11.2026", "(Zusammenfassung) Weiter mit der nächsten Implementierung, neuer Branch von main, nach Plan.", "Lieferung D2, 101 Tests"),
-    ("06.11.2026", "(Zusammenfassung) Lieferung 3 auf neuem Branch; mit den Gegnern anfangen.", "Lieferung D3, 152 Tests"),
-    ("08.12.2026", "(übers.) „In 2 Wochen wollen wir die komplette App präsentieren. Wir müssen schneller werden. Wie steht es um die Planung?“", "Überarbeiteter Zeitplan"),
-    ("08.12.2026", "(übers.) „… Das Zielen funktionierte nicht richtig, und die Steuerung ragte rechts aus dem Bild. Wir testen alles auf einem Android-Handy. Mach weiter.“", "Lieferung D4, 161 Tests"),
-    ("09.12.2026", "(übers.) „Ich komme nicht von einem Level ins nächste.“", "Behoben, auf dem Handy bestätigt"),
-    ("09.12.2026", "(übers.) „Die Reihenfolge der Level stimmt nicht, und der Start ist im falschen Bereich.“", "Behoben, auf dem Handy bestätigt"),
-    ("21.12.2026", "(übers.) „Am 13. Januar präsentieren wir das ganze Projekt … PowerPoint mit dem ganzen Entwicklungsweg, KI-Einsatz, Prompts, Gantt-Diagramm. Fang Schritt für Schritt an.“", "Schritte G1–G5 am selben Tag"),
-    ("21.12.2026", "(übers.) „Ja, erstelle den Schlüssel dort und mach mit G3 weiter.“", "Signierte Release-APK"),
-    ("21.12.2026", "(übers.) „Weiter mit G4.“", "Natives Speicherleck gefunden und behoben"),
-    ("21.12.2026", "(übers.) „Wir brauchen ein Validierungssystem: an mehrere Personen verteilen, die Feedback geben – ohne Play Store.“", "Beta-Website, Feedback-Formular, Absturzberichte"),
-    ("21.12.2026", "(übers.) „Die Präsentation muss auf Deutsch sein. Wo ist das Gantt-Diagramm?“", "Folien und Diagramme auf Deutsch, Gantt-Diagramm aktualisiert"),
-]
-for part, chunk in enumerate([prompts_de[:9], prompts_de[9:]], start=1):
-    s = new_slide("Die vollständige Liste mit Originalwortlaut steht in presentation/data/prompts.md. „(übers.)“ = aus dem Rumänischen übersetzt.", "Reserve A", f"Die echten Prompts ({part}/2)")
-    table(s, MARGIN, Inches(1.85), W - 2 * MARGIN, [["Datum", "Prompt", "Ergebnis"]] + [list(r) for r in chunk], [0.11, 0.6, 0.29], size=10, header_size=11, row_h=0.46)
+rows = [(p["date"], p["refined"], p["result"]) for p in refined["prompts"]]
+chunks = [rows[i:i + 7] for i in range(0, len(rows), 7)]
+for part, chunk in enumerate(chunks, start=1):
+    s = new_slide("Sprachlich überarbeitet nach unseren Prompt-Regeln; der Originalwortlaut steht in presentation/data/prompts.md und prompts_refined.json.", "Reserve A", f"Alle Prompts, überarbeitet ({part}/{len(chunks)})")
+    table(s, MARGIN, Inches(1.85), W - 2 * MARGIN, [["Datum", "Prompt (überarbeitet)", "Ergebnis"]] + [list(r) for r in chunk], [0.1, 0.63, 0.27], size=11, header_size=11, row_h=0.6)
 
 s = new_slide("Jeder Fehler wurde durch eine Prüfung gefunden: Vergleich mit dem Original, Handytest oder Langzeittest.", "Reserve B", "Fehler der KI und wie sie gefunden wurden")
 table(s, MARGIN, Inches(1.85), W - 2 * MARGIN, [
