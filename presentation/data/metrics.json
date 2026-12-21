@@ -1,0 +1,218 @@
+{
+  "original": {
+    "gd_files": 42,
+    "gd_lines": 2490,
+    "scenes": 57,
+    "resources": 24,
+    "shaders": 1,
+    "assets": {
+      ".png": 53,
+      ".mp3": 16
+    },
+    "last_commit": "2026-02-22"
+  },
+  "port_modules": {
+    "logic": {
+      "main_files": 40,
+      "main_lines": 5389,
+      "test_files": 23,
+      "test_lines": 3536
+    },
+    "core": {
+      "main_files": 23,
+      "main_lines": 2440,
+      "test_files": 1,
+      "test_lines": 59
+    },
+    "app": {
+      "main_files": 1,
+      "main_lines": 79,
+      "test_files": 0,
+      "test_lines": 0
+    },
+    "desktop": {
+      "main_files": 3,
+      "main_lines": 127,
+      "test_files": 0,
+      "test_lines": 0
+    }
+  },
+  "port_totals": {
+    "main_lines": 8035,
+    "test_lines": 3595,
+    "kotlin_files": 91,
+    "tool_files": 15,
+    "tool_lines": 985,
+    "shaders": 2
+  },
+  "tests": {
+    "tests": 166,
+    "failures": 0
+  },
+  "git": {
+    "commits": 39,
+    "working_days": 6,
+    "commits_per_day": {
+      "2026-10-15": 12,
+      "2026-10-20": 1,
+      "2026-11-06": 10,
+      "2026-12-08": 9,
+      "2026-12-09": 2,
+      "2026-12-21": 5
+    }
+  },
+  "sessions": [
+    {
+      "session": 1,
+      "date": "2026-10-15",
+      "title": "audit (Phase 1 of the request, \"audit only\")"
+    },
+    {
+      "session": 2,
+      "date": "2026-10-15",
+      "title": "approval and Phase 1"
+    },
+    {
+      "session": 3,
+      "date": "2026-10-15",
+      "title": "decisions, git, Phase 0"
+    },
+    {
+      "session": 4,
+      "date": "2026-10-15",
+      "title": "run instructions and Phase 2"
+    },
+    {
+      "session": 5,
+      "date": "2026-10-15",
+      "title": "Phase 3 (data and rooms)"
+    },
+    {
+      "session": 6,
+      "date": "2026-10-15",
+      "title": "Phase 4 (rooms and camera)"
+    },
+    {
+      "session": 7,
+      "date": "2026-10-15",
+      "title": "Delivery 1 (menu + start of the game)"
+    },
+    {
+      "session": 8,
+      "date": "2026-10-15",
+      "title": "merge to main"
+    },
+    {
+      "session": 9,
+      "date": "2026-10-15",
+      "title": "questions answered, stopping for the week"
+    },
+    {
+      "session": 10,
+      "date": "2026-10-15",
+      "title": "black screen in Device Manager (diagnosed)"
+    },
+    {
+      "session": 11,
+      "date": "2026-10-20",
+      "title": "progress summary for the teacher"
+    },
+    {
+      "session": 12,
+      "date": "2026-10-20",
+      "title": "code comments removed (branch `remove-code-comments`)"
+    },
+    {
+      "session": 13,
+      "date": "2026-11-06",
+      "title": "Delivery 2 (branch `d2-dash-parry-ghost-trail`)"
+    },
+    {
+      "session": 14,
+      "date": "2026-11-06",
+      "title": "history rewritten to remove tool attribution"
+    },
+    {
+      "session": 15,
+      "date": "2026-11-06",
+      "title": "Delivery 3 started (branch `d3-weapons-inventory-enemies`), milestone 1: weapons"
+    },
+    {
+      "session": 16,
+      "date": "2026-11-06",
+      "title": "Delivery 3, milestone 2: ground items, interaction, consumables"
+    },
+    {
+      "session": 17,
+      "date": "2026-11-06",
+      "title": "Delivery 3, milestone 3: navigation (enemy pathfinding)"
+    },
+    {
+      "session": 18,
+      "date": "2026-11-06",
+      "title": "Delivery 3, milestone 4: basic enemies"
+    },
+    {
+      "session": 19,
+      "date": "2026-11-06",
+      "title": "Delivery 3 wrap-up and merge"
+    },
+    {
+      "session": 20,
+      "date": "2026-12-08",
+      "title": "schedule review, phone fixes, Delivery 4 (Phases 9–11, end screens)"
+    },
+    {
+      "session": 21,
+      "date": "2026-12-09",
+      "title": "stuck between levels on the phone"
+    },
+    {
+      "session": 22,
+      "date": "2026-12-21",
+      "title": "final schedule to 2027-01-13, G1 CRT shader"
+    }
+  ],
+  "registers": {
+    "differences_registered": 36,
+    "original_bugs_found": 19,
+    "engine_behaviours_found": 18,
+    "verification_items": 15
+  },
+  "rooms_converted": 20,
+  "godot_probes": 10,
+  "docs": {
+    "MIGRATION_PLAN.md": {
+      "lines": 919,
+      "words": 14187
+    },
+    "MIGRATION_STATUS.md": {
+      "lines": 318,
+      "words": 5342
+    },
+    "MIGRATION_LOG.md": {
+      "lines": 498,
+      "words": 7993
+    },
+    "PHONE_CHECKLIST.md": {
+      "lines": 179,
+      "words": 2366
+    },
+    "DELIVERY_D1.md": {
+      "lines": 57,
+      "words": 683
+    },
+    "DELIVERY_D2.md": {
+      "lines": 15,
+      "words": 294
+    },
+    "DELIVERY_D3.md": {
+      "lines": 21,
+      "words": 386
+    },
+    "DELIVERY_D4.md": {
+      "lines": 26,
+      "words": 519
+    }
+  }
+}

@@ -1,0 +1,40 @@
+date	hash	message
+2026-10-15	1adb47b	Baseline: migration audit and Phase 1 libGDX skeleton
+2026-10-15	673c6b3	Phase 0: Godot 4.6.1 reference probes and golden data
+2026-10-15	02459eb	Phase 2: runtime foundation in :logic (loop, timers, tweens, input)
+2026-10-15	2f8eabe	Phase 3: room converter, game data and parity tests
+2026-10-15	d8a834a	Phase 4: room rendering and camera matching Godot
+2026-10-15	a53ed87	D1: player walking with ported move_and_slide, verified against Godot
+2026-10-15	f612207	D1: main menu, tutorial, options, centred music, game start screen with HUD and pause
+2026-10-15	127af4b	D1: slot selection, delivery note, status and log updates
+2026-10-15	e026f7c	Log: merge Delivery 1 into main
+2026-10-15	85e9828	Log: handoff notes for next week
+2026-10-15	9aaa35d	Log: emulator black-screen cause and snapshot-safe test runs
+2026-10-15	33ffd1b	Log: Device Manager black screen diagnosed (screen off + stale snapshot app)
+2026-10-20	3b40d64	Remove comments from the code
+2026-11-06	c0336ad	Merge remove-code-comments into main
+2026-11-06	5788912	Delivery 2: dash, parry, ghost trail, damage and death; two-contact SAT recovery; touch buttons
+2026-11-06	401b537	Log: history rewritten to remove attribution
+2026-11-06	8cd75c0	Merge d2-dash-parry-ghost-trail into main
+2026-11-06	0b27787	Delivery 3, part 1: weapons, bullets, inventory, HUD ammo and shooting input
+2026-11-06	9f44dea	Delivery 3, part 2: ground items, interaction, consumables
+2026-11-06	4c7cbb5	Delivery 3, part 3: navigation port (A*, funnel, agent) verified against Godot paths and chase traces
+2026-11-06	65bf5f7	Delivery 3, part 4: basic enemies with navigation, attacks, projectiles, health bars and spawn tables
+2026-11-06	d374de3	Merge d3-weapons-inventory-enemies into main
+2026-11-06	ff84149	Delivery 3: status and hand-over notes
+2026-12-08	0c0e0dd	Fix touch/mouse aim (vertical axis was mirrored); anchor touch controls to the visible safe area; crosshair while aiming on touch
+2026-12-08	039b2d9	Phase 10/11: level generation, room instances, warps, barricades, exit and garbage bin, upgrade window and rewards
+2026-12-08	dae0194	Phase 12: death and win screens, real player statistics in pause and end screens
+2026-12-08	9d6446f	Phase 9: ghost buff orbs, manhole spawner, King Rotta boss with phases, volleys and charge
+2026-12-08	dd5aca5	Tests for boss, spawner, ghost, room locking and exit rewards; HUD max HP uses upgrades; dev start in the exit room
+2026-12-08	d93b7ed	Delivery 4: status, revised schedule and delivery note
+2026-12-08	a894fbf	Merge d4-fixes-and-levels into main
+2026-12-08	d15deda	Log: session 20 (Delivery 4)
+2026-12-08	af4a8f8	Log: push of Delivery 4
+2026-12-09	075509a	Fix being stuck between levels on the phone: exit no longer hidden by reward items, secondary weapons swap with slot 3
+2026-12-09	dc86ffe	Dev start switches apply only to the first level of a run
+2026-12-21	6447cb7	CRT shader on the main menu (Cool thingo); final schedule to 2027-01-13
+2026-12-21	22dd91d	Inventory tooltips (hover and long-press); pause after backgrounding during level generation; register cleanup
+2026-12-21	0fbc41f	Signed release build from a local key outside the repository
+2026-12-21	54e1013	Performance budget test for the worst-case rooms; perf monitor switch for phone measurements
+2026-12-21	4c02141	Phone checklist for the final validation (Phase 14)
