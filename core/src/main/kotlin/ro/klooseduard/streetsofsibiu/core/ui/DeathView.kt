@@ -11,11 +11,14 @@ class DeathView(ui: UiKit, onRetry: () -> Unit, onMainMenu: () -> Unit) : Group(
     private val stats: Label = ui.label("", 28, face = Fonts.Face.JETBRAINS_MONO_NL, outline = 3, outlineColor = Color(1f, 0.85882354f, 0f, 1f), lineSpacing = 4)
     private val title: Label = ui.label("YOU DIED", 36, glyphColor = Color(0.8027798f, 0.12820488f, 0.22838837f, 1f), outline = 2, outlineColor = Color.BLACK)
     private val panel = Group()
+    private val background: com.badlogic.gdx.scenes.scene2d.ui.Image
+    private val row = Table()
 
     init {
         setSize(UiKit.VIEW_W, UiKit.VIEW_H)
         panel.setSize(UiKit.VIEW_W, UiKit.VIEW_H)
-        panel.addActor(com.badlogic.gdx.scenes.scene2d.ui.Image(ui.flat(Color(0.1f, 0.1f, 0.1f, 0.6f))).apply { godotCentered(-350f, -315f, 350f, 315f) })
+        background = com.badlogic.gdx.scenes.scene2d.ui.Image(ui.flat(PANEL_COLOR, corner = 3))
+        panel.addActor(background)
         val buttons = Table()
         fun button(text: String, action: () -> Unit) = ui.godotDefaultButton(text, 32).apply {
             addListener(object : ChangeListener() { override fun changed(event: ChangeEvent?, actor: Actor?) = action() })
@@ -23,13 +26,9 @@ class DeathView(ui: UiKit, onRetry: () -> Unit, onMainMenu: () -> Unit) : Group(
         buttons.add(title).center().row()
         buttons.add(button("Retry", onRetry)).fillX().padTop(80f).row()
         buttons.add(button("Main Menu", onMainMenu)).fillX().padTop(80f).row()
-        val row = Table().apply { godotCentered(-350f, -315f, 350f, 315f) }
-        row.add().width(15f)
-        row.add(buttons).center()
-        row.add(com.badlogic.gdx.scenes.scene2d.ui.Image(StyleBoxLine(Color(0.5f, 0.5f, 0.5f, 1f), 1f, ui.white, vertical = true))).width(20f).growY().padTop(4f).padBottom(4f)
-        row.add(stats).expandX().center()
-        row.add().width(20f)
+        buildPanelRow(ui, row, buttons, stats)
         panel.addActor(row)
+        fitPanel(row, background)
         addActor(panel)
         isVisible = false
     }
@@ -44,6 +43,28 @@ class DeathView(ui: UiKit, onRetry: () -> Unit, onMainMenu: () -> Unit) : Group(
         title.setText(if (isWin) "YOU WIN" else "YOU DIED")
         title.color = if (isWin) Color(0f, 1f, 0f, 1f) else Color.WHITE
         stats.setText(text)
+        fitPanel(row, background)
         isVisible = true
     }
+}
+
+val PANEL_COLOR = Color(0.1f, 0.1f, 0.1f, 0.6f)
+private const val PANEL_MIN_W = 700f
+private const val PANEL_HALF_H = 315f
+
+fun buildPanelRow(ui: UiKit, row: Table, buttons: Table, stats: Label) {
+    row.defaults().space(4f)
+    row.add().width(15f)
+    row.add(buttons).center()
+    row.add(com.badlogic.gdx.scenes.scene2d.ui.Image(StyleBoxLine(Color(0.5f, 0.5f, 0.5f, 1f), 1f, ui.white, vertical = true))).width(20f).growY().padTop(4f).padBottom(4f)
+    row.add(Table().apply { background = ui.flat(PANEL_COLOR, corner = 3); add(stats) }).expandX().center()
+    row.add().width(20f)
+}
+
+fun fitPanel(row: Table, background: Actor) {
+    row.invalidateHierarchy()
+    val half = maxOf(PANEL_MIN_W, row.prefWidth) / 2f
+    background.godotCentered(-half, -PANEL_HALF_H, half, PANEL_HALF_H)
+    row.godotCentered(-half, -PANEL_HALF_H, half, PANEL_HALF_H)
+    row.validate()
 }
