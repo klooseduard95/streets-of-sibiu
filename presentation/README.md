@@ -1,8 +1,8 @@
 # Prezentarea Streets of Sibiu (13 ianuarie 2027)
 
-**Limba prezentării: germană.** Slide-urile, notițele vorbitorului și diagramele sunt în germană. Prompturile reale sunt citate în original; cele în română au traducerea germană alături.
+**Limba prezentării: germană.** Slide-urile, notițele vorbitorului și diagramele sunt în germană. Prompturile sunt **reformulate** după regulile de prompt engineering (slide-ul 11, „Unsere Prompt-Regeln”) și marcate ca atare; pe slide-ul 10 originalul apare sub fiecare. Reformulările se editează în `data/prompts_refined.json` (câmpul `refined`); originalele rămân în `data/prompts.md`.
 
-- **`StreetsOfSibiu.pptx`:** prezentarea editabilă: 21 de slide-uri principale și 6 de rezervă pentru întrebări, toate cu notițe pentru vorbitor.
+- **`StreetsOfSibiu.pptx`:** prezentarea editabilă: 22 de slide-uri principale și 7 de rezervă pentru întrebări, toate cu notițe pentru vorbitor.
 - **`StreetsOfSibiu.pdf`:** aceeași prezentare în PDF, cu fonturile incluse. E rezerva sigură dacă pe calculatorul de la prezentare lipsesc fonturile sau PowerPoint.
 - **`OUTLINE.md`:** structura aprobată.
 - **`data/`, `figures/`, `media/`:** cifrele, diagramele și capturile folosite.
@@ -24,14 +24,14 @@ Textele portocalii, în cursiv, între `[[ ]]`, sunt locuri de completat. Lista 
 | 1 | `[[Teammitglieder]]`, `[[Fakultät / Fach]]`, `[[Dozent/in]]`; în notițe `[[Wer präsentiert welchen Teil]]` |
 | 4 | `[[Beginn]]` (începutul jocului Godot); în notițe, 2–3 propoziții despre cum l-ați făcut |
 | 5 | `[[Grund]]`: de ce o portare în Kotlin/libGDX și nu exportul din Godot |
-| 14 | (notițe) perioada Godot, când o avem; atunci se actualizează și diagrama Gantt |
-| 16 | `[[FPS]]` de pe telefon (lista de verificare, secțiunea N) |
-| 17 | `[[N]]` testeri și rezultatele formularului (după 8 ianuarie) |
-| 18 | (notițe) prioritățile, după feedback |
-| 19 | `[[Kabel / scrcpy / Kamera]]`; în notițe: cine ține telefonul, cine vorbește |
-| 21 | `[[GitHub-Link, falls gezeigt]]` |
+| 15 | (notițe) perioada Godot, când o avem; atunci se actualizează și diagrama Gantt |
+| 17 | `[[FPS]]` de pe telefon (lista de verificare, secțiunea N) |
+| 18 | `[[N]]` testeri și rezultatele formularului (după 8 ianuarie) |
+| 19 | (notițe) prioritățile, după feedback |
+| 20 | `[[Kabel / scrcpy / Kamera]]`; în notițe: cine ține telefonul, cine vorbește |
+| 22 | `[[GitHub-Link, falls gezeigt]]` |
 
-Diagrama Gantt e slide-ul 14 („Gantt-Diagramm: Plan und Realität der Portierung”, `figures/gantt.png`), generată din `data/timeline.csv` (coloana `task_de`).
+Diagrama Gantt e slide-ul 15 („Gantt-Diagramm: Plan und Realität der Portierung”, `figures/gantt.png`), generată din `data/timeline.csv` (coloana `task_de`).
 
 ## Regenerare (după schimbări de date)
 
@@ -43,4 +43,4 @@ python3 presentation/tools/make_figures.py         # diagramele (Gantt, arhitect
 python3 presentation/tools/build_deck.py           # StreetsOfSibiu.pptx
 ```
 
-`build_deck.py` are nevoie de `python-pptx` (`pip3 install python-pptx`). PDF-ul se exportă din PowerPoint: *File → Save As → PDF*. Pe Mac, dacă PowerPoint exportă o versiune veche, închideți complet PowerPoint sau exportați dintr-o copie cu alt nume. Dacă există `figures/validation.png` (graficul cu rezultatele testerilor), slide-ul 17 îl folosește automat.
+`build_deck.py` are nevoie de `python-pptx` (`pip3 install python-pptx`). PDF-ul se exportă din PowerPoint: *File → Save As → PDF*. Pe Mac, dacă PowerPoint exportă o versiune veche, închideți complet PowerPoint sau exportați dintr-o copie cu alt nume. Dacă există `figures/validation.png` (graficul cu rezultatele testerilor), slide-ul 18 îl folosește automat.
