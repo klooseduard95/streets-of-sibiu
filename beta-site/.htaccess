@@ -1,3 +1,8 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTPS} !=on
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
 AddType application/vnd.android.package-archive .apk
 Options -Indexes
 <FilesMatch "^(lib|config|config\.sample)\.php$|\.(sqlite|sqlite-wal|sqlite-shm)$">

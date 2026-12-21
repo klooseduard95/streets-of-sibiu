@@ -1,6 +1,25 @@
 <?php
 declare(strict_types=1);
 
+if (PHP_VERSION_ID < 70400) {
+    http_response_code(500);
+    exit('Site-ul cere PHP 7.4 sau mai nou (recomandat 8.2+). Versiunea serverului: ' . PHP_VERSION);
+}
+
+if (!function_exists('str_contains')) {
+    function str_contains(string $haystack, string $needle): bool
+    {
+        return $needle === '' || strpos($haystack, $needle) !== false;
+    }
+}
+
+if (!function_exists('str_starts_with')) {
+    function str_starts_with(string $haystack, string $needle): bool
+    {
+        return strncmp($haystack, $needle, strlen($needle)) === 0;
+    }
+}
+
 const RATINGS = [
     'controale' => 'Controalele pe ecran (mers, țintire, butoane)',
     'grafica' => 'Grafica',
@@ -41,7 +60,7 @@ function config(): array
     return $config;
 }
 
-function h(mixed $value): string
+function h($value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
@@ -92,7 +111,7 @@ function db(): PDO
     return $pdo;
 }
 
-function with_retry(callable $operation): mixed
+function with_retry(callable $operation)
 {
     for ($attempt = 1; ; $attempt++) {
         try {

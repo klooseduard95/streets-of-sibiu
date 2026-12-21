@@ -9,7 +9,7 @@ Răspunsurile se salvează într-o bază de date **MySQL/MariaDB**, așa că mai
 
 ## Cerințe pentru hosting
 
-- PHP 8.0 sau mai nou, cu extensiile `pdo_mysql` și `mbstring` (standard pe aproape orice hosting cPanel).
+- PHP 7.4 sau mai nou, **recomandat 8.2+** (7.4 nu mai primește actualizări de securitate; în cPanel: *MultiPHP Manager* sau *Select PHP Version*), cu extensiile `pdo_mysql` și `mbstring`.
 - O bază de date MySQL sau MariaDB.
 - **HTTPS obligatoriu** (în cPanel: SSL/TLS → Let's Encrypt, gratuit). Android blochează trimiterea automată a erorilor prin HTTP necriptat.
 
