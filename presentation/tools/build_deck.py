@@ -30,7 +30,7 @@ TITLE_FONT = "Montserrat"
 BODY_FONT = "Open Sans"
 W, H = Inches(13.333), Inches(7.5)
 MARGIN = Inches(0.6)
-FOOTER = "Streets of Sibiu · prezentarea finală · 13.01.2027"
+FOOTER = "Streets of Sibiu · Abschlusspräsentation · 13.01.2027"
 PLACEHOLDER = re.compile(r"(\[\[.*?\]\])")
 
 metrics = json.loads((DATA / "metrics.json").read_text(encoding="utf-8"))
@@ -202,22 +202,6 @@ def overlay(slide, alpha):
     rect(slide, 0, 0, W, H, fill=SURFACE, radius=False, alpha=alpha)
 
 
-def md_table(path, header_startswith):
-    lines = path.read_text(encoding="utf-8").splitlines()
-    start = next(i for i, l in enumerate(lines) if l.startswith("| " + header_startswith))
-    rows = []
-    for line in lines[start + 2:]:
-        if not line.startswith("|"):
-            break
-        rows.append([c.strip() for c in line.strip("|").split(" | ")])
-    return rows
-
-
-def clean(text):
-    text = re.sub(r"`([^`]*)`", r"\1", re.sub(r"\*\*([^*]*)\*\*", r"\1", text))
-    return re.sub(r"^\((exact|rezumat)[^)]*\)\s*", "", text)
-
-
 m = metrics
 orig = m["original"]
 totals = m["port_totals"]
@@ -226,269 +210,298 @@ commits = m["git"]["commits"]
 sessions = len(m["sessions"])
 days = m["git"]["working_days"]
 
-s = new_slide("Cine suntem și ce vom arăta: jocul, cum l-am mutat pe Android, cum am folosit AI-ul și ce am învățat. [[Cine prezintă ce parte]].", footer=False)
+s = new_slide("Wer wir sind und was wir zeigen: das Spiel, die Portierung auf Android, den Einsatz von KI und was wir gelernt haben. [[Wer präsentiert welchen Teil]].", footer=False)
 s.shapes.add_picture(str(MEDIA / "menu_crt.png"), 0, 0, W, H)
 overlay(s, 0.9)
-textbox(s, MARGIN, Inches(2.55), Inches(11.5), Inches(0.4), "PROIECT · PREZENTAREA FINALĂ", size=14, color=ACCENT, bold=True)
+textbox(s, MARGIN, Inches(2.55), Inches(11.5), Inches(0.4), "PROJEKT · ABSCHLUSSPRÄSENTATION", size=14, color=ACCENT, bold=True)
 textbox(s, MARGIN, Inches(3.0), Inches(12), Inches(1.2), "Streets of Sibiu", size=60, font=TITLE_FONT)
-textbox(s, MARGIN, Inches(4.2), Inches(11.5), Inches(1.0), "De la un joc Godot la o aplicație Android, construită împreună cu un agent AI", size=24, color=TEXT)
-textbox(s, MARGIN, Inches(5.45), Inches(11.5), Inches(1.4), ["[[Membrii echipei]]", "[[Facultatea / materia]] · coordonator: [[profesorul]]", "13 ianuarie 2027"], size=18, color=MUTED, spacing=4)
+textbox(s, MARGIN, Inches(4.2), Inches(11.8), Inches(1.0), "Vom Godot-Spiel zur Android-App – entwickelt gemeinsam mit einem KI-Agenten", size=24, color=TEXT)
+textbox(s, MARGIN, Inches(5.45), Inches(11.5), Inches(1.4), ["[[Teammitglieder]]", "[[Fakultät / Fach]] · Betreuung: [[Dozent/in]]", "13. Januar 2027"], size=18, color=MUTED, spacing=4)
 
-s = new_slide("Bucla de joc în două propoziții: intri într-o cameră, o cureți de inamici, alegi o recompensă și mergi mai departe. Nivelurile se generează la întâmplare din camere desenate de mână; la nivelul 8 te bați cu King Rotta.",
-              "Actul 1 · Jocul", "Streets of Sibiu e un roguelite cu vedere de sus, pe străzile Sibiului")
+s = new_slide("Der Spielablauf in zwei Sätzen: Man betritt einen Raum, besiegt alle Gegner, wählt eine Belohnung und zieht weiter. Die Level werden zufällig aus handgezeichneten Räumen erzeugt; in Level 8 wartet King Rotta.",
+              "Teil 1 · Das Spiel", "Streets of Sibiu ist ein Roguelite aus der Vogelperspektive – in den Straßen von Sibiu")
 textbox(s, MARGIN, Inches(1.9), Inches(5.3), Inches(2.9), [
-    "8 niveluri generate la întâmplare",
-    "Șobolani, porumbei, hoți, fantome, canale",
-    "Boss final: King Rotta, în două faze",
-    "Arme, dash, parry, recompense",
-    "Joystick stânga, țintire cu degetul",
+    "8 zufällig generierte Level",
+    "Ratten, Tauben, Diebe, Geister, Gullys",
+    "Endboss: King Rotta, zwei Phasen",
+    "Waffen, Dash, Parry, Belohnungen",
+    "Joystick links, Zielen mit dem Finger",
 ], size=18, bullets=True, spacing=8)
 picture(s, MEDIA / "combat.png", Inches(6.2), Inches(1.85), w=Inches(6.5), border=True)
 picture(s, MEDIA / "boss.png", MARGIN, Inches(4.85), w=Inches(3.6), border=True)
-textbox(s, MARGIN + Inches(3.8), Inches(5.7), Inches(1.7), Inches(0.9), ["King Rotta,", "boss-ul final"], size=13, color=MUTED, spacing=0)
+textbox(s, MARGIN + Inches(3.8), Inches(5.7), Inches(1.7), Inches(0.9), ["King Rotta,", "der Endboss"], size=13, color=MUTED, spacing=0)
 
-figure_slide(FIG / "scene_flow.png", "Meniu → tutorial → nivelul n → recompense → ieșire → … → boss → YOU WIN; dacă mori, Retry pornește o rulare nouă. Fluxul e identic cu originalul; pe telefon se adaugă butonul Back și pauza automată.")
+figure_slide(FIG / "scene_flow.png", "Menü → Tutorial → Level n → Belohnungen → Ausgang → … → Boss → YOU WIN; wer stirbt, startet mit Retry einen neuen Durchlauf. Der Ablauf ist identisch mit dem Original; auf dem Handy kommen die Zurück-Taste und die automatische Pause hinzu.")
 
-s = new_slide("[[2–3 propoziții despre cum ați făcut jocul original: cine, ce a făcut fiecare, cât a durat.]] Jocul rula doar pe PC, cu tastatură și mouse.",
-              "Actul 2 · De la Godot la Android", "Am pornit de la jocul nostru din Godot 4.6")
+s = new_slide("[[2–3 Sätze zur Entstehung des Originals: wer hat was gemacht, wie lange.]] Das Spiel lief nur auf dem PC, mit Tastatur und Maus.",
+              "Teil 2 · Von Godot zu Android", "Ausgangspunkt war unser eigenes Spiel in Godot 4.6")
 for i, (value, label) in enumerate([
-    (str(orig["gd_files"]), f"scripturi GDScript ({num(orig['gd_lines'])} de linii)"),
-    (str(orig["scenes"]), "scene"),
-    (str(m["rooms_converted"]), "camere desenate de mână"),
-    (str(orig["assets"].get(".png", 0)), f"imagini și {orig['assets'].get('.mp3', 0)} sunete"),
+    (str(orig["gd_files"]), f"GDScript-Skripte ({num(orig['gd_lines'])} Zeilen)"),
+    (str(orig["scenes"]), "Szenen"),
+    (str(m["rooms_converted"]), "handgezeichnete Räume"),
+    (str(orig["assets"].get(".png", 0)), f"Bilder und {orig['assets'].get('.mp3', 0)} Sounds"),
 ]):
     stat(s, MARGIN + (i % 2) * Inches(2.85), Inches(1.95) + (i // 2) * Inches(1.75), Inches(2.65), Inches(1.55), value, label)
-textbox(s, MARGIN, Inches(5.6), Inches(5.6), Inches(0.9), ["Perioada: [[început]] – 22.02.2026 (ultimul commit)", "Doar PC: tastatură și mouse"], size=15, color=MUTED, spacing=4)
+textbox(s, MARGIN, Inches(5.6), Inches(5.6), Inches(0.9), ["Zeitraum: [[Beginn]] – 22.02.2026 (letzter Commit)", "Nur PC: Tastatur und Maus"], size=15, color=MUTED, spacing=4)
 picture(s, ROOT / "tools/godot-reference/results/ui_screens/menu.png", Inches(6.6), Inches(1.95), w=Inches(6.1), border=True)
-textbox(s, Inches(6.6), Inches(5.45), Inches(6.1), Inches(0.4), "Meniul original, randat de Godot 4.6.1", size=12, color=MUTED, align=PP_ALIGN.CENTER)
+textbox(s, Inches(6.6), Inches(5.45), Inches(6.1), Inches(0.4), "Originalmenü, gerendert von Godot 4.6.1", size=12, color=MUTED, align=PP_ALIGN.CENTER)
 
-s = new_slide("[[De ce portare în Kotlin/libGDX și nu export direct din Godot: cerința materiei?]] Ținta a fost comportament identic, verificat cu date, nu „pare la fel”.",
-              "Actul 2 · De la Godot la Android", "Obiectivul: același joc, nativ pe Android, cu controale tactile")
-card(s, MARGIN, Inches(1.95), Inches(3.85), Inches(4.4), "Tehnologie", ["Kotlin + libGDX", "Android Studio, Gradle", "minSdk 23, țintă Android 17"], accent=AI)
-card(s, MARGIN + Inches(4.1), Inches(1.95), Inches(3.85), Inches(4.4), "Fidelitate", ["Același comportament ca originalul", "Verificat cu date înregistrate din Godot", "Fiecare diferență inevitabilă e documentată"], accent=ACCENT)
-card(s, MARGIN + Inches(8.2), Inches(1.95), Inches(3.85), Inches(4.4), "Ritm", ["Livrare la fiecare 2 săptămâni", "Testare pe telefon real (moto g15)", "De ce portare: [[motivul]]"], accent=TEAM)
+s = new_slide("[[Warum eine Portierung nach Kotlin/libGDX und kein direkter Export aus Godot: Vorgabe des Fachs?]] Ziel war identisches Verhalten, belegt durch Messdaten statt „sieht gleich aus“.",
+              "Teil 2 · Von Godot zu Android", "Das Ziel: dasselbe Spiel, nativ auf Android, mit Touch-Steuerung")
+card(s, MARGIN, Inches(1.95), Inches(3.85), Inches(4.4), "Technik", ["Kotlin + libGDX", "Android Studio, Gradle", "minSdk 23, Ziel Android 17"], accent=AI)
+card(s, MARGIN + Inches(4.1), Inches(1.95), Inches(3.85), Inches(4.4), "Originaltreue", ["Gleiches Verhalten wie das Original", "Mit Messdaten aus Godot geprüft", "Jede unvermeidbare Abweichung dokumentiert"], accent=ACCENT)
+card(s, MARGIN + Inches(8.2), Inches(1.95), Inches(3.85), Inches(4.4), "Rhythmus", ["Lieferung alle 2 Wochen", "Tests auf echtem Handy (moto g15)", "Warum Portierung: [[Grund]]"], accent=TEAM)
 
-s = new_slide("Exemplu de bug găsit la audit: Medium Dash lăsa jucătorul invulnerabil până la camera următoare. Am decis să-l reparăm; celelalte bug-uri au rămas ca în original, ca jocul să fie același.",
-              "Actul 2 · De la Godot la Android", "Primul pas a fost un audit, nu cod")
+s = new_slide("Beispiel für einen gefundenen Fehler: Der Medium Dash machte den Spieler bis zum nächsten Raum unverwundbar. Diesen haben wir behoben; die übrigen Fehler blieben wie im Original, damit es dasselbe Spiel bleibt.",
+              "Teil 2 · Von Godot zu Android", "Der erste Schritt war eine Analyse, kein Code")
 for i, (value, label, color) in enumerate([
-    ("~14 000", "cuvinte în planul de migrare", TEXT),
-    (str(m["registers"]["original_bugs_found"]), "bug-uri găsite în jocul original", TEAM),
-    (str(m["registers"]["engine_behaviours_found"]), "comportamente ascunse ale motorului Godot", AI),
-    ("9", "decizii puse echipei (controale, ecran, fonturi, bug-uri)", ACCENT),
+    ("~14 000", "Wörter im Migrationsplan", TEXT),
+    (str(m["registers"]["original_bugs_found"]), "Fehler im Originalspiel gefunden", TEAM),
+    (str(m["registers"]["engine_behaviours_found"]), "versteckte Verhaltensweisen der Godot-Engine", AI),
+    ("9", "Entscheidungen für das Team (Steuerung, Bildschirm, Schriften, Fehler)", ACCENT),
 ]):
     stat(s, MARGIN + i * Inches(3.05), Inches(2.0), Inches(2.85), Inches(2.1), value, label, color)
 textbox(s, MARGIN, Inches(4.5), Inches(12), Inches(1.8), [
-    "Agentul a citit toate scripturile, scenele și resursele și a decodat formatul binar al hărților din cele 21 de camere",
-    "Rezultat: 14 faze de lucru, fiecare cu criterii de acceptare clare",
+    "Der Agent las alle Skripte, Szenen und Ressourcen und entschlüsselte das Binärformat der Karten aller 21 Räume",
+    "Ergebnis: 14 Arbeitsphasen mit klaren Abnahmekriterien",
 ], size=17, color=MUTED, bullets=True)
 
-figure_slide(FIG / "architecture.png", ":logic e Kotlin pur, fără grafică, deci se testează pe calculator, fără telefon. :core desenează și gestionează ecranele; :app e lansatorul Android; :desktop e doar pentru dezvoltare și capturi automate.")
+figure_slide(FIG / "architecture.png", ":logic ist reines Kotlin ohne Grafik und lässt sich daher auf dem Rechner ohne Handy testen. :core zeichnet und verwaltet die Bildschirme; :app ist der Android-Starter; :desktop dient nur der Entwicklung und automatischen Screenshots.")
 
-s = new_slide("Diferența față de un chatbot: nu am copiat cod din chat. Agentul lucrează direct în repository, rulează build-uri, teste, emulatorul și jocul original din Godot și își verifică singur munca.",
-              "Actul 3 · Cum am folosit AI-ul", "Am lucrat cu Claude Code, un agent AI care lucrează direct în proiect")
-card(s, MARGIN, Inches(1.95), Inches(5.9), Inches(3.4), "Ce face agentul", [
-    "Citește și scrie fișiere în proiect",
-    "Rulează Gradle, testele, emulatorul și Godot",
-    "Compară rezultatele cu jocul original",
-    "Scrie planul, statusul și jurnalul; face commit-uri",
+s = new_slide("Der Unterschied zu einem Chatbot: Wir haben keinen Code aus einem Chat kopiert. Der Agent arbeitet direkt im Repository, führt Builds, Tests, den Emulator und das Original in Godot aus und prüft seine Arbeit selbst.",
+              "Teil 3 · Einsatz von KI", "Wir haben mit Claude Code gearbeitet – einem KI-Agenten, der direkt im Projekt arbeitet")
+card(s, MARGIN, Inches(1.95), Inches(5.9), Inches(3.4), "Was der Agent macht", [
+    "Liest und schreibt Dateien im Projekt",
+    "Führt Gradle, Tests, Emulator und Godot aus",
+    "Vergleicht Ergebnisse mit dem Original",
+    "Schreibt Plan, Status und Logbuch; committet",
 ], accent=AI, size=16)
-card(s, MARGIN + Inches(6.2), Inches(1.95), Inches(5.9), Inches(3.4), "Ce face echipa", [
-    "Dă direcția și prioritățile",
-    "Ia deciziile (bug-uri, controale, publicare)",
-    "Testează pe telefon și raportează",
-    "Prezintă și răspunde de rezultat",
+card(s, MARGIN + Inches(6.2), Inches(1.95), Inches(5.9), Inches(3.4), "Was das Team macht", [
+    "Gibt Richtung und Prioritäten vor",
+    "Trifft die Entscheidungen (Fehler, Steuerung, Veröffentlichung)",
+    "Testet auf dem Handy und meldet Probleme",
+    "Präsentiert und verantwortet das Ergebnis",
 ], accent=TEAM, size=16)
-for i, (value, label) in enumerate([(str(sessions), "sesiuni de lucru"), (str(commits), "commit-uri"), (str(days), "zile de lucru intens")]):
+for i, (value, label) in enumerate([(str(sessions), "Arbeitssitzungen"), (str(commits), "Commits"), (str(days), "intensive Arbeitstage")]):
     textbox(s, MARGIN + i * Inches(4.05), Inches(5.55), Inches(3.9), Inches(0.9), [(value, {"size": 30, "color": TEXT}), (label, {"size": 13, "color": MUTED})], font=TITLE_FONT, spacing=0)
 
-figure_slide(FIG / "ai_loop.png", "Fiecare sesiune pornește din jurnal și se termină cu un commit. Planul, statusul și jurnalul sunt „memoria” proiectului; de aceea prompturile pot fi scurte.")
+figure_slide(FIG / "ai_loop.png", "Jede Sitzung beginnt mit dem Logbuch und endet mit einem Commit. Plan, Status und Logbuch sind das „Gedächtnis“ des Projekts – deshalb können die Prompts kurz sein.")
 
-s = new_slide("Cele mai valoroase prompturi au fost rapoartele de pe telefon: o propoziție a dus la o investigație completă și la o reparație confirmată în aceeași oră.",
-              "Actul 3 · Cum am folosit AI-ul", "Prompturile au fost scurte; contextul era în documente")
+s = new_slide("Die wertvollsten Prompts waren Fehlerberichte vom Handy: Ein einziger Satz führte zu einer vollständigen Untersuchung und zu einer bestätigten Korrektur innerhalb derselben Stunde. Rumänische Prompts stehen im Original, mit Übersetzung.",
+              "Teil 3 · Einsatz von KI", "Die Prompts waren kurz – der Kontext stand in den Dokumenten")
 examples = [
-    ("„Fix the Medium Dash, init git, and continue with Phase 0. I have to deliver something each 2 weeks…”", "plan cu livrări la 2 săptămâni, jurnalul proiectului"),
-    ("„continue, walking is more important than the retro effect”", "livrarea D1: meniu, tutorial, mers verificat pe traseele din Godot"),
-    ("„nu reușesc să trec dintr-un nivel în altul.”", "simulare pe 2 956 de camere, cauza găsită, reparat și confirmat pe telefon"),
-    ("„continuă cu G4”", "benchmark + test de 30 de minute → scurgere de memorie găsită și reparată"),
+    ("„Fix the Medium Dash, init git, and continue with Phase 0. I have to deliver something each 2 weeks…“", None, "Plan mit Lieferungen alle 2 Wochen, Projekt-Logbuch"),
+    ("„continue, walking is more important than the retro effect“", None, "Lieferung D1: Menü, Tutorial, Laufen – geprüft an Godot-Bewegungsdaten"),
+    ("„nu reușesc să trec dintr-un nivel în altul.“", "„Ich komme nicht von einem Level ins nächste.“", "Simulation von 2 956 Räumen, Ursache gefunden, behoben, auf dem Handy bestätigt"),
+    ("„continuă cu G4“", "„Weiter mit G4.“", "Benchmark + 30-Minuten-Test → Speicherleck gefunden und behoben"),
 ]
-for i, (prompt, result) in enumerate(examples):
+for i, (prompt, translation, result) in enumerate(examples):
     y = Inches(1.9) + i * Inches(1.18)
     rect(s, MARGIN, y, W - 2 * MARGIN, Inches(1.02), fill=PANEL, line=LINE)
-    textbox(s, MARGIN + Inches(0.25), y + Inches(0.12), Inches(6.6), Inches(0.85), prompt, size=15, italic=True)
+    lines = [prompt] + ([(translation, {"size": 12, "color": MUTED})] if translation else [])
+    textbox(s, MARGIN + Inches(0.25), y + Inches(0.1), Inches(6.6), Inches(0.9), lines, size=15, italic=True, spacing=2)
     textbox(s, MARGIN + Inches(7.1), y + Inches(0.12), Inches(4.85), Inches(0.85), "→ " + result, size=14, color=MUTED)
 
-s = new_slide("Agentul a pus întrebări la fiecare decizie care nu era a lui: ce bug-uri păstrăm, ce controale folosim, unde ținem cheia de semnare, cum distribuim versiunea de test.",
-              "Actul 3 · Cum am folosit AI-ul", "Echipa a decis; AI-ul a executat și a verificat")
-card(s, MARGIN, Inches(1.95), Inches(5.9), Inches(4.5), "Deciziile echipei", [
-    "Ce bug-uri ale originalului păstrăm sau reparăm",
-    "Schema de controale tactile și ecranul",
-    "Fonturile, iconița, muzica centrată",
-    "Ritmul livrărilor și ce intră în fiecare",
-    "Testarea pe telefon, cheia de semnare, site-ul beta",
+s = new_slide("Der Agent fragte bei jeder Entscheidung nach, die nicht seine war: welche Fehler wir behalten, welche Steuerung, wo der Signaturschlüssel liegt, wie die Testversion verteilt wird.",
+              "Teil 3 · Einsatz von KI", "Das Team hat entschieden, die KI hat umgesetzt und geprüft")
+card(s, MARGIN, Inches(1.95), Inches(5.9), Inches(4.5), "Entscheidungen des Teams", [
+    "Welche Fehler des Originals bleiben oder behoben werden",
+    "Touch-Steuerung und Bildschirmformat",
+    "Schriften, App-Symbol, zentrierte Musik",
+    "Liefertakt und Inhalt jeder Lieferung",
+    "Handytests, Signaturschlüssel, Beta-Website",
 ], accent=TEAM, size=16)
-card(s, MARGIN + Inches(6.2), Inches(1.95), Inches(5.9), Inches(4.5), "Munca agentului AI", [
-    "Audit, plan, cod, teste",
-    "Comparații automate cu jocul original",
-    "Investigarea bug-urilor raportate",
-    "Documentație și jurnal pentru fiecare sesiune",
-    "Întrebări când o decizie nu era a lui",
+card(s, MARGIN + Inches(6.2), Inches(1.95), Inches(5.9), Inches(4.5), "Arbeit des KI-Agenten", [
+    "Analyse, Plan, Code, Tests",
+    "Automatische Vergleiche mit dem Original",
+    "Untersuchung gemeldeter Fehler",
+    "Dokumentation und Logbuch jeder Sitzung",
+    "Rückfragen, wenn die Entscheidung nicht seine war",
 ], accent=AI, size=16)
 
-s = new_slide("Restul de 6 imagini de camere diferă doar prin texeli mutați cu un pixel la poziții de jumătate de pixel; în joc camera se mișcă continuu, deci nu se vede.",
-              "Actul 3 · Cum am folosit AI-ul", "Am verificat fidelitatea cu date din jocul original, nu din ochi")
+s = new_slide("Die übrigen 6 Raumbilder unterscheiden sich nur durch um einen Pixel verschobene Texel an Halbpixel-Positionen; im Spiel bewegt sich die Kamera ständig, daher ist das nicht sichtbar.",
+              "Teil 3 · Einsatz von KI", "Originaltreue prüften wir mit Daten aus dem Original, nicht nach Augenmaß")
 textbox(s, MARGIN, Inches(1.95), Inches(5.0), Inches(4.6), [
-    f"Godot 4.6.1 rulat local cu {m['godot_probes']} sonde de măsurare",
-    "Traiectoria de mers identică până la 0,01 px",
-    "34 din 40 de imagini de camere identice pixel cu pixel",
-    "10 000 de niveluri generate pe fiecare adâncime, fără erori",
-    f"{m['registers']['differences_registered']} de diferențe inevitabile, toate documentate",
+    f"Godot 4.6.1 lokal mit {m['godot_probes']} Messsonden ausgeführt",
+    "Laufweg identisch bis auf 0,01 px",
+    "34 von 40 Raumbildern pixelgenau identisch",
+    "10 000 generierte Level pro Tiefe ohne Fehler",
+    f"{m['registers']['differences_registered']} unvermeidbare Abweichungen, alle dokumentiert",
 ], size=18, bullets=True, spacing=10)
 picture(s, ROOT / "tools/godot-reference/results/ui_screens/menu.png", Inches(5.9), Inches(1.95), w=Inches(3.45), border=True)
 picture(s, MEDIA / "menu.png", Inches(9.5), Inches(1.95), w=Inches(3.45), border=True)
-textbox(s, Inches(5.9), Inches(4.0), Inches(3.45), Inches(0.4), "Godot (original)", size=13, color=MUTED, align=PP_ALIGN.CENTER)
-textbox(s, Inches(9.5), Inches(4.0), Inches(3.45), Inches(0.4), "Android (portarea)", size=13, color=MUTED, align=PP_ALIGN.CENTER)
+textbox(s, Inches(5.9), Inches(4.0), Inches(3.45), Inches(0.4), "Godot (Original)", size=13, color=MUTED, align=PP_ALIGN.CENTER)
+textbox(s, Inches(9.5), Inches(4.0), Inches(3.45), Inches(0.4), "Android (Portierung)", size=13, color=MUTED, align=PP_ALIGN.CENTER)
 
-figure_slide(FIG / "tests_growth.png", f"{tests} de teste automate, toate trec. Ele ne-au lăsat să schimbăm cod fără frică: orice regresie apare imediat.")
+figure_slide(FIG / "tests_growth.png", f"{tests} automatische Tests, alle grün. Sie erlauben uns, Code ohne Angst zu ändern: Jede Regression fällt sofort auf.")
 
-figure_slide(FIG / "gantt.png", "Munca s-a făcut în câteva zile intense, nu uniform: D3 a ieșit odată cu D2, D4 cu o săptămână întârziere, iar D4 și D5 au fost comasate. [[Adăugați perioada Godot când o avem]].")
+figure_slide(FIG / "gantt.png", "Gantt-Diagramm: leere Balken = Plan, blau = erledigt, orange = offen. Gearbeitet wurde in wenigen intensiven Tagen, nicht gleichmäßig: D3 kam zusammen mit D2, D4 eine Woche später, D4 und D5 wurden zusammengelegt; die Präsentationsunterlagen waren früher fertig als geplant. [[Godot-Zeitraum ergänzen, sobald bekannt]].")
 
-s = new_slide("Fiecare problemă a devenit un test sau o regulă nouă. Testarea pe telefon real și testele lungi au găsit lucruri pe care testele scurte și emulatorul nu le vedeau.",
-              "Actul 4 · Parcursul și rezultatele", "Telefonul și testele lungi au găsit ce testele scurte nu vedeau")
+s = new_slide("Jedes Problem wurde zu einem neuen Test oder einer neuen Regel. Tests auf einem echten Handy und Langzeittests fanden Dinge, die kurze Tests und der Emulator nicht sahen.",
+              "Teil 4 · Verlauf und Ergebnisse", "Handy und Langzeittests fanden, was kurze Tests nicht sahen")
 table(s, MARGIN, Inches(1.95), Inches(8.1), [
-    ["Problemă", "Cum a fost găsită", "Rezolvare"],
-    ["Țintirea inversată pe verticală", "Prezentarea pe telefon", "Conversia coordonatelor reparată"],
-    ["Butoane ieșite din ecran", "Testul echipei pe telefon", "Aranjare după zona vizibilă"],
-    ["Blocat între niveluri", "Raport de pe telefon + simulare", "Ieșirea nu mai e ascunsă de obiecte"],
-    ["Memoria creștea după multe rulări", "Testul de 30 de minute", "Stiluri UI refolosite, imagini eliberate"],
-    ["Cădere dacă aplicația e închisă imediat", "Raportorul automat de erori", "Oprirea jocului făcută sigură"],
+    ["Problem", "Wie gefunden", "Lösung"],
+    ["Zielen vertikal gespiegelt", "Präsentation auf dem Handy", "Koordinatenumrechnung korrigiert"],
+    ["Tasten außerhalb des Bildschirms", "Handytest des Teams", "Anordnung nach sichtbarem Bereich"],
+    ["Zwischen Levels festgesteckt", "Handy-Bericht + Simulation", "Ausgang nicht mehr verdeckt"],
+    ["Speicher wuchs nach vielen Runden", "30-Minuten-Test", "UI-Stile wiederverwendet, Bilder freigegeben"],
+    ["Absturz beim sofortigen Schließen", "Automatischer Absturzbericht", "Beenden des Spiels abgesichert"],
 ], [0.36, 0.32, 0.32], size=13, row_h=0.62)
 picture(s, MEDIA / "exit_room.png", Inches(9.0), Inches(1.95), w=Inches(3.7), border=True)
 picture(s, MEDIA / "inventory_tooltip.png", Inches(9.0), Inches(4.2), w=Inches(3.7), border=True)
 
-s = new_slide("Cifrele vin din data/metrics.json și din testele de performanță. Timpul de logică e măsurat pe calculator; testul lung a rulat pe emulator; FPS-ul real vine de pe telefon.",
-              "Actul 4 · Parcursul și rezultatele", "Rezultatul în cifre")
+s = new_slide("Die Zahlen stammen aus data/metrics.json und den Leistungstests. Die Logikzeit wurde auf dem Rechner gemessen, der Langzeittest lief im Emulator, die echten FPS kommen vom Handy.",
+              "Teil 4 · Verlauf und Ergebnisse", "Das Ergebnis in Zahlen")
 for i, (value, label, color) in enumerate([
-    (num(totals["main_lines"]), "linii Kotlin în aplicație", TEXT),
-    (str(tests), "teste automate, toate trec", AI),
-    ("0,2 ms", "logică pe cadru în cea mai grea cameră (calculator)", TEXT),
-    ("30 min", "de joc fără nicio cădere (emulator)", TEXT),
-    ("12 MB", "APK semnat, versiunea 1.0-beta1", TEXT),
-    ("[[FPS]]", "pe telefon (moto g15, secțiunea N din listă)", TEAM),
+    (num(totals["main_lines"]), "Zeilen Kotlin in der App", TEXT),
+    (str(tests), "automatische Tests, alle grün", AI),
+    ("0,2 ms", "Logik pro Frame im schwersten Raum (Rechner)", TEXT),
+    ("30 min", "Spielzeit ohne Absturz (Emulator)", TEXT),
+    ("12 MB", "signierte APK, Version 1.0-beta1", TEXT),
+    ("[[FPS]]", "auf dem Handy (moto g15, Abschnitt N der Checkliste)", TEAM),
 ]):
     stat(s, MARGIN + (i % 3) * Inches(4.05), Inches(1.95) + (i // 3) * Inches(2.2), Inches(3.85), Inches(2.0), value, label, color)
 
-s = new_slide("Feedback-ul vine din formularul deschis direct din joc, care completează singur versiunea și modelul telefonului. Căderile se raportează automat la următoarea pornire. [[Actualizați cu rezultatele după 8 ianuarie]].",
-              "Actul 4 · Parcursul și rezultatele", "Validare: [[N]] testeri au jucat versiunea beta și au lăsat feedback")
+s = new_slide("Das Feedback kommt aus dem Formular, das direkt aus dem Spiel geöffnet wird und Version und Handymodell selbst ausfüllt. Abstürze werden beim nächsten Start automatisch gemeldet. [[Mit den Ergebnissen nach dem 8. Januar aktualisieren]].",
+              "Teil 4 · Verlauf und Ergebnisse", "Validierung: [[N]] Tester haben die Beta gespielt und Feedback gegeben")
 validation = FIG / "validation.png"
 if validation.exists():
     picture(s, validation, MARGIN, Inches(1.9), w=Inches(8.3), h=Inches(4.7))
 else:
-    card(s, MARGIN, Inches(1.95), Inches(8.3), Inches(4.5), "Cum am validat, fără Play Store", [
-        "Pagina beta mobile.klooseduard.ro: descărcare, instrucțiuni, cod QR",
-        "Butonul Feedback din joc deschide formularul completat cu telefonul",
-        "Răspunsurile ajung într-o bază de date MySQL; mai mulți testeri simultan",
-        "Căderile se trimit automat la următoarea pornire",
-        "Rezultate: [[note medii, top 3 lăudate, top 3 probleme, ce am reparat]]",
+    card(s, MARGIN, Inches(1.95), Inches(8.3), Inches(4.5), "So haben wir ohne Play Store validiert", [
+        "Beta-Seite mobile.klooseduard.ro: Download, Anleitung, QR-Code",
+        "Feedback-Taste im Spiel öffnet das Formular mit den Handydaten",
+        "Antworten landen in einer MySQL-Datenbank, auch von vielen gleichzeitig",
+        "Abstürze werden beim nächsten Start automatisch gemeldet",
+        "Ergebnisse: [[Durchschnittsnoten, Top 3 Lob, Top 3 Probleme, Korrekturen]]",
     ], accent=ACCENT, size=16)
 rect(s, Inches(9.35), Inches(1.95), Inches(3.35), Inches(4.5), fill=PANEL, line=LINE)
 picture(s, FIG / "qr_beta.png", Inches(9.65), Inches(2.2), w=Inches(2.75))
-textbox(s, Inches(9.45), Inches(5.1), Inches(3.15), Inches(1.2), ["mobile.klooseduard.ro", ("Scanează și încearcă jocul", {"size": 13, "color": MUTED})], size=16, align=PP_ALIGN.CENTER, spacing=2)
+textbox(s, Inches(9.45), Inches(5.1), Inches(3.15), Inches(1.2), ["mobile.klooseduard.ro", ("Scannen und ausprobieren", {"size": 13, "color": MUTED})], size=16, align=PP_ALIGN.CENTER, spacing=2)
 
-s = new_slide("Lista e prioritizată după feedback-ul testerilor [[actualizați după beta]]. Câteva bug-uri ale originalului păstrate intenționat (de exemplu buff-ul fantomei fără efect) pot fi reparate într-o versiune „remasterizată”.",
-              "Actul 4 · Parcursul și rezultatele", "Ce urmează: funcționalități și îmbunătățiri")
+s = new_slide("Die Liste wird nach dem Feedback der Tester priorisiert [[nach der Beta aktualisieren]]. Einige bewusst übernommene Fehler des Originals (z. B. der wirkungslose Geister-Buff) könnten in einer „Remastered“-Version behoben werden.",
+              "Teil 4 · Verlauf und Ergebnisse", "Wie es weitergeht: Funktionen und Verbesserungen")
 cols = [
-    ("Joc", ["Salvarea progresului și a setărilor", "Niveluri, inamici și boși noi", "Dificultate reglabilă", "Clasament și realizări"], TEAM),
-    ("Experiența pe telefon", ["Controale reconfigurabile", "Vibrații la lovituri", "Suport pentru gamepad", "Traducere RO / EN", "Opțiuni de accesibilitate"], ACCENT),
-    ("Platformă și calitate", ["Publicare pe Google Play", "Versiune iOS (libGDX o permite)", "Profilare grafică pe telefoane slabe", "Raportare automată extinsă"], AI),
+    ("Spiel", ["Fortschritt und Einstellungen speichern", "Neue Level, Gegner und Bosse", "Einstellbarer Schwierigkeitsgrad", "Bestenliste und Erfolge"], TEAM),
+    ("Erlebnis auf dem Handy", ["Anpassbare Steuerung", "Vibration bei Treffern", "Gamepad-Unterstützung", "Übersetzung (RO / DE / EN)", "Barrierefreiheit"], ACCENT),
+    ("Plattform und Qualität", ["Veröffentlichung bei Google Play", "iOS-Version (mit libGDX möglich)", "Grafik-Profiling auf schwachen Handys", "Erweiterte Fehlerberichte"], AI),
 ]
 for i, (heading, items, color) in enumerate(cols):
     card(s, MARGIN + i * Inches(4.05), Inches(1.95), Inches(3.85), Inches(4.5), heading, items, accent=color, size=16)
 
-s = new_slide("Ordinea demo-ului urmează lista din VIDEO_SHOTLIST.md. Dacă proiecția nu merge, folosim videoul de rezervă. [[Cine ține telefonul, cine vorbește]].",
-              "Actul 4 · Parcursul și rezultatele", "Demo live", footer=True)
+s = new_slide("Die Reihenfolge folgt VIDEO_SHOTLIST.md. Falls die Übertragung nicht klappt, zeigen wir das Reservevideo. [[Wer hält das Handy, wer spricht]].",
+              "Teil 4 · Verlauf und Ergebnisse", "Live-Demo")
 picture(s, MEDIA / "combat.png", MARGIN, Inches(1.85), w=Inches(7.4), border=True)
 textbox(s, Inches(8.4), Inches(1.95), Inches(4.3), Inches(4.5), [
-    "Meniu și efectul CRT",
-    "Luptă, recompense, inventar",
-    "Pauză, ieșirea din nivel",
-    "King Rotta și ecranul final",
-    ("Proiecție: [[cablu / scrcpy / cameră]]", {"color": MUTED, "size": 15}),
-    ("Rezervă: video de 2–3 minute", {"color": MUTED, "size": 15}),
+    "Menü und CRT-Effekt",
+    "Kampf, Belohnungen, Inventar",
+    "Pause, Levelausgang",
+    "King Rotta und Endbildschirm",
+    ("Übertragung: [[Kabel / scrcpy / Kamera]]", {"color": MUTED, "size": 15}),
+    ("Reserve: Video, 2–3 Minuten", {"color": MUTED, "size": 15}),
 ], size=19, bullets=True, spacing=10)
 
-s = new_slide("Limite: agentul nu poate atinge telefonul; emulatorul nu arată performanța reală; fără plan și jurnal scrise, prompturile scurte n-ar fi funcționat.",
-              "Încheiere", "Ce am învățat")
+s = new_slide("Grenzen: Der Agent kann das Handy nicht bedienen; der Emulator zeigt nicht die echte Leistung; ohne schriftlichen Plan und Logbuch hätten kurze Prompts nicht funktioniert.",
+              "Abschluss", "Was wir gelernt haben")
 lessons = [
-    ("Un plan și un jurnal scrise fac AI-ul util pe termen lung", "reluăm lucrul după o lună fără să pierdem contextul"),
-    ("Verificarea automată prinde greșelile AI-ului", "date din original, teste, comparații de imagini"),
-    ("Testarea pe dispozitiv real rămâne treaba oamenilor", "telefonul a găsit ce emulatorul nu putea găsi"),
-    ("Deciziile rămân ale echipei", "AI-ul propune și execută; noi alegem"),
+    ("Plan und Logbuch machen KI langfristig nützlich", "nach einem Monat Pause ohne Kontextverlust weitergearbeitet"),
+    ("Automatische Prüfungen fangen die Fehler der KI ab", "Daten aus dem Original, Tests, Bildvergleiche"),
+    ("Tests auf echten Geräten bleiben Aufgabe der Menschen", "das Handy fand, was der Emulator nicht finden konnte"),
+    ("Die Entscheidungen bleiben beim Team", "die KI schlägt vor und setzt um; wir wählen"),
 ]
-for i, (head, detail) in enumerate(lessons):
+for i, (head_text, detail) in enumerate(lessons):
     x = MARGIN + (i % 2) * Inches(6.1)
     y = Inches(1.95) + (i // 2) * Inches(2.25)
     rect(s, x, y, Inches(5.9), Inches(2.05), fill=PANEL, line=LINE)
-    textbox(s, x + Inches(0.3), y + Inches(0.25), Inches(5.3), Inches(1.0), head, size=19, bold=True)
+    textbox(s, x + Inches(0.3), y + Inches(0.25), Inches(5.3), Inches(1.0), head_text, size=19, bold=True)
     textbox(s, x + Inches(0.3), y + Inches(1.2), Inches(5.3), Inches(0.7), detail, size=15, color=MUTED)
 
-s = new_slide("Mulțumim! Întrebările frecvente au răspuns în slide-urile de rezervă de după acesta.", footer=False)
+s = new_slide("Vielen Dank! Antworten auf häufige Fragen stehen in den Reservefolien danach.", footer=False)
 s.shapes.add_picture(str(MEDIA / "win.png"), 0, 0, W, H)
 overlay(s, 0.95)
-textbox(s, MARGIN, Inches(2.4), Inches(8), Inches(1.2), "Mulțumim!", size=60, font=TITLE_FONT)
-textbox(s, MARGIN, Inches(3.65), Inches(8), Inches(1.4), ["Întrebări?", ("mobile.klooseduard.ro · [[link GitHub, dacă îl arătați]]", {"size": 16, "color": MUTED})], size=26, spacing=8)
+textbox(s, MARGIN, Inches(2.4), Inches(8), Inches(1.2), "Vielen Dank!", size=60, font=TITLE_FONT)
+textbox(s, MARGIN, Inches(3.65), Inches(8.3), Inches(1.4), ["Fragen?", ("mobile.klooseduard.ro · [[GitHub-Link, falls gezeigt]]", {"size": 16, "color": MUTED})], size=26, spacing=8)
 picture(s, FIG / "qr_beta.png", Inches(9.6), Inches(2.3), w=Inches(2.8))
 
-prompt_rows = md_table(DATA / "prompts.md", "#")
-for part, chunk in enumerate([prompt_rows[:8], prompt_rows[8:]], start=1):
-    s = new_slide("Lista completă e în presentation/data/prompts.md, cu ce a făcut agentul la fiecare.", "Rezervă A", f"Prompturile reale ({part}/2)")
-    rows = [["Data", "Prompt", "Rezultat"]] + [[r[1], clean(r[2])[:170] + ("…" if len(clean(r[2])) > 170 else ""), clean(r[4])] for r in chunk]
-    table(s, MARGIN, Inches(1.85), W - 2 * MARGIN, rows, [0.11, 0.57, 0.32], size=11, row_h=0.6)
+prompts_de = [
+    ("15.10.2026", "(Zusammenfassung) Analysiere das Godot-Projekt und schreibe den Migrationsplan; noch nichts implementieren.", "MIGRATION_PLAN.md (~14 000 Wörter), 9 Entscheidungsfragen"),
+    ("15.10.2026", "„Approved, go with your recommendations and start Phase 1.“", "Projekt läuft auf Desktop und Emulator"),
+    ("15.10.2026", "„Fix the Medium Dash, init git, and continue with Phase 0. I have to deliver something each 2 weeks…“", "Entscheidung D-B2, Logbuch, Plan mit 2-Wochen-Lieferungen"),
+    ("15.10.2026", "„continue with Phase 3“", "20 Räume konvertiert, 24 Paritätstests"),
+    ("15.10.2026", "„continue with Phase 4. … i have to deliver a first part … until wednesday morning.“", "34 von 40 Raumbildern pixelgenau identisch"),
+    ("15.10.2026", "„continue, walking is more important than the retro effect“", "Lieferung D1"),
+    ("20.10.2026", "(übers.) Schreib den Fortschritt für den Dozenten auf; „ich würde es vorziehen, die Kommentare aus dem Code zu entfernen“.", "Präsentation am 21. Oktober"),
+    ("06.11.2026", "(Zusammenfassung) Weiter mit der nächsten Implementierung, neuer Branch von main, nach Plan.", "Lieferung D2, 101 Tests"),
+    ("06.11.2026", "(Zusammenfassung) Lieferung 3 auf neuem Branch; mit den Gegnern anfangen.", "Lieferung D3, 152 Tests"),
+    ("08.12.2026", "(übers.) „In 2 Wochen wollen wir die komplette App präsentieren. Wir müssen schneller werden. Wie steht es um die Planung?“", "Überarbeiteter Zeitplan"),
+    ("08.12.2026", "(übers.) „… Das Zielen funktionierte nicht richtig, und die Steuerung ragte rechts aus dem Bild. Wir testen alles auf einem Android-Handy. Mach weiter.“", "Lieferung D4, 161 Tests"),
+    ("09.12.2026", "(übers.) „Ich komme nicht von einem Level ins nächste.“", "Behoben, auf dem Handy bestätigt"),
+    ("09.12.2026", "(übers.) „Die Reihenfolge der Level stimmt nicht, und der Start ist im falschen Bereich.“", "Behoben, auf dem Handy bestätigt"),
+    ("21.12.2026", "(übers.) „Am 13. Januar präsentieren wir das ganze Projekt … PowerPoint mit dem ganzen Entwicklungsweg, KI-Einsatz, Prompts, Gantt-Diagramm. Fang Schritt für Schritt an.“", "Schritte G1–G5 am selben Tag"),
+    ("21.12.2026", "(übers.) „Ja, erstelle den Schlüssel dort und mach mit G3 weiter.“", "Signierte Release-APK"),
+    ("21.12.2026", "(übers.) „Weiter mit G4.“", "Natives Speicherleck gefunden und behoben"),
+    ("21.12.2026", "(übers.) „Wir brauchen ein Validierungssystem: an mehrere Personen verteilen, die Feedback geben – ohne Play Store.“", "Beta-Website, Feedback-Formular, Absturzberichte"),
+    ("21.12.2026", "(übers.) „Die Präsentation muss auf Deutsch sein. Wo ist das Gantt-Diagramm?“", "Folien und Diagramme auf Deutsch, Gantt-Diagramm aktualisiert"),
+]
+for part, chunk in enumerate([prompts_de[:9], prompts_de[9:]], start=1):
+    s = new_slide("Die vollständige Liste mit Originalwortlaut steht in presentation/data/prompts.md. „(übers.)“ = aus dem Rumänischen übersetzt.", "Reserve A", f"Die echten Prompts ({part}/2)")
+    table(s, MARGIN, Inches(1.85), W - 2 * MARGIN, [["Datum", "Prompt", "Ergebnis"]] + [list(r) for r in chunk], [0.11, 0.6, 0.29], size=10, header_size=11, row_h=0.46)
 
-mistakes = md_table(DATA / "ai_workflow.md", "Greșeală")
-s = new_slide("Fiecare greșeală a fost prinsă de o verificare: comparație cu originalul, test pe telefon sau test lung.", "Rezervă B", "Greșelile AI-ului și cum au fost prinse")
-table(s, MARGIN, Inches(1.85), W - 2 * MARGIN, [["Greșeală", "Cum a fost prinsă", "Lecție"]] + [[clean(c) for c in r] for r in mistakes], [0.38, 0.32, 0.30], size=11, row_h=0.52)
-
-s = new_slide("Implicit am păstrat bug-urile originalului, ca jocul să fie același; le-am reparat doar pe cele care strică jocul.", "Rezervă C", "Bug-urile originalului: ce am păstrat, ce am reparat")
+s = new_slide("Jeder Fehler wurde durch eine Prüfung gefunden: Vergleich mit dem Original, Handytest oder Langzeittest.", "Reserve B", "Fehler der KI und wie sie gefunden wurden")
 table(s, MARGIN, Inches(1.85), W - 2 * MARGIN, [
-    ["Bug în original", "Efect", "Decizie"],
-    ["Medium Dash nu redă vulnerabilitatea", "Jucătorul rămâne invulnerabil până la camera următoare", "Reparat"],
-    ["Mai multe ecrane de moarte la lovituri repetate", "Ecrane suprapuse", "Reparat (un singur ecran)"],
-    ["Obiecte partajate între rulări", "Muniția trece în rularea următoare", "Reparat (obiecte noi la Retry)"],
-    ["Pauza/moartea cu indentare greșită", "Scripturile pot să nu se încarce", "Portat comportamentul intenționat"],
-    ["Buff-ul fantomei trunchiat la întreg", "Buff-ul nu are efect", "Păstrat"],
-    ["Poțiunea de viață refuzată la 100 HP", "Nu se poate bea peste 100 HP de bază", "Păstrat"],
-    ["Dash fără upgrade", "Mini-alunecare fără control", "Păstrat"],
-    ["Încetinirea poate deveni negativă", "Inamicii merg înapoi", "Păstrat"],
+    ["Fehler", "Wie gefunden", "Lehre"],
+    ["Tutorial-Text ohne Leerzeile übertragen", "Vergleich mit dem Godot-Rendering", "Automatisch gegen das Original prüfen"],
+    ["Zahlen mit Komma („1,00X“) wegen Mac-Spracheinstellung", "Vergleich mit dem Godot-Text", "Überall Locale.ROOT"],
+    ["Zielen auf dem Handy vertikal gespiegelt", "Präsentation / Handytest des Teams", "Der Emulator findet nicht alles"],
+    ["Tasten außerhalb des Bildschirms", "Handytest des Teams", "Anordnung am sichtbaren Bereich"],
+    ["Belohnung verdeckte den Ausgang", "Handy-Bericht, dann Simulation", "Echte Spielszenarien testen"],
+    ["Test-Schalter wirkten auf jedes Level", "Handy-Bericht", "Auch Entwicklerschalter brauchen Tests"],
+    ["Unrealistischer Benchmark", "Agent zählte die sich bewegenden Gegner", "Messungen selbst validieren"],
+    ["Natives Speicherleck", "30-Minuten-Test", "Langzeittests finden mehr"],
+    ["Formular stürzte auf PHP 7.4 / ohne mbstring ab", "Prüfung der Live-Website", "In der echten Zielumgebung prüfen"],
+], [0.38, 0.32, 0.30], size=11, row_h=0.47)
+
+s = new_slide("Standardmäßig haben wir die Fehler des Originals behalten, damit es dasselbe Spiel bleibt; behoben wurden nur solche, die das Spiel kaputt machen.", "Reserve C", "Fehler des Originals: behalten oder behoben")
+table(s, MARGIN, Inches(1.85), W - 2 * MARGIN, [
+    ["Fehler im Original", "Wirkung", "Entscheidung"],
+    ["Medium Dash setzt Verwundbarkeit nicht zurück", "Spieler bis zum nächsten Raum unverwundbar", "Behoben"],
+    ["Mehrere Todesbildschirme bei weiteren Treffern", "Überlagerte Bildschirme", "Behoben (ein Bildschirm)"],
+    ["Gegenstände zwischen Durchläufen geteilt", "Munition wandert in den nächsten Durchlauf", "Behoben (neu bei Retry)"],
+    ["Pause/Tod mit fehlerhafter Einrückung", "Skripte laden womöglich nicht", "Beabsichtigtes Verhalten portiert"],
+    ["Geister-Buff auf Ganzzahl gekürzt", "Buff ohne Wirkung", "Behalten"],
+    ["Heiltrank bei 100 HP abgelehnt", "Nicht trinkbar über 100 Basis-HP", "Behalten"],
+    ["Dash ohne Upgrade", "Kleines Rutschen ohne Kontrolle", "Behalten"],
+    ["Verlangsamung kann negativ werden", "Gegner laufen rückwärts", "Behalten"],
 ], [0.36, 0.40, 0.24], size=12, row_h=0.5)
 
-s = new_slide("Benchmark: camera cu cele mai multe puncte de spawn și camera cea mai mare, cu maximul de inamici de la nivelul 8 și de trei ori mai mult; jucătorul se mută la fiecare 2 secunde ca inamicii să-și recalculeze drumul.", "Rezervă D", "Performanța: benchmark și testul de memorie")
+s = new_slide("Benchmark: der Raum mit den meisten Spawnpunkten und der größte Raum, mit der Höchstzahl an Gegnern aus Level 8 und dem Dreifachen; der Spieler springt alle 2 Sekunden, damit die Gegner ihre Wege neu berechnen.", "Reserve D", "Leistung: Benchmark und Speichertest")
 table(s, MARGIN, Inches(1.85), Inches(6.0), [
-    ["Scenariu (calculator)", "Medie", "p99"],
-    ["35 de inamici", "0,21 ms", "2,8 ms"],
-    ["105 inamici", "0,61 ms", "7,6 ms"],
-    ["Buget la 60 FPS", "16,7 ms", ""],
+    ["Szenario (Rechner)", "Mittel", "p99"],
+    ["35 Gegner", "0,21 ms", "2,8 ms"],
+    ["105 Gegner", "0,61 ms", "7,6 ms"],
+    ["Budget bei 60 FPS", "16,7 ms", ""],
 ], [0.55, 0.22, 0.23], size=14, row_h=0.6)
 table(s, MARGIN + Inches(6.3), Inches(1.85), Inches(5.8), [
-    ["Test de 30 min (emulator)", "Înainte", "După"],
-    ["Memorie nativă", "57 → 78 MB", "57 MB stabil"],
-    ["Stiluri UI", "creșteau", "13 fixe"],
-    ["Căderi", "0", "0"],
+    ["30-Minuten-Test (Emulator)", "Vorher", "Nachher"],
+    ["Nativer Speicher", "57 → 78 MB", "57 MB stabil"],
+    ["UI-Stile", "wuchsen", "13 konstant"],
+    ["Abstürze", "0", "0"],
 ], [0.46, 0.27, 0.27], size=14, row_h=0.6)
-textbox(s, MARGIN, Inches(4.7), W - 2 * MARGIN, Inches(1.2), ["Cauza scurgerii: stiluri de interfață create la fiecare ecran nou și imagini temporare neeliberate; găsită de testul lung, reparată și verificată cu același test."], size=15, color=MUTED)
+textbox(s, MARGIN, Inches(4.7), W - 2 * MARGIN, Inches(1.2), ["Ursache des Lecks: bei jedem neuen Bildschirm erzeugte UI-Stile und nicht freigegebene temporäre Bilder; vom Langzeittest gefunden, behoben und mit demselben Test bestätigt."], size=15, color=MUTED)
 
-s = new_slide("Comenzile complete sunt în PHONE_CHECKLIST.md și beta-site/README.md.", "Rezervă E", "Cum se instalează și se rulează")
-card(s, MARGIN, Inches(1.95), Inches(5.9), Inches(4.5), "Pentru oricine", [
-    "Deschide mobile.klooseduard.ro pe Android",
-    "Descarcă și instalează APK-ul",
-    "Permite instalarea din surse necunoscute",
-    "La Play Protect: „Instalează oricum”",
+s = new_slide("Die vollständigen Befehle stehen in PHONE_CHECKLIST.md und beta-site/README.md.", "Reserve E", "Installation und Ausführung")
+card(s, MARGIN, Inches(1.95), Inches(5.9), Inches(4.5), "Für alle", [
+    "mobile.klooseduard.ro auf Android öffnen",
+    "APK herunterladen und installieren",
+    "Installation aus unbekannten Quellen erlauben",
+    "Bei Play Protect: „Trotzdem installieren“",
 ], accent=ACCENT, size=16)
-card(s, MARGIN + Inches(6.2), Inches(1.95), Inches(5.9), Inches(4.5), "Pentru dezvoltare", [
-    "./gradlew :app:assembleRelease (APK semnat)",
-    "./gradlew test (toate testele)",
-    "Scurtături: -e screen game -e level 8 …",
-    "Performanță: -e perf 1, adb logcat -s SosPerf",
+card(s, MARGIN + Inches(6.2), Inches(1.95), Inches(5.9), Inches(4.5), "Für die Entwicklung", [
+    "./gradlew :app:assembleRelease (signierte APK)",
+    "./gradlew test (alle Tests)",
+    "Abkürzungen: -e screen game -e level 8 …",
+    "Leistung: -e perf 1, adb logcat -s SosPerf",
 ], accent=AI, size=15)
 
 prs.save(OUT)
-print(f"{OUT} ({counter['n']} slide-uri)")
+print(f"{OUT} ({counter['n']} Folien)")

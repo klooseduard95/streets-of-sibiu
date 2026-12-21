@@ -1,20 +1,23 @@
-id,group,task,planned_start,planned_end,actual_start,actual_end,kind,note
-GODOT,Joc original (Godot),Dezvoltarea jocului original în Godot 4.6,,,TBD,2026-02-22,task,date de la echipă; ultimul commit 2026-02-22
-A0,Portare Android,Audit și plan de migrare,2026-10-15,2026-10-15,2026-10-15,2026-10-15,task,MIGRATION_PLAN.md
-F0-4,Portare Android,"Fazele 0–4: referință Godot, fundație, date, randare",2026-10-15,2026-10-21,2026-10-15,2026-10-15,task,10 sonde Godot; 20 de camere
-D1,Portare Android,D1: meniu și începutul jocului,2026-10-15,2026-10-21,2026-10-15,2026-10-15,task,livrat cu 6 zile mai devreme
-M1,Prezentări,Prezentare progres,2026-10-21,2026-10-21,2026-10-21,2026-10-21,milestone,deck scurt; cod fără comentarii (2026-10-20)
-D2,Portare Android,"D2: dash, parry, daune",2026-10-22,2026-11-04,2026-11-06,2026-11-06,task,2 zile întârziere
-D3,Portare Android,"D3: arme, inventar, navigare, inamici",2026-11-05,2026-11-19,2026-11-06,2026-11-06,task,făcut odată cu D2
-D4,Portare Android,"D4: niveluri 1–8, boss, recompense, ecrane finale",2026-11-20,2026-12-03,2026-12-08,2026-12-08,task,pauză 7 nov – 7 dec; D4 și D5 comasate
-M2,Prezentări,Prezentare pe telefon,2026-12-09,2026-12-09,2026-12-09,2026-12-09,milestone,țintirea și butoanele reparate înainte
-FIX,Portare Android,Reparații raportate de pe telefon,,,2026-12-09,2026-12-09,task,trecerea între niveluri; ordinea nivelurilor
-D5,Portare Android,"D5: meniuri, audio, CRT (plan inițial)",2026-12-04,2026-12-17,,,merged,comasat în D4 și în etapa finală
-G1-5,Etapa finală,"G1–G5: CRT, APK, performanță, listă",2026-12-21,2026-12-30,2026-12-21,2026-12-21,task,scurgere de memorie găsită și reparată
-G5T,Etapa finală,Testare pe telefon de către echipă,2026-12-30,2027-01-04,,,task,PHONE_CHECKLIST.md
-G6,Etapa finală,G6: reparații din testare,2027-01-05,2027-01-09,,,task,
-P1-2,Etapa finală,P1–P2: date și diagrame,2026-12-21,2027-01-02,2026-12-21,,task,
-P3-5,Etapa finală,"P3–P5: capturi, structură, PowerPoint",2027-01-03,2027-01-09,,,task,
-FRZ,Etapa finală,Înghețarea codului,2027-01-10,2027-01-10,,,milestone,
-P6,Etapa finală,P6: repetiție,2027-01-11,2027-01-12,,,task,
-M3,Prezentări,Prezentarea finală,2027-01-13,2027-01-13,,,milestone,
+id,group,task,task_de,planned_start,planned_end,actual_start,actual_end,kind,note
+GODOT,Joc original (Godot),Dezvoltarea jocului original în Godot 4.6,Entwicklung des Originalspiels in Godot 4.6,,,TBD,2026-02-22,task,date de la echipă; ultimul commit 2026-02-22
+A0,Portare Android,Audit și plan de migrare,Analyse und Migrationsplan,2026-10-15,2026-10-15,2026-10-15,2026-10-15,task,MIGRATION_PLAN.md
+F0-4,Portare Android,"Fazele 0–4: referință Godot, fundație, date, randare","Phasen 0–4: Referenzdaten, Grundlagen, Rendering",2026-10-15,2026-10-21,2026-10-15,2026-10-15,task,10 sonde Godot; 20 de camere
+D1,Portare Android,D1: meniu și începutul jocului,D1: Menü und Spielstart,2026-10-15,2026-10-21,2026-10-15,2026-10-15,task,livrat cu 6 zile mai devreme
+M1,Prezentări,Prezentare progres,Fortschrittspräsentation,2026-10-21,2026-10-21,2026-10-21,2026-10-21,milestone,deck scurt; cod fără comentarii (2026-10-20)
+D2,Portare Android,"D2: dash, parry, daune","D2: Dash, Parry, Schaden",2026-10-22,2026-11-04,2026-11-06,2026-11-06,task,2 zile întârziere
+D3,Portare Android,"D3: arme, inventar, navigare, inamici","D3: Waffen, Inventar, Navigation, Gegner",2026-11-05,2026-11-19,2026-11-06,2026-11-06,task,făcut odată cu D2
+D4,Portare Android,"D4: niveluri 1–8, boss, recompense, ecrane finale","D4: Level 1–8, Boss, Belohnungen, Enden",2026-11-20,2026-12-03,2026-12-08,2026-12-08,task,pauză 7 nov – 7 dec; D4 și D5 comasate
+M2,Prezentări,Prezentare pe telefon,Präsentation auf dem Handy,2026-12-09,2026-12-09,2026-12-09,2026-12-09,milestone,țintirea și butoanele reparate înainte
+FIX,Portare Android,Reparații raportate de pe telefon,Korrekturen nach Handy-Berichten,,,2026-12-09,2026-12-09,task,trecerea între niveluri; ordinea nivelurilor
+D5,Portare Android,"D5: meniuri, audio, CRT (plan inițial)","D5: Menüs, Audio, CRT (ursprünglicher Plan)",2026-12-04,2026-12-17,,,merged,comasat în D4 și în etapa finală
+G1-5,Etapa finală,"G1–G5: CRT, APK, performanță, listă","G1–G5: CRT, APK, Leistung, Checkliste",2026-12-21,2026-12-30,2026-12-21,2026-12-21,task,scurgere de memorie găsită și reparată
+G5T,Etapa finală,Testare pe telefon de către echipă,Handytests durch das Team,2026-12-30,2027-01-04,,,task,PHONE_CHECKLIST.md
+G6,Etapa finală,G6: reparații din testare,G6: Korrekturen aus den Tests,2027-01-05,2027-01-09,,,task,
+V1-3,Validare beta,"V1–V3: site beta, feedback, rapoarte de eroare","V1–V3: Beta-Website, Feedback, Absturzberichte",2026-12-22,2026-12-23,2026-12-21,2026-12-21,task,mobile.klooseduard.ro
+V-TEST,Validare beta,Testare beta cu testeri,Beta-Test mit Testern,2026-12-23,2027-01-08,,,task,formular + crash.php
+V5,Validare beta,Beta 2 cu reparațiile din G6,Beta 2 mit den Korrekturen aus G6,2027-01-09,2027-01-09,,,milestone,
+P1-2,Etapa finală,P1–P2: date și diagrame,P1–P2: Daten und Diagramme,2026-12-21,2027-01-02,2026-12-21,2026-12-21,task,
+P3-5,Etapa finală,"P3–P5: capturi, structură, PowerPoint","P3–P5: Screenshots, Gliederung, PowerPoint",2027-01-03,2027-01-09,2026-12-21,2026-12-21,task,structură aprobată; pptx și pdf generate; de completat textele echipei
+FRZ,Etapa finală,Înghețarea codului,Code-Freeze,2027-01-10,2027-01-10,,,milestone,
+P6,Etapa finală,P6: repetiție,P6: Generalprobe,2027-01-11,2027-01-12,,,task,
+M3,Prezentări,Prezentarea finală,Abschlusspräsentation,2027-01-13,2027-01-13,,,milestone,

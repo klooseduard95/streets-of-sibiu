@@ -3,7 +3,7 @@
 **De aprobat de echipă (pasul P4).** 21 de slide-uri. După aprobare, fișierul `.pptx` se generează din această structură (P5). Ce e între `[[ ]]` trebuie completat de voi.
 
 - Durată țintă: **~15 minute + 3 minute demo + întrebări** `[[confirmați durata primită]]`
-- Limbă: română. Aspect: fundal închis (#15121c), fonturile jocului (Montserrat pentru titluri, Open Sans pentru text), capturi din joc.
+- Limbă: **germană** (decis 2026-12-21; structura de mai jos e scrisă în română, slide-urile sunt în germană). Aspect: fundal închis (#15121c), fonturile jocului (Montserrat pentru titluri, Open Sans pentru text), capturi din joc.
 - Fiecare slide are o singură idee, scrisă ca titlu-propoziție. Detaliile stau în notițele vorbitorului.
 
 ## Actul 1 — Jocul
