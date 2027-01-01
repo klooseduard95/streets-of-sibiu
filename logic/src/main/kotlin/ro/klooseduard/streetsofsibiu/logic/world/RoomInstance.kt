@@ -1,5 +1,6 @@
 package ro.klooseduard.streetsofsibiu.logic.world
 
+import ro.klooseduard.streetsofsibiu.logic.data.EnemyType
 import ro.klooseduard.streetsofsibiu.logic.data.LevelRules
 import ro.klooseduard.streetsofsibiu.logic.math.Rect
 import ro.klooseduard.streetsofsibiu.logic.math.Vec2
@@ -37,7 +38,9 @@ class RoomInstance(val room: LevelRoom, private val runtime: GameRuntime, player
 
     fun spawnFinisherContent(onConsumable: () -> Unit, onBoss: () -> Unit) {
         when (room.finisher) {
-            FinisherKind.EXIT -> if (level != LevelRules.BOSS_LEVEL) {
+            FinisherKind.EXIT -> if (level == LevelRules.MINI_BOSS_LEVEL) {
+                enemies.spawn(EnemyType.PIGEON_KING, level, room.center)
+            } else if (level != LevelRules.BOSS_LEVEL) {
                 repeat(LevelRules.EXIT_SPAWN_NODES) { enemies.spawnFromNode(room.center, SPAWN_RADIUS, level) }
             } else {
                 onBoss()

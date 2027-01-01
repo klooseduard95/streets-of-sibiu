@@ -66,6 +66,9 @@ class Enemy(
     private var chargeDx = 0.0
     private var chargeDy = 0.0
     var elapsed = 0.0; private set
+    var isWindingUp = false; private set
+    private var chargeHit = false
+    private var ticksToRetarget = 0
 
     val position: Vec2 get() = body.position
 
@@ -108,6 +111,10 @@ class Enemy(
             EnemyType.KING_ROTTA -> {
                 lateinit var timer: ro.klooseduard.streetsofsibiu.logic.runtime.NodeTimer
                 timer = runtime.createNodeTimer(this, 1.0, oneShot = true, autostart = true).onTimeout { kingAttack(timer) }
+            }
+            EnemyType.PIGEON_KING -> {
+                lateinit var timer: ro.klooseduard.streetsofsibiu.logic.runtime.NodeTimer
+                timer = runtime.createNodeTimer(this, 1.5, oneShot = true, autostart = true).onTimeout { pigeonKingAct(timer) }
             }
             else -> runtime.createNodeTimer(this, 1.0, oneShot = false, autostart = true).onTimeout { agroCheck() }
         }
@@ -164,6 +171,68 @@ class Enemy(
             shotgun()
             timer.start(timeBetweenAttacks)
         }
+    }
+
+    private fun pigeonKingAct(timer: ro.klooseduard.streetsofsibiu.logic.runtime.NodeTimer) {
+        if (isFreed || isDead) return
+        if (hp <= maxHp / 2) phase = 2
+        val flock = system.enemies.count { it.type == EnemyType.PIGEON && !it.isDead }
+        if (flock <= PIGEON_KING_MAX_FLOCK - PIGEON_KING_FLOCK && system.runtime.random.randiRange(1, 10) <= 4) {
+            system.onEnemySound(type, 0)
+            for (i in 0 until PIGEON_KING_FLOCK) {
+                val a = Math.toRadians(360.0 / PIGEON_KING_FLOCK * i)
+                system.spawn(EnemyType.PIGEON, level, Vec2((position.x + 50 * cos(a)).toFloat(), (position.y + 50 * sin(a)).toFloat()), summoned = true)
+            }
+            timer.start(if (phase == 1) 2.5 else 1.5)
+        } else {
+            swoop(if (phase == 1) 1 else 2)
+            timer.start(if (phase == 1) 3.0 else 4.0)
+        }
+    }
+
+    private fun swoop(times: Int) {
+        if (isFreed || isDead) return
+        val p = system.player.position
+        val dx = (p.x - position.x).toDouble()
+        val dy = (p.y - position.y).toDouble()
+        val len = sqrt(dx * dx + dy * dy)
+        chargeDx = if (len > 0) dx / len else 0.0
+        chargeDy = if (len > 0) dy / len else 0.0
+        isWindingUp = true
+        system.onEnemySound(type, 0)
+        system.runtime.createTimer(hitWindup, processAlways = false).onTimeout {
+            if (isFreed || isDead) return@onTimeout
+            isWindingUp = false
+            chargeHit = false
+            chargeSpeed = PIGEON_KING_CHARGE
+            val tween = system.runtime.createTween(this)
+            tween.tweenProperty({ chargeSpeed }, { chargeSpeed = it }, 0.0, 0.8)
+            tween.onFinished { if (times > 1) swoop(times - 1) }
+        }
+    }
+
+    private fun pigeonKingPhysics(delta: Double) {
+        animate()
+        currentTimeToFrame += 1
+        if (isDead || isWindingUp) {
+            body.velocity = DVec.ZERO
+            return
+        }
+        if (chargeSpeed > 0) {
+            val speed = chargeSpeed * system.player.slownEnemy
+            body.velocity = DVec(chargeDx * speed, chargeDy * speed)
+            body.moveAndSlide(system.world, delta)
+            if (!chargeHit && speed > 0 && system.playerOverlapsCircle(position.x.toDouble(), position.y.toDouble(), shape.hitboxRadius * sizeModifier * 0.8)) {
+                chargeHit = true
+                system.player.takeDmg(dmg, 0.5)
+            }
+            return
+        }
+        if (ticksToRetarget-- <= 0) {
+            ticksToRetarget = 30
+            agent.setTarget(system.player.position)
+        }
+        pathFind(delta)
     }
 
     private fun shotgun() {
@@ -230,6 +299,10 @@ class Enemy(
             body.moveAndSlide(system.world, delta)
             return
         }
+        if (type == EnemyType.PIGEON_KING) {
+            pigeonKingPhysics(delta)
+            return
+        }
         if (!isBasic) return
         animate()
         currentTimeToFrame += 1
@@ -256,7 +329,7 @@ class Enemy(
                 frame = row!! * 2 + col!!
                 currentTimeToFrame = 0
             }
-            EnemyType.PIGEON -> if (currentTimeToFrame > TIME_TO_FRAME) {
+            EnemyType.PIGEON, EnemyType.PIGEON_KING -> if (currentTimeToFrame > TIME_TO_FRAME) {
                 col = if (v.x > 0) 1 else 0
                 row = if (row == 1) 0 else 1
                 frame = row!! * 2 + col!!
@@ -369,6 +442,9 @@ class Enemy(
 
     companion object {
         const val TIME_TO_FRAME = 15
+        const val PIGEON_KING_FLOCK = 3
+        const val PIGEON_KING_MAX_FLOCK = 6
+        const val PIGEON_KING_CHARGE = 1400.0
 
         fun statsFor(type: EnemyType): EnemyStats = EnemyTypes.of(type)
     }

@@ -118,7 +118,7 @@ class GameDataParityTest {
         val assets = Regex(""""(\w+)": load\("res://([^"]+)"\)""").findAll(script).associate { it.groupValues[1] to it.groupValues[2] }
         val looksBlock = script.substringAfter("func updateLooks():").substringBefore("func updateStats")
         val statsBlock = script.substringAfter("func updateStats():")
-        for (type in EnemyType.entries.filter { it != EnemyType.KING_ROTTA }) {
+        for (type in EnemyType.entries.filter { it != EnemyType.KING_ROTTA && it != EnemyType.PIGEON_KING }) {
             val looks = EnemyTypes.looks(type)!!
             assertEquals(type.name, assets.getValue(type.godotName), looks.texture)
             val branch = looksBlock.substringAfter("\"${type.godotName}\":").substringBefore("\n\t\t\"").substringBefore("\n\n")

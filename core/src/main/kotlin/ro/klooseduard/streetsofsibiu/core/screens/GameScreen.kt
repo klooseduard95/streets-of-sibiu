@@ -335,9 +335,13 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
                 inst.enemies.onEnemyKilled = {
                     score.enemyKilled(it.type, it.summoned, it.elite != null)
                     player.enemyKilled(it.summoned)
-                    val drop = if (it.elite?.dropsPotion == true) loot.takePotion() else loot.roll(it.type, it.summoned)
+                    val drop = when {
+                        it.type == EnemyType.PIGEON_KING -> Consumables.HEALTH
+                        it.elite?.dropsPotion == true -> loot.takePotion()
+                        else -> loot.roll(it.type, it.summoned)
+                    }
                     drop?.let { potion -> player.interaction.spawn(GameItem(it.position, potion)) }
-                    val isBoss = it.type == EnemyType.KING_ROTTA
+                    val isBoss = it.type == EnemyType.KING_ROTTA || it.type == EnemyType.PIGEON_KING
                     hitEffects.enemyKilled(isBoss)
                     if (isBoss) game.effects.vibrate(DEATH_VIBRATION_MS)
                 }
@@ -509,7 +513,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private fun playEnemySound(type: EnemyType, roll: Long) {
         val sound = when (type) {
             EnemyType.RAT -> "Music/Rat.mp3"
-            EnemyType.PIGEON -> "Music/Pigeon.mp3"
+            EnemyType.PIGEON, EnemyType.PIGEON_KING -> "Music/Pigeon.mp3"
             EnemyType.MARSHMALLOW -> "Music/EnemySpawner.mp3"
             EnemyType.GHOST, EnemyType.KING_ROTTA -> return
             else -> if (roll in 0..2) "Music/CeTelefonAi.mp3" else "Music/Grunt.mp3"
@@ -564,7 +568,9 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         } else {
             val frames = enemyFrames(enemy.type) ?: return
             val region = frames[enemy.frame.coerceIn(0, frames.size - 1)]
+            if (enemy.isWindingUp) batch.setColor(1f, 0.35f, 0.35f, enemy.alpha.toFloat())
             drawCentered(region, px, py + shape.spriteOffsetY.toFloat() * s, shape.spriteScale.toFloat() * s)
+            if (enemy.type == EnemyType.PIGEON_KING) drawCentered(regionFor(EnemyTypes.KING_CROWN_TEXTURE), px, py - 130f + bob(enemy.elapsed, 8.0), 2f)
         }
         if (enemy.healthBarAlpha > 0 && enemy.maxHp > 0) {
             val fill = (enemy.healthBarValue / enemy.maxHp).coerceIn(0.0, 1.0).toFloat()

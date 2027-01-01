@@ -44,6 +44,8 @@ object LevelRules {
 
     const val BOSS_LEVEL = 8
 
+    const val MINI_BOSS_LEVEL = 4
+
     fun exitRewards(level: Int): List<RewardPool> = when (level) {
         1 -> listOf(RewardPool.KNIFE)
         2 -> listOf(RewardPool.FIRST_WEAPONS, RewardPool.SMALL_DASH)

@@ -41,6 +41,7 @@ class RunScore {
             EnemyType.GHOST -> 30
             EnemyType.CRIMINAL -> 40
             EnemyType.MARSHMALLOW -> 50
+            EnemyType.PIGEON_KING -> 200
             EnemyType.KING_ROTTA -> 500
         }
 

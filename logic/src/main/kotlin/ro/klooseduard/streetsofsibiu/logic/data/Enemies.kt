@@ -3,6 +3,7 @@ package ro.klooseduard.streetsofsibiu.logic.data
 enum class EnemyType(val godotName: String) {
     RAT("rat"), PIGEON("pigeon"), THIEF("thief"), CRIMINAL("criminal"),
     GHOST("ghost"), MARSHMALLOW("marshmallow"), KING_ROTTA("king_rotta"),
+    PIGEON_KING("pigeon_king"),
 }
 
 data class EnemyStats(
@@ -38,6 +39,10 @@ object EnemyTypes {
         EnemyType.KING_ROTTA, visionRange = 0.0, hp = 2000.0, dmg = 40.0, walkSpeed = 0.0, reach = 0.0,
         hitCooldown = 10.0, hitWindup = 0.0, sizeModifier = 1.5,
     )
+    val PIGEON_KING = EnemyStats(
+        EnemyType.PIGEON_KING, visionRange = 0.0, hp = 300.0, dmg = 15.0, walkSpeed = 110.0, reach = 0.0,
+        hitCooldown = 0.0, hitWindup = 0.6, sizeModifier = 2.5,
+    )
 
     fun of(type: EnemyType): EnemyStats = when (type) {
         EnemyType.RAT -> RAT
@@ -47,13 +52,14 @@ object EnemyTypes {
         EnemyType.GHOST -> GHOST
         EnemyType.MARSHMALLOW -> MARSHMALLOW
         EnemyType.KING_ROTTA -> KING_ROTTA
+        EnemyType.PIGEON_KING -> PIGEON_KING
     }
 
     data class Looks(val texture: String, val hframes: Int, val vframes: Int, val initialFrame: Int)
 
     fun looks(type: EnemyType): Looks? = when (type) {
         EnemyType.RAT -> Looks("enemy/enemy_assets/Rat Spritesheet.png", 2, 2, 0)
-        EnemyType.PIGEON -> Looks("enemy/enemy_assets/PigeonSpritesheet.png", 2, 2, 0)
+        EnemyType.PIGEON, EnemyType.PIGEON_KING -> Looks("enemy/enemy_assets/PigeonSpritesheet.png", 2, 2, 0)
         EnemyType.THIEF -> Looks("enemy/enemy_assets/thiefAssets.png", 3, 4, 5)
         EnemyType.CRIMINAL -> Looks("enemy/enemy_assets/criminalAssets.png", 3, 4, 5)
         EnemyType.MARSHMALLOW -> Looks("enemy/enemy_assets/manhole.png", 1, 1, 0)
@@ -118,6 +124,6 @@ object EnemyAttacks {
         EnemyType.CRIMINAL -> CRIMINAL_SLASH
         EnemyType.KING_ROTTA -> KING_ORB
         EnemyType.GHOST -> GHOST_BUFF
-        EnemyType.MARSHMALLOW -> null
+        EnemyType.MARSHMALLOW, EnemyType.PIGEON_KING -> null
     }
 }

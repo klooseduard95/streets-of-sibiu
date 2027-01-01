@@ -30,7 +30,7 @@ class Loot(private val random: GameRandom) {
             EnemyType.THIEF -> 0.03
             EnemyType.CRIMINAL, EnemyType.GHOST -> 0.05
             EnemyType.MARSHMALLOW -> 0.10
-            EnemyType.KING_ROTTA -> 0.0
+            EnemyType.KING_ROTTA, EnemyType.PIGEON_KING -> 0.0
         }
     }
 }
