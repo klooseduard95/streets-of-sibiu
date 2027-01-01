@@ -2,7 +2,7 @@
 
 Pagina are trei părți:
 - **`index.php`:** descărcarea jocului, codul QR, instrucțiuni;
-- **`feedback.php`:** formularul, pe care butonul Feedback din joc îl deschide completat cu versiunea și telefonul;
+- **`feedback.php`:** formularul, pe care butonul Feedback din joc îl deschide completat cu versiunea, telefonul și versiunea de Android; cine intră direct de pe site le alege în formular (lista de versiuni vine din `version` din `config.php`);
 - **`results.php`:** răspunsurile, cu parolă, plus export CSV/JSON.
 
 Răspunsurile se salvează într-o bază de date **MySQL/MariaDB**, așa că mai multe persoane pot trimite feedback în același timp. Testat local cu 40 de trimiteri simultane: toate cele 40 au fost salvate, cu diacritice și emoji. Tabelele (`feedback`, `rate_limit`) se creează singure la prima folosire.

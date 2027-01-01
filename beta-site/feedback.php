@@ -25,6 +25,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     $row = ['primit' => gmdate('c')] + $auto;
+    foreach (DEVICE as $key => $label) {
+        if ($auto[$key] === '') {
+            $errors[] = 'Completează: ' . $label;
+        }
+    }
     foreach (CHOICES as $key => $choice) {
         $value = (string) ($_POST[$key] ?? '');
         if (!in_array($value, array_map('strval', array_keys($choice['options'])), true)) {
@@ -60,6 +65,21 @@ function scale(string $name, ?string $current, array $labels = []): string
     }
     return $html . '</div>';
 }
+
+function device_select(string $name, array $options, string $current): string
+{
+    $options[] = UNKNOWN;
+    if ($current !== '' && !in_array($current, $options, true)) {
+        array_unshift($options, $current);
+    }
+    $html = '<select id="' . h($name) . '" name="' . h($name) . '" required><option value="">Alege…</option>';
+    foreach ($options as $option) {
+        $html .= '<option value="' . h($option) . '"' . ($option === $current ? ' selected' : '') . '>' . h($option) . '</option>';
+    }
+    return $html . '</select>';
+}
+
+$fromGame = $_SERVER['REQUEST_METHOD'] !== 'POST' && array_filter(array_intersect_key($auto, DEVICE)) !== [];
 ?><!DOCTYPE html>
 <html lang="ro">
 <head>
@@ -82,12 +102,27 @@ function scale(string $name, ?string $current, array $labels = []): string
 <form method="post" action="feedback.php">
 <input type="hidden" name="token" value="<?= h(form_token()) ?>">
 <div class="trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-<?php foreach (AUTO as $key => $max): ?>
-<input type="hidden" name="<?= h($key) ?>" value="<?= h($auto[$key]) ?>">
-<?php endforeach; ?>
-<?php if ($auto['telefon'] !== '' || $auto['versiune'] !== ''): ?>
-<p class="auto">Completat automat din joc: versiunea <?= h($auto['versiune']) ?> · <?= h($auto['telefon']) ?> · <?= h($auto['android']) ?><?= $auto['eroare'] !== '' ? ' · include raportul ultimei închideri neașteptate' : '' ?></p>
+<input type="hidden" name="eroare" value="<?= h($auto['eroare']) ?>">
+<?php if ($fromGame): ?>
+<p class="auto">Datele despre joc și telefon au fost completate automat din joc.</p>
 <?php endif; ?>
+<?php if ($auto['eroare'] !== ''): ?>
+<p class="auto">Răspunsul include raportul ultimei închideri neașteptate.</p>
+<?php endif; ?>
+
+<label for="versiune"><?= h(DEVICE['versiune']) ?></label>
+<?= device_select('versiune', game_versions(), $auto['versiune']) ?>
+
+<label for="telefon"><?= h(DEVICE['telefon']) ?> <span class="hint">(îl găsești în Setări → Despre telefon; dacă nu îl știi, scrie marca)</span></label>
+<input id="telefon" type="text" name="telefon" list="marci" maxlength="<?= AUTO['telefon'] ?>" placeholder="de ex. Samsung Galaxy A54" value="<?= h($auto['telefon']) ?>" autocomplete="off" required>
+<datalist id="marci">
+<?php foreach (PHONE_BRANDS as $brand): ?>
+<option value="<?= h($brand) ?>"></option>
+<?php endforeach; ?>
+</datalist>
+
+<label for="android"><?= h(DEVICE['android']) ?></label>
+<?= device_select('android', android_versions(), $auto['android']) ?>
 
 <?php foreach (['timp', 'nivel'] as $key): ?>
 <label for="<?= h($key) ?>"><?= h(CHOICES[$key]['label']) ?></label>

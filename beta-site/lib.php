@@ -45,6 +45,11 @@ const TEXTS = [
 
 const AUTO = ['versiune' => 64, 'telefon' => 120, 'android' => 64, 'eroare' => 1500];
 const TEXT_MAX = 2000;
+const UNKNOWN = 'Nu știu';
+const DEVICE = ['versiune' => 'Versiunea jocului', 'telefon' => 'Modelul telefonului', 'android' => 'Versiunea de Android'];
+const ANDROID_MIN = 6;
+const ANDROID_MAX = 17;
+const PHONE_BRANDS = ['Samsung Galaxy', 'Xiaomi Redmi', 'Xiaomi', 'POCO', 'Motorola moto', 'Google Pixel', 'Huawei', 'Honor', 'OnePlus', 'OPPO', 'realme', 'vivo', 'Nokia', 'Sony Xperia', 'Nothing Phone', 'ASUS'];
 
 function config(): array
 {
@@ -58,6 +63,20 @@ function config(): array
         $config = require $file;
     }
     return $config;
+}
+
+function game_versions(): array
+{
+    $current = (string) (config()['version'] ?? '');
+    if (preg_match('/^(.*beta)(\d{1,2})$/', $current, $match) !== 1) {
+        return $current === '' ? [] : [$current];
+    }
+    return array_map(fn($n) => $match[1] . $n, range(max(1, (int) $match[2]), 1));
+}
+
+function android_versions(): array
+{
+    return array_map(fn($n) => 'Android ' . $n, range(ANDROID_MAX, ANDROID_MIN));
 }
 
 function h($value): string
