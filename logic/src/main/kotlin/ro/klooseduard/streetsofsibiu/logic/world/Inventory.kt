@@ -10,8 +10,11 @@ class Inventory(private val player: Player) {
     val items: Array<PlayerItem?> = arrayOfNulls(5)
     var onChanged: () -> Unit = {}
 
+    private var lastWeaponSlot = 0
+
     var selected = 0
         set(value) {
+            if (items[field] is HeldWeapon) lastWeaponSlot = field
             equipChange(items[field], null)
             field = value
             equipChange(null, items[field])
@@ -71,8 +74,10 @@ class Inventory(private val player: Player) {
         null -> null
     }
 
-    fun removeSelected() {
+    val firstWeaponSlot: Int? get() = items.indices.firstOrNull { items[it] is HeldWeapon }
+
+    fun consumeSelected() {
         items[selected] = null
-        onChanged()
+        selected = if (items[lastWeaponSlot] is HeldWeapon) lastWeaponSlot else firstWeaponSlot ?: selected
     }
 }

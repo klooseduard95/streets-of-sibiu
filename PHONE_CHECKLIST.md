@@ -98,7 +98,8 @@ Scurtăturile se aplică doar primului nivel al unei rulări. După test: force-
 | E4 | O armă secundară (Knife) pe jos, apăsați E | Intră în slotul 3, în locul lui Punch, oricare slot e selectat (diferența D29) | | |
 | E5 | Health Potion cu HP sub maxim (și peste 100, dacă maximul e mai mare): selectați slotul, apoi atingeți dreapta | +40 HP, sunet de băutură, slotul se golește. La HP maxim nu se consumă | | |
 | E6 | Shield | +150 Shield în HUD, personajul merge mai încet 10 s | | |
-| E6b | Atingeți de două ori slotul unui consumabil | Prima atingere îl selectează (HUD neschimbat), a doua îl folosește și golește slotul | | |
+| E6b | Atingeți de două ori slotul unui consumabil | Prima atingere îl selectează (HUD neschimbat), a doua îl folosește, golește slotul și revine la ultima armă ținută | | |
+| E6c | Selectați un consumabil și folosiți-l din dreapta, ținând degetul apăsat | Revine la ultima armă; arma nu trage până nu ridicați degetul și apăsați din nou | | |
 | E7 | Speed, Rage, Armor, Stun Grenade, Ghost, Adrenaline | Efectul din descriere pe durata indicată (Stun: inamicii stau 6 s și jucătorul pierde 20 HP; Ghost: nu primiți daune 5 s) | | |
 
 ## F. Dash (scurtătură: `-e dash short`, apoi `medium`)

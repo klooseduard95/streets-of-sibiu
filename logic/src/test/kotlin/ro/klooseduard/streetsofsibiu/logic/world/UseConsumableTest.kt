@@ -7,6 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import ro.klooseduard.streetsofsibiu.logic.data.Consumables
+import ro.klooseduard.streetsofsibiu.logic.data.Weapons
 import ro.klooseduard.streetsofsibiu.logic.math.Vec2
 import ro.klooseduard.streetsofsibiu.logic.runtime.GameRuntime
 
@@ -44,9 +45,28 @@ class UseConsumableTest {
         assertTrue(player.useHeldConsumable())
         assertEquals(158.0, player.hp, 0.0)
         player.inventory.addItem(Consumables.HEALTH)
+        player.inventory.selected = 3
         assertTrue(player.useHeldConsumable())
         assertEquals(170.0, player.hp, 0.0)
         player.inventory.addItem(Consumables.HEALTH)
+        player.inventory.selected = 3
         assertFalse(player.useHeldConsumable())
+    }
+
+    @Test
+    fun theLastWeaponComesBackEvenAfterSeveralConsumableSlots() {
+        player.inventory.addItem(Weapons.SMG)
+        player.inventory.addItem(Weapons.SNIPER)
+        player.inventory.addItem(Consumables.SHIELD)
+        player.inventory.addItem(Consumables.SPEED)
+        player.inventory.selected = 1
+        player.inventory.selected = 3
+        player.inventory.selected = 4
+        assertTrue(player.useHeldConsumable())
+        assertEquals(1, player.inventory.selected)
+        player.inventory.selected = 2
+        player.inventory.selected = 3
+        assertTrue(player.useHeldConsumable())
+        assertEquals(2, player.inventory.selected)
     }
 }

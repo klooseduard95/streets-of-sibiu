@@ -225,6 +225,7 @@ class InteractionTest {
         assertNull(rig.player.inventory.items[3])
         assertEquals(listOf(PlayerSound.POTION), rig.sounds)
         rig.player.inventory.addItem(Consumables.HEALTH)
+        rig.player.inventory.selected = 3
         rig.player.hp = 80.0
         rig.useItem()
         assertEquals("capped at max HP", 100.0, rig.player.hp, 0.0)
@@ -240,6 +241,27 @@ class InteractionTest {
         rig.seconds(0.5)
         assertEquals(150.0, rig.player.shield, 0.0)
         assertTrue(rig.player.inventory.items[4] is HeldConsumable)
+    }
+
+    @Test
+    fun theWeaponComesBackAfterAConsumableAndFiresOnlyOnANewPress() {
+        val rig = Rig()
+        rig.player.inventory.addItem(Weapons.NEGEV)
+        rig.player.inventory.selected = 0
+        rig.player.inventory.addItem(Consumables.HEALTH)
+        rig.player.hp = 50.0
+        rig.player.inventory.selected = 3
+        rig.input.press(Action.SHOOT)
+        rig.seconds(0.5)
+        val weapon = rig.player.heldItem as HeldWeapon
+        assertEquals(Weapons.NEGEV, weapon.def)
+        assertEquals(0.7, rig.player.stat("speed", 1.0), 1e-9)
+        assertEquals(60, weapon.currentAmmo)
+        rig.input.release(Action.SHOOT)
+        rig.tick(2)
+        rig.input.press(Action.SHOOT)
+        rig.seconds(0.5)
+        assertTrue(weapon.currentAmmo < 60)
     }
 
     @Test

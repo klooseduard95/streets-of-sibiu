@@ -40,6 +40,7 @@ data class RunSave(
         player.shield = shield
         player.hp = hp
         items.forEachIndexed { slot, item -> player.inventory.items[slot] = item?.let(::held) }
+        player.inventory.firstWeaponSlot?.let { player.inventory.selected = it }
         player.inventory.selected = selected
         player.onStatsChanged()
     }

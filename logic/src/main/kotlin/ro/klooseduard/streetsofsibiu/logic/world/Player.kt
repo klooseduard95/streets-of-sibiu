@@ -120,13 +120,16 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
 
     fun process(delta: Double) = animator.process(delta)
 
+    private var triggerLocked = false
+
     private fun handleItem(input: ActionInput<Action>) {
+        if (!input.isPressed(Action.SHOOT) || input.isJustPressed(Action.SHOOT)) triggerLocked = false
         when (val item = heldItem) {
             is HeldWeapon -> {
-                if (input.isPressed(Action.SHOOT)) item.shoot(this, runtime, runtime.random, mousePosition(), bullets)
+                if (input.isPressed(Action.SHOOT) && !triggerLocked) item.shoot(this, runtime, runtime.random, mousePosition(), bullets)
                 if (input.isJustPressed(Action.RELOAD)) item.reload(this, runtime)
             }
-            is HeldConsumable -> if (input.isJustPressed(Action.SHOOT)) useHeldConsumable()
+            is HeldConsumable -> if (input.isJustPressed(Action.SHOOT)) triggerLocked = useHeldConsumable()
             null -> {}
         }
     }
@@ -135,7 +138,7 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
         val item = heldItem as? HeldConsumable ?: return false
         if (!physicsEnabled || !item.activate(this, runtime)) return false
         onSound(PlayerSound.POTION)
-        inventory.removeSelected()
+        inventory.consumeSelected()
         return true
     }
 
