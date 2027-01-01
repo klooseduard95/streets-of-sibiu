@@ -54,6 +54,7 @@ Scurtăturile se aplică doar primului nivel al unei rulări. După test: force-
 | B2 | Atingeți din nou „Cool thingo” | Efectul dispare | | |
 | B3 | Porniți efectul, mergeți în Options, apoi „Go Back” | Meniul revine **fără** efect (ca în original) | | |
 | B4 | În Options mutați pe rând Master, Music, SFX la 0 și înapoi | Volumul muzicii se schimbă imediat; la 0 nu se aude | | |
+| B4b | Schimbați cele trei volume, închideți jocul complet (și din aplicațiile recente) și porniți-l din nou | Volumele rămân cum le-ați lăsat, și în Options, și la sunet | | |
 | B5 | Start Game | Apare tutorialul peste meniu (cu efectul CRT sub el, dacă era pornit) | | |
 | B6 | În tutorial atingeți „Start” | Ecran negru care se luminează, camera de start a nivelului 1, HUD (HP 100/100, Shield 0), inventar în dreapta, harta în stânga sus, Punch selectat | | |
 | B7 | Lăsați meniul deschis 2–3 minute | Muzica se repetă; foarte rar (1/250 pe secundă) se aude calul — nu e eroare | | |

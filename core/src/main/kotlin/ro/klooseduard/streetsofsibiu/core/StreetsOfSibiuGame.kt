@@ -49,7 +49,7 @@ class StreetsOfSibiuGame(
     val effects by lazy { EffectSettings() }
     val leaderboard: Leaderboard? = feedbackUrl?.let(Leaderboard::endpoint)?.let { Leaderboard(it, platform.version) }
     val isDevRun: Boolean get() = listOf(startRoom, devDash, devParry, devItems, devGround, devEnemies, devLevel, devReward).any { it != null }
-    val buses = AudioBuses()
+    val buses by lazy { AudioBuses() }
     lateinit var music: MusicDirector; private set
     private val random = GameRandom()
     private val textures = HashMap<String, Texture>()
