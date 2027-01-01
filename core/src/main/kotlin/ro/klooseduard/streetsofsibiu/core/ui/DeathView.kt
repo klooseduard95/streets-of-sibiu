@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.ui.Label
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener
+import ro.klooseduard.streetsofsibiu.logic.world.RunScore
 
 class DeathView(ui: UiKit, onRetry: () -> Unit, onMainMenu: () -> Unit, onFeedback: (() -> Unit)? = null) : Group() {
     private val stats: Label = ui.label("", 28, face = Fonts.Face.JETBRAINS_MONO_NL, outline = 3, outlineColor = Color(1f, 0.85882354f, 0f, 1f), lineSpacing = 4)
@@ -13,6 +14,8 @@ class DeathView(ui: UiKit, onRetry: () -> Unit, onMainMenu: () -> Unit, onFeedba
     private val panel = Group()
     private val background: com.badlogic.gdx.scenes.scene2d.ui.Image
     private val row = Table()
+    private val scoreTitle: Label = ui.label("", 56, outline = 4, outlineColor = Color.BLACK)
+    private val scoreDetails: Label = ui.label("", UiKit.HINT_FONT_SIZE, outline = 3, outlineColor = Color.BLACK)
 
     init {
         setSize(UiKit.VIEW_W, UiKit.VIEW_H)
@@ -30,6 +33,13 @@ class DeathView(ui: UiKit, onRetry: () -> Unit, onMainMenu: () -> Unit, onFeedba
         buildPanelRow(ui, row, buttons, stats)
         panel.addActor(row)
         fitPanel(row, background)
+        val scoreBox = Table().apply {
+            background = ui.flat(PANEL_COLOR, corner = 3)
+            godotCentered(-PANEL_MIN_W, -510f, PANEL_MIN_W, -335f)
+            add(scoreTitle).row()
+            add(scoreDetails).padTop(8f)
+        }
+        panel.addActor(scoreBox)
         addActor(panel)
         isVisible = false
     }
@@ -39,6 +49,12 @@ class DeathView(ui: UiKit, onRetry: () -> Unit, onMainMenu: () -> Unit, onFeedba
         set(value) {
             panel.color.a = value
         }
+
+    fun setScore(score: RunScore, best: Int, isRecord: Boolean) {
+        scoreTitle.setText(if (isRecord) "SCORE ${score.points} - NEW RECORD!" else "SCORE ${score.points}")
+        scoreTitle.color = if (isRecord) Color(1f, 0.85882354f, 0f, 1f) else Color.WHITE
+        scoreDetails.setText("Kills: ${score.kills}   Time: ${score.timeText}   Best: $best")
+    }
 
     fun setup(text: String, isWin: Boolean) {
         title.setText(if (isWin) "YOU WIN" else "YOU DIED")

@@ -25,6 +25,7 @@ class Enemy(
     base: EnemyStats,
     level: Int,
     spawnPos: Vec2?,
+    val summoned: Boolean = false,
 ) : SceneNode(parent = system.root) {
     var hp = base.hp; private set
     var maxHp = base.hp; private set
@@ -128,7 +129,7 @@ class Enemy(
             val kind = if (random.randiRange(0, 1) == 0) EnemyType.RAT else EnemyType.PIGEON
             val angle = Math.toRadians(random.randiRange(1, 360).toDouble())
             val pos = Vec2((position.x + reach * cos(angle)).toFloat(), (position.y + reach * sin(angle)).toFloat())
-            system.spawn(kind, level, pos)
+            system.spawn(kind, level, pos, summoned = true)
         }
     }
 
@@ -317,6 +318,7 @@ class Enemy(
 
     private fun die() {
         isDead = true
+        system.onEnemyKilled(this)
         system.enemyCount--
         dmg = 0.0
         walkSpeed = 0.0

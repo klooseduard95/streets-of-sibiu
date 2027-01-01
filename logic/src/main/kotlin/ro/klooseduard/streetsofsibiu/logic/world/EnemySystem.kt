@@ -79,6 +79,7 @@ class EnemySystem(val runtime: GameRuntime, val player: Player) {
     var shapeWidth = 20.0
     var shapeHeight = 20.0
     var onEnemySound: (EnemyType, Long) -> Unit = { _, _ -> }
+    var onEnemyKilled: (Enemy) -> Unit = {}
     private val playerCollider = DynamicCollider(player, { player.position }, 30.0, 12.5)
 
     fun attach(world: StaticWorld, mesh: NavMesh) {
@@ -99,8 +100,8 @@ class EnemySystem(val runtime: GameRuntime, val player: Player) {
         onEnemyCountChanged = listener
     }
 
-    fun spawn(type: EnemyType, level: Int, spawnPos: Vec2?): Enemy {
-        val enemy = Enemy(type, this, Enemy.statsFor(type), level, spawnPos)
+    fun spawn(type: EnemyType, level: Int, spawnPos: Vec2?, summoned: Boolean = false): Enemy {
+        val enemy = Enemy(type, this, Enemy.statsFor(type), level, spawnPos, summoned)
         runtime.callDeferred {
             enemies += enemy
             enemy.collider?.let { world.dynamicBodies += it }

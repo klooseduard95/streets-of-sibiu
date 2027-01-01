@@ -13,6 +13,7 @@ import ro.klooseduard.streetsofsibiu.core.audio.MusicDirector
 import ro.klooseduard.streetsofsibiu.core.platform.Feedback
 import ro.klooseduard.streetsofsibiu.core.platform.PerfMonitor
 import ro.klooseduard.streetsofsibiu.core.platform.PlatformInfo
+import ro.klooseduard.streetsofsibiu.core.platform.Records
 import ro.klooseduard.streetsofsibiu.core.platform.StaticPlatformInfo
 import ro.klooseduard.streetsofsibiu.core.screens.LoopScreen
 import ro.klooseduard.streetsofsibiu.core.screens.GameScreen
@@ -40,6 +41,8 @@ class StreetsOfSibiuGame(
     private val perf = devPerf?.let { PerfMonitor({ Gdx.app.nativeHeap }, { if (::ui.isInitialized) ui.styleBoxCount else 0 }) { line -> Gdx.app.log(PerfMonitor.TAG, line) } }
     lateinit var fonts: Fonts; private set
     lateinit var ui: UiKit; private set
+    val records by lazy { Records() }
+    val isDevRun: Boolean get() = listOf(startRoom, devDash, devParry, devItems, devGround, devEnemies, devLevel, devReward).any { it != null }
     val buses = AudioBuses()
     lateinit var music: MusicDirector; private set
     private val random = GameRandom()

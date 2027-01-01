@@ -1,0 +1,48 @@
+package ro.klooseduard.streetsofsibiu.logic.world
+
+import ro.klooseduard.streetsofsibiu.logic.data.EnemyType
+import java.util.Locale
+
+class RunScore {
+    var points = 0; private set
+    var kills = 0; private set
+    var levelsCleared = 0; private set
+    var seconds = 0.0; private set
+
+    fun enemyKilled(type: EnemyType, summoned: Boolean) {
+        kills++
+        if (!summoned) points += pointsFor(type)
+    }
+
+    fun levelCleared(level: Int) {
+        levelsCleared++
+        points += LEVEL_POINTS * level
+    }
+
+    fun gameWon() {
+        points += WIN_POINTS + maxOf(0, TIME_BONUS_LIMIT_SECONDS - seconds.toInt())
+    }
+
+    fun tick(delta: Double) {
+        seconds += delta
+    }
+
+    val timeText: String get() = formatTime(seconds.toInt())
+
+    companion object {
+        const val LEVEL_POINTS = 100
+        const val WIN_POINTS = 1000
+        const val TIME_BONUS_LIMIT_SECONDS = 1800
+
+        fun pointsFor(type: EnemyType): Int = when (type) {
+            EnemyType.RAT, EnemyType.PIGEON -> 10
+            EnemyType.THIEF -> 20
+            EnemyType.GHOST -> 30
+            EnemyType.CRIMINAL -> 40
+            EnemyType.MARSHMALLOW -> 50
+            EnemyType.KING_ROTTA -> 500
+        }
+
+        fun formatTime(seconds: Int): String = "%d:%02d".format(Locale.ROOT, seconds / 60, seconds % 60)
+    }
+}

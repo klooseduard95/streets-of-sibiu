@@ -60,6 +60,7 @@ import ro.klooseduard.streetsofsibiu.logic.world.HeldWeapon
 import ro.klooseduard.streetsofsibiu.logic.world.Player
 import ro.klooseduard.streetsofsibiu.logic.world.PlayerSound
 import ro.klooseduard.streetsofsibiu.logic.world.Rgba
+import ro.klooseduard.streetsofsibiu.logic.world.RunScore
 import ro.klooseduard.streetsofsibiu.logic.world.RoomCollision
 import ro.klooseduard.streetsofsibiu.logic.world.Level
 import ro.klooseduard.streetsofsibiu.logic.world.LevelDoor
@@ -107,6 +108,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private val uiNode = SceneNode(ProcessMode.ALWAYS)
     private val upgradeWindow = UpgradeWindow(game.ui, game::texture, ::chooseUpgrade)
     private val deathView = DeathView(game.ui, onRetry = { Gdx.app.postRunnable { game.showGame() } }, onMainMenu = ::toMainMenu, onFeedback = if (game.feedbackEnabled) game::openFeedback else null)
+    private val score = RunScore()
     private var ended = false
     private var devHooksApplied = false
     private val enemyRegions = HashMap<EnemyType, Array<TextureRegion>>()
@@ -248,7 +250,10 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         if (ended) return
         ended = true
         runtime.paused = true
+        if (isWin) score.gameWon()
+        val isRecord = !game.isDevRun && game.records.submit(score.points, levelNumber)
         deathView.setup(PlayerStatsText.format(player, levelNumber), isWin)
+        deathView.setScore(score, game.records.bestScore, isRecord)
         deathView.panelAlpha = 0f
         runtime.createTween(uiNode).setTrans(TransitionType.SINE)
             .tweenProperty({ deathView.panelAlpha.toDouble() }, { deathView.panelAlpha = it.toFloat() }, 1.0, 1.0)
@@ -277,6 +282,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
             for (r in generated.rooms) {
                 val inst = RoomInstance(r, runtime, player, currentLevel)
                 inst.enemies.onEnemySound = ::playEnemySound
+                inst.enemies.onEnemyKilled = { score.enemyKilled(it.type, it.summoned) }
                 inst.onCleared = ::roomCleared
                 inst.setActive(false)
                 instances[r] = inst
@@ -340,7 +346,10 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
             val r = inst.room
             if (r.isExitRoom) {
                 showRewards(LevelRules.exitRewards(currentLevel)) {
-                    inst.addExit { finishLevel() }
+                    inst.addExit {
+                        score.levelCleared(currentLevel)
+                        finishLevel()
+                    }
                     refreshFixtures()
                     inst.enableWarps()
                 }
@@ -591,6 +600,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
 
     override fun physicsProcess(delta: Double) {
         if (!runtime.paused) {
+            if (!isInTransition) score.tick(delta)
             val p = player.body.position
             player.body.position = Vec2(
                 p.x.coerceIn(camera.limitLeft + 40f, camera.limitRight - 40f),

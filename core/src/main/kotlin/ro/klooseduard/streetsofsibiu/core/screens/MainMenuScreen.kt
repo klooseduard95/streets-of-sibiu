@@ -47,6 +47,12 @@ class MainMenuScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
         buttons.add(menu("Options") { game.showOptions() }).size(629f, buttonHeight).padTop(26f).row()
         buttons.add(menu("Exit") { Gdx.app.exit() }).size(629f, buttonHeight).padTop(26f).row()
         content.addActor(buttons)
+        if (game.records.bestScore > 0) {
+            content.addActor(ui.label("Best score: ${game.records.bestScore} (level ${game.records.bestLevel})", UiKit.HINT_FONT_SIZE, outline = 4, outlineColor = Color.BLACK).apply {
+                setAlignment(Align.center)
+                godotCentered(-400f, 165f, 400f, 215f)
+            })
+        }
 
         content.addActor(menu("Cool thingo") { toggleCrt() }.apply {
             val w = maxOf(190f, prefWidth)
