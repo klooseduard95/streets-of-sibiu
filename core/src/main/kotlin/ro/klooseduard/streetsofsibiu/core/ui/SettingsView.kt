@@ -12,9 +12,10 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable
 import com.badlogic.gdx.utils.Align
 import ro.klooseduard.streetsofsibiu.core.audio.AudioBuses
+import ro.klooseduard.streetsofsibiu.core.platform.EffectSettings
 import kotlin.math.roundToInt
 
-class SettingsView(ui: UiKit, background: Texture, private val buses: AudioBuses, onChanged: () -> Unit, onBack: () -> Unit) : Group() {
+class SettingsView(ui: UiKit, background: Texture, private val buses: AudioBuses, effects: EffectSettings, onChanged: () -> Unit, onBack: () -> Unit) : Group() {
     private val grabber = textureOf(Pixmap(16, 16, Pixmap.Format.RGBA8888).apply {
         blending = Pixmap.Blending.None
         for (y in 0 until 16) for (x in 0 until 16) {
@@ -55,6 +56,21 @@ class SettingsView(ui: UiKit, background: Texture, private val buses: AudioBuses
             row.add(slider).growX().padLeft(4f)
             box.add(row).growX().padTop(20f).row()
         }
+        val toggles = Table()
+        fun toggle(name: String, get: () -> Boolean, set: (Boolean) -> Unit) {
+            fun text() = "$name: ${if (get()) "ON" else "OFF"}"
+            toggles.add(ui.godotDefaultButton(text(), 22).apply {
+                addListener(object : ChangeListener() {
+                    override fun changed(event: ChangeEvent?, actor: Actor?) {
+                        set(!get())
+                        setText(text())
+                    }
+                })
+            }).size(255f, 50f).space(10f)
+        }
+        toggle("Vibration", { effects.vibration }) { effects.vibration = it }
+        toggle("Screen shake", { effects.screenShake }) { effects.screenShake = it }
+        box.add(toggles).padTop(20f).row()
         addActor(box)
     }
 

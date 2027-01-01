@@ -299,8 +299,9 @@ class Enemy(
         return system.firstHitIsPlayer(position, p, this)
     }
 
-    fun takeDamage(amount: Double) {
+    fun takeDamage(amount: Double, isCritical: Boolean = false) {
         if (hp > 0) {
+            system.onEnemyHit(this, amount, isCritical)
             hp -= amount
             if (hp <= 0) {
                 hp = 0.0

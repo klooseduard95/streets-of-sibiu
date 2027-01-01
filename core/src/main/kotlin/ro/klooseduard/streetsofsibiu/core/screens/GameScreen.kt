@@ -58,6 +58,8 @@ import ro.klooseduard.streetsofsibiu.logic.nav.RoomNav
 import ro.klooseduard.streetsofsibiu.logic.world.Bullet
 import ro.klooseduard.streetsofsibiu.logic.world.HeldConsumable
 import ro.klooseduard.streetsofsibiu.logic.world.HeldWeapon
+import ro.klooseduard.streetsofsibiu.logic.world.HitEffects
+import ro.klooseduard.streetsofsibiu.logic.world.DamageKind
 import ro.klooseduard.streetsofsibiu.logic.world.Player
 import ro.klooseduard.streetsofsibiu.logic.world.PlayerSound
 import ro.klooseduard.streetsofsibiu.logic.world.Rgba
@@ -116,6 +118,14 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private val leaderboardView = LeaderboardView(game.ui)
     private var submission: ScoreSubmission? = null
     private val score = RunScore()
+    private val hitEffects = HitEffects()
+    private val damageFonts by lazy {
+        mapOf(
+            DamageKind.NORMAL to game.fonts.get(size = 34, outline = 6, outlineColor = Color.BLACK),
+            DamageKind.CRITICAL to game.fonts.get(size = 52, color = CRITICAL_COLOR, outline = 6, outlineColor = Color.BLACK),
+            DamageKind.PLAYER to game.fonts.get(size = 40, color = PLAYER_DAMAGE_COLOR, outline = 6, outlineColor = Color.BLACK),
+        )
+    }
     private var ended = false
     private var devHooksApplied = false
     private val enemyRegions = HashMap<EnemyType, Array<TextureRegion>>()
@@ -137,7 +147,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private var interactButton: Actor? = null
     private var pauseButton: Actor? = null
     private val crosshair: Texture
-    private val settingsView: SettingsView = SettingsView(game.ui, game.texture("menu.png"), game.buses, game.music::applyVolumes) { hideSettings() }
+    private val settingsView: SettingsView = SettingsView(game.ui, game.texture("menu.png"), game.buses, game.effects, game.music::applyVolumes) { hideSettings() }
     private val pauseView: PauseView = PauseView(game.ui, onResume = ::resumeFromPause, onSettings = { settingsView.isVisible = true }, onMainMenu = ::toMainMenu)
     private val stick = TouchStick(actions, stage.viewport)
     private val aimInput = AimInput(actions, stage.viewport, { runtime.physicsFrames })
@@ -184,6 +194,10 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         player.mousePosition = ::aimWorldPosition
         player.onSound = ::playPlayerSound
         player.onStatsChanged = ::updateHealthUi
+        player.onDamaged = { damage, isFatal ->
+            hitEffects.playerHit(player.position, damage)
+            game.effects.vibrate(if (isFatal) DEATH_VIBRATION_MS else HIT_VIBRATION_MS)
+        }
         player.onDeathAnimationFinished = { showEndScreen(currentLevel, isWin = false) }
         player.onWeaponSound = game::playSfx
         player.bullets.targets = { enemies.bulletTargets }
@@ -311,7 +325,13 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
             for (r in generated.rooms) {
                 val inst = RoomInstance(r, runtime, player, currentLevel)
                 inst.enemies.onEnemySound = ::playEnemySound
-                inst.enemies.onEnemyKilled = { score.enemyKilled(it.type, it.summoned) }
+                inst.enemies.onEnemyHit = { enemy, damage, isCritical -> hitEffects.enemyHit(enemy.position, damage, isCritical) }
+                inst.enemies.onEnemyKilled = {
+                    score.enemyKilled(it.type, it.summoned)
+                    val isBoss = it.type == EnemyType.KING_ROTTA
+                    hitEffects.enemyKilled(isBoss)
+                    if (isBoss) game.effects.vibrate(DEATH_VIBRATION_MS)
+                }
                 inst.onCleared = ::roomCleared
                 inst.setActive(false)
                 instances[r] = inst
@@ -355,6 +375,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         hud.miniMap.map?.enter(inst.room)
         world = inst.world
         player.bullets.clear()
+        hitEffects.clear()
         player.bullets.world = inst.world
         player.interaction.items = inst.items
         player.interaction.fixtures = inst.fixtures.map { it.interactable }
@@ -644,6 +665,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
 
     override fun process(delta: Double) {
         if (runtime.paused) return
+        hitEffects.update(delta)
         if (!warping) {
             player.process(delta)
             enemies.process(delta)
@@ -654,10 +676,11 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
 
     override fun draw() {
         view.clear()
-        view.lookAt(camera.screenCenter)
+        val shake = if (runtime.paused || !game.effects.screenShake) Vec2.ZERO else hitEffects.shakeOffset
+        view.lookAt(Vec2(camera.screenCenter.x + shake.x, camera.screenCenter.y + shake.y))
         batch.projectionMatrix = view.camera.combined
         batch.begin()
-        room?.let { roomRenderer.draw(batch, it, Vec2.ZERO, camera.screenTopLeft, view.width, view.height) }
+        room?.let { roomRenderer.draw(batch, it, Vec2.ZERO, Vec2(camera.screenTopLeft.x + shake.x, camera.screenTopLeft.y + shake.y), view.width, view.height) }
         active?.let { inst ->
             val cone = regionFor(CONE_TEXTURE)
             for (r in inst.room.barricadeRects) batch.draw(cone, r.x, r.y, r.width, r.height)
@@ -705,6 +728,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         layoutControls()
         stage.act(Gdx.graphics.deltaTime)
         stage.viewport.apply()
+        drawDamageNumbers()
         stage.draw()
         aimInput.update()
         stage.batch.begin()
@@ -716,6 +740,20 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
             stage.batch.setColor(1f, 1f, 1f, 0.8f)
             stage.batch.draw(crosshair, target.x - topLeft.x - 32f, UiKit.VIEW_H - (target.y - topLeft.y) - 32f, 64f, 64f)
             stage.batch.setColor(1f, 1f, 1f, 1f)
+        }
+        stage.batch.end()
+    }
+
+    private fun drawDamageNumbers() {
+        if (hitEffects.numbers.isEmpty()) return
+        val topLeft = camera.screenTopLeft
+        stage.batch.projectionMatrix = stage.camera.combined
+        stage.batch.begin()
+        for (number in hitEffects.numbers) {
+            val font = damageFonts.getValue(number.kind)
+            font.color.a = number.alpha
+            font.draw(stage.batch, number.text, number.x - topLeft.x - 100f, UiKit.VIEW_H - (number.y - topLeft.y), 200f, com.badlogic.gdx.utils.Align.center, false)
+            font.color.a = 1f
         }
         stage.batch.end()
     }
@@ -777,6 +815,10 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     companion object {
         private const val TICK = (1.0 / 60).toFloat()
         private const val CONTROL_MARGIN = 24f
+        private const val HIT_VIBRATION_MS = 40
+        private const val DEATH_VIBRATION_MS = 250
+        private val CRITICAL_COLOR = Color(1f, 0.75f, 0.1f, 1f)
+        private val PLAYER_DAMAGE_COLOR = Color(1f, 0.3f, 0.3f, 1f)
         private const val PUNCH_SLOT = 2
         private const val SLOTS_ABOVE_DASH = 20f
         private const val PLAYER_RADIUS = 30.0

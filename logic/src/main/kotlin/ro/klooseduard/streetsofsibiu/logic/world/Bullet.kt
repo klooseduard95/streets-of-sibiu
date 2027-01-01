@@ -13,6 +13,7 @@ interface BulletTarget {
     val kind: TargetKind
     fun overlapsCapsule(ax: Double, ay: Double, bx: Double, by: Double, radius: Double): Boolean
     fun takeDamage(amount: Double)
+    fun hitBy(bullet: Bullet) = takeDamage(bullet.dmg)
 }
 
 class Bullet(
@@ -24,6 +25,7 @@ class Bullet(
     val maxRange: Double,
     val isMelee: Boolean,
     val weaponIcon: String? = null,
+    val isCritical: Boolean = false,
 ) {
     var x = position.x.toDouble(); private set
     var y = position.y.toDouble(); private set
@@ -106,7 +108,7 @@ class BulletSystem(private val runtime: GameRuntime) {
 
     private fun enter(bullet: Bullet, target: BulletTarget) {
         if (target.kind == TargetKind.ENEMY_HITBOX) {
-            target.takeDamage(bullet.dmg)
+            target.hitBy(bullet)
         } else if (bullet.isMelee) {
             return
         } else {

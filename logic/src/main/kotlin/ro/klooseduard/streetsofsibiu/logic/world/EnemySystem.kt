@@ -80,6 +80,7 @@ class EnemySystem(val runtime: GameRuntime, val player: Player) {
     var shapeHeight = 20.0
     var onEnemySound: (EnemyType, Long) -> Unit = { _, _ -> }
     var onEnemyKilled: (Enemy) -> Unit = {}
+    var onEnemyHit: (Enemy, Double, Boolean) -> Unit = { _, _, _ -> }
     private val playerCollider = DynamicCollider(player, { player.position }, 30.0, 12.5)
 
     fun attach(world: StaticWorld, mesh: NavMesh) {
@@ -147,6 +148,7 @@ class EnemySystem(val runtime: GameRuntime, val player: Player) {
         }
 
         override fun takeDamage(amount: Double) = enemy.takeDamage(amount)
+        override fun hitBy(bullet: Bullet) = enemy.takeDamage(bullet.dmg, bullet.isCritical)
     }
 
     fun playerOverlapsCircle(cx: Double, cy: Double, radius: Double): Boolean {

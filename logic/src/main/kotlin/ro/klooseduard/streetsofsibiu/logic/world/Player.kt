@@ -26,6 +26,7 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
     var mousePosition: () -> Vec2 = { body.position }
     var onSound: (PlayerSound) -> Unit = {}
     var onStatsChanged: () -> Unit = {}
+    var onDamaged: (damage: Double, isFatal: Boolean) -> Unit = { _, _ -> }
     var onDeathAnimationFinished: () -> Unit = {}
     var onWeaponSound: (String) -> Unit = {}
     var bullets = BulletSystem(runtime)
@@ -256,6 +257,8 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
             tween.onFinished { canTakeDmg = true }
         }
         var finalDamage = max(damage - stat("dmg_reduction_raw", dmgReductionRaw), 0.0)
+        val felt = finalDamage
+        val wasAlive = hp > 0
         if (shield > 0) {
             if (shield >= finalDamage) {
                 shield -= finalDamage
@@ -267,6 +270,7 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
         }
         hp -= finalDamage
         onStatsChanged()
+        if (wasAlive && felt > 0) onDamaged(felt, hp <= 0)
     }
 
     private fun counterWithChargeParry() {

@@ -11,7 +11,7 @@ import ro.klooseduard.streetsofsibiu.core.ui.UiKit
 
 class OptionsScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
     private val stage = Stage(FitViewport(UiKit.VIEW_W, UiKit.VIEW_H))
-    private val view = SettingsView(game.ui, game.texture("menu.png"), game.buses, game.music::applyVolumes) { game.showMainMenu() }
+    private val view = SettingsView(game.ui, game.texture("menu.png"), game.buses, game.effects, game.music::applyVolumes) { game.showMainMenu() }
 
     init {
         stage.addActor(view)

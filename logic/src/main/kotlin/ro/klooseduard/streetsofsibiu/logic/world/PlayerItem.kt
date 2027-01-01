@@ -51,11 +51,12 @@ class HeldWeapon(
         if (ramping) almostFinal += rampStack
         var finalDamage = almostFinal * multiplier
         val totalCrit = def.critChance + player.stat(Stat.CRIT_CHANCE.godotName, 0.0)
-        if (random.randf() * 100 < totalCrit) finalDamage *= 2.0
+        val isCritical = random.randf() * 100 < totalCrit
+        if (isCritical) finalDamage *= 2.0
         val bullet = Bullet(
             position = player.position, dirX = dirX, dirY = dirY, speed = def.bulletSpeed, dmg = finalDamage,
             maxRange = def.maxRange, isMelee = def.projectile == ro.klooseduard.streetsofsibiu.logic.data.ProjectileKind.MELEE,
-            weaponIcon = if (ammoCapacity == -1) def.icon else null,
+            weaponIcon = if (ammoCapacity == -1) def.icon else null, isCritical = isCritical,
         )
         if (ramping) bullet.onTargetEntered = { rampStack += def.rampGainPerHit }
         bullets.spawn(bullet)

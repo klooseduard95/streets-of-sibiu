@@ -10,6 +10,7 @@ import com.badlogic.gdx.audio.Sound
 import com.badlogic.gdx.graphics.Texture
 import ro.klooseduard.streetsofsibiu.core.audio.AudioBuses
 import ro.klooseduard.streetsofsibiu.core.audio.MusicDirector
+import ro.klooseduard.streetsofsibiu.core.platform.EffectSettings
 import ro.klooseduard.streetsofsibiu.core.platform.Feedback
 import ro.klooseduard.streetsofsibiu.core.platform.Leaderboard
 import ro.klooseduard.streetsofsibiu.core.platform.PerfMonitor
@@ -43,6 +44,7 @@ class StreetsOfSibiuGame(
     lateinit var fonts: Fonts; private set
     lateinit var ui: UiKit; private set
     val records by lazy { Records() }
+    val effects by lazy { EffectSettings() }
     val leaderboard: Leaderboard? = feedbackUrl?.let(Leaderboard::endpoint)?.let { Leaderboard(it, platform.version) }
     val isDevRun: Boolean get() = listOf(startRoom, devDash, devParry, devItems, devGround, devEnemies, devLevel, devReward).any { it != null }
     val buses = AudioBuses()
