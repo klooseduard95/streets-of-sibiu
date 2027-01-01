@@ -28,6 +28,8 @@ try {
         }
         $row[$key] = (int) $value;
     }
+    $victory = clip($_POST['victorie'] ?? '', 9);
+    $row['victorie'] = ctype_digit($victory) ? (int) $victory : $row['secunde'];
     if ($row['porecla'] === null) {
         reply(400, ['ok' => false, 'error' => 'nickname']);
     }

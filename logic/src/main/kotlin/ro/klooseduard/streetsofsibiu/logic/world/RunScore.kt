@@ -9,6 +9,8 @@ class RunScore {
     var kills = 0; private set
     var levelsCleared = 0; private set
     var seconds = 0.0; private set
+    var winSeconds: Int? = null; private set
+    val isWon: Boolean get() = winSeconds != null
 
     fun enemyKilled(type: EnemyType, summoned: Boolean, isElite: Boolean = false) {
         kills++
@@ -21,6 +23,8 @@ class RunScore {
     }
 
     fun gameWon() {
+        if (isWon) return
+        winSeconds = seconds.toInt()
         points += WIN_POINTS + maxOf(0, TIME_BONUS_LIMIT_SECONDS - seconds.toInt())
     }
 

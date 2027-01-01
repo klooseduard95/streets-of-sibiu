@@ -83,6 +83,7 @@ import ro.klooseduard.streetsofsibiu.logic.runtime.ProcessMode
 import ro.klooseduard.streetsofsibiu.core.ui.MiniMapView
 import ro.klooseduard.streetsofsibiu.core.ui.UpgradeWindow
 import ro.klooseduard.streetsofsibiu.core.ui.DeathView
+import ro.klooseduard.streetsofsibiu.core.ui.EndlessChoiceView
 import ro.klooseduard.streetsofsibiu.core.ui.LeaderboardView
 import ro.klooseduard.streetsofsibiu.core.ui.SUBMIT_TEXT
 import ro.klooseduard.streetsofsibiu.core.platform.LeaderboardResult
@@ -120,6 +121,8 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private val upgradeWindow = UpgradeWindow(game.ui, game::texture, ::chooseUpgrade)
     private val deathView = DeathView(game.ui, onRetry = { Gdx.app.postRunnable { game.showGame() } }, onMainMenu = ::toMainMenu, onFeedback = if (game.feedbackEnabled) game::openFeedback else null, onSubmitScore = if (game.leaderboard != null && !game.isDevRun) ::askNickname else null)
     private val leaderboardView = LeaderboardView(game.ui)
+    private val endlessChoice = EndlessChoiceView(game.ui, onFinish = { showEndScreen(LevelRules.LEVEL_COUNT, isWin = true) }, onContinue = ::keepGoing)
+    private var isRecord = false
     private var submission: ScoreSubmission? = null
     private val score = RunScore()
     private val hitEffects = HitEffects()
@@ -153,7 +156,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private var pauseButton: Actor? = null
     private val crosshair: Texture
     private val settingsView: SettingsView = SettingsView(game.ui, game.texture("menu.png"), game.buses, game.effects, game.music::applyVolumes) { hideSettings() }
-    private val pauseView: PauseView = PauseView(game.ui, onResume = ::resumeFromPause, onSettings = { settingsView.isVisible = true }, onMainMenu = ::toMainMenu)
+    private val pauseView: PauseView = PauseView(game.ui, onResume = ::resumeFromPause, onSettings = { settingsView.isVisible = true }, onMainMenu = ::leaveRun)
     private val stick = TouchStick(actions, stage.viewport)
     private val aimInput = AimInput(actions, stage.viewport, { runtime.physicsFrames })
 
@@ -186,6 +189,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         stage.addActor(deathView)
         stage.addActor(settingsView)
         stage.addActor(leaderboardView)
+        stage.addActor(endlessChoice)
         if (Gdx.app.type == Application.ApplicationType.Android) {
             pauseButton = game.ui.godotDefaultButton("II", 32).apply {
                 godotBounds(1820f, 20f, 80f, 80f)
@@ -203,7 +207,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
             hitEffects.playerHit(player.position, damage)
             game.effects.vibrate(if (isFatal) DEATH_VIBRATION_MS else HIT_VIBRATION_MS)
         }
-        player.onDeathAnimationFinished = { showEndScreen(currentLevel, isWin = false) }
+        player.onDeathAnimationFinished = { showEndScreen(currentLevel, isWin = score.isWon) }
         player.onWeaponSound = game::playSfx
         player.bullets.targets = { enemies.bulletTargets }
         player.inventory.onChanged = ::refreshInventory
@@ -216,7 +220,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
 
         camera.enterTree()
         camera.update(player.position, TICK)
-        game.devLevel?.toIntOrNull()?.let { currentLevel = (it - 1).coerceIn(0, LevelRules.LEVEL_COUNT - 1) }
+        game.devLevel?.toIntOrNull()?.let { currentLevel = (it - 1).coerceIn(0, 98) }
         finishLevel()
     }
 
@@ -277,15 +281,39 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         if (ended) return
         ended = true
         runtime.paused = true
-        if (isWin) score.gameWon()
-        val isRecord = !game.isDevRun && game.records.submit(score.points, levelNumber)
-        deathView.setup(PlayerStatsText.format(player, levelNumber), isWin)
+        saveRecord(levelNumber)
+        deathView.setup(PlayerStatsText.format(player, levelNumber), isWin, isEndless = levelNumber > LevelRules.LEVEL_COUNT)
         deathView.setScore(score, game.records.bestScore, isRecord)
-        submission = ScoreSubmission(score.points, levelNumber, score.kills, score.seconds.toInt(), isWin)
+        submission = ScoreSubmission(score.points, levelNumber, score.kills, score.seconds.toInt(), isWin, score.winSeconds ?: score.seconds.toInt())
         if (score.points == 0) deathView.setSubmitState("No points", enabled = false)
         deathView.panelAlpha = 0f
         runtime.createTween(uiNode).setTrans(TransitionType.SINE)
             .tweenProperty({ deathView.panelAlpha.toDouble() }, { deathView.panelAlpha = it.toFloat() }, 1.0, 1.0)
+    }
+
+    private fun saveRecord(levelNumber: Int) {
+        if (!game.isDevRun && game.records.submit(score.points, levelNumber)) isRecord = true
+    }
+
+    private fun offerEndless() {
+        score.gameWon()
+        saveRecord(currentLevel)
+        runtime.paused = true
+        endlessChoice.isVisible = true
+    }
+
+    private fun keepGoing() {
+        runtime.paused = false
+        finishLevel()
+    }
+
+    private fun leaveRun() {
+        if (score.isWon && !ended) {
+            pauseView.isVisible = false
+            showEndScreen(currentLevel, isWin = true)
+        } else {
+            toMainMenu()
+        }
     }
 
     private fun askNickname() {
@@ -309,10 +337,6 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
 
     private fun finishLevel() {
         currentLevel++
-        if (currentLevel > LevelRules.LEVEL_COUNT) {
-            showEndScreen(LevelRules.LEVEL_COUNT, isWin = true)
-            return
-        }
         val tween = runtime.createTween(mainBackground)
         tween.tweenProperty({ blackAlpha }, { blackAlpha = it }, 1.0, 0.25)
         tween.onFinished { generateLevel() }
@@ -411,7 +435,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
                 showRewards(LevelRules.exitRewards(currentLevel)) {
                     inst.addExit {
                         score.levelCleared(currentLevel)
-                        finishLevel()
+                        if (currentLevel == LevelRules.LEVEL_COUNT) offerEndless() else finishLevel()
                     }
                     refreshFixtures()
                     inst.enableWarps()

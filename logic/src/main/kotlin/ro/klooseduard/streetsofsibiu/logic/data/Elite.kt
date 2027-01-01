@@ -17,7 +17,7 @@ enum class Elite(val hpFactor: Double, val speedFactor: Double, val dropsPotion:
         fun chance(elite: Elite, level: Int): Double = when {
             level < FIRST_LEVEL -> 0.0
             elite == GOLDEN -> 0.02
-            else -> 0.04 + 0.01 * level
+            else -> minOf(0.35, 0.04 + 0.01 * level)
         }
     }
 }

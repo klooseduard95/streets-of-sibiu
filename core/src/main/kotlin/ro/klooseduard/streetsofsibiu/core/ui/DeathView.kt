@@ -69,8 +69,8 @@ class DeathView(ui: UiKit, onRetry: () -> Unit, onMainMenu: () -> Unit, onFeedba
         scoreDetails.setText("Kills: ${score.kills}   Time: ${score.timeText}   Best: $best")
     }
 
-    fun setup(text: String, isWin: Boolean) {
-        title.setText(if (isWin) "YOU WIN" else "YOU DIED")
+    fun setup(text: String, isWin: Boolean, isEndless: Boolean = false) {
+        title.setText(if (isEndless) "RUN OVER" else if (isWin) "YOU WIN" else "YOU DIED")
         title.color = if (isWin) Color(0f, 1f, 0f, 1f) else Color.WHITE
         stats.setText(text)
         fitPanel(row, background)

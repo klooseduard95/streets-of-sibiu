@@ -1,5 +1,6 @@
 package ro.klooseduard.streetsofsibiu.logic.world
 
+import ro.klooseduard.streetsofsibiu.logic.data.LevelRules
 import java.util.Locale
 
 object PlayerStatsText {
@@ -7,7 +8,7 @@ object PlayerStatsText {
         fun f(pattern: String, vararg args: Any) = pattern.format(Locale.ROOT, *args)
         return "Player Statistics\n" +
             "--------------------------\n" +
-            f("Level: %d/8\n", level) +
+            (if (level > LevelRules.LEVEL_COUNT) f("Level: %d (endless)\n", level) else f("Level: %d/8\n", level)) +
             f("HP: %d / %d\n", player.hp.toInt(), player.stat("max_hp", player.maxHp).toInt()) +
             f("Shield: %d\n", player.shield.toInt()) +
             f("Bonus Damage: %d%%\n", player.stat("damage_bonus", 0.0).toInt()) +

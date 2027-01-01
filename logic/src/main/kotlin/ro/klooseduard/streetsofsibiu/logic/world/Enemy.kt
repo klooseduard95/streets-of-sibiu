@@ -6,6 +6,7 @@ import ro.klooseduard.streetsofsibiu.logic.data.EnemyAttacks
 import ro.klooseduard.streetsofsibiu.logic.data.EnemyStats
 import ro.klooseduard.streetsofsibiu.logic.data.EnemyType
 import ro.klooseduard.streetsofsibiu.logic.data.EnemyTypes
+import ro.klooseduard.streetsofsibiu.logic.data.LevelRules
 import ro.klooseduard.streetsofsibiu.logic.math.Vec2
 import ro.klooseduard.streetsofsibiu.logic.nav.NavAgent
 import ro.klooseduard.streetsofsibiu.logic.physics.BodyShape
@@ -82,6 +83,8 @@ class Enemy(
         system.enemyCount++
         applyLevelScaling(level)
         rollForSize()
+        hp *= LevelRules.endlessHpFactor(level)
+        dmg *= LevelRules.endlessDamageFactor(level)
         if (elite != null) {
             hp *= elite.hpFactor
             walkSpeed *= elite.speedFactor
@@ -149,7 +152,7 @@ class Enemy(
     private fun kingAttack(timer: ro.klooseduard.streetsofsibiu.logic.runtime.NodeTimer) {
         if (isFreed) return
         val random = system.runtime.random
-        if (hp <= 1000 && phase < 2) {
+        if (hp <= maxHp / 2 && phase < 2) {
             timeBetweenAttacks = 2.0
             phase = 2
             for (i in 0 until 6) {

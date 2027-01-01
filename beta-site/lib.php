@@ -270,18 +270,21 @@ function plausible_score(array $row): bool
 {
     $level = $row['nivel'];
     $won = $row['castigat'] === 1;
-    if ($row['castigat'] > 1 || $level < 1 || $level > 8 || ($won && $level !== 8) || $row['puncte'] < 1) {
+    if ($row['castigat'] > 1 || $level < 1 || $level > 200 || ($won !== ($level > 8) && $level !== 8) || $row['puncte'] < 1) {
         return false;
     }
     if ($row['secunde'] < ($level - 1) * 5 || $row['secunde'] > 86400 || $row['ucisi'] > 20 + $row['secunde'] * 5) {
         return false;
     }
-    $cleared = $won ? 8 : $level - 1;
+    if ($won && ($row['victorie'] < 35 || $row['victorie'] > $row['secunde'] || $row['secunde'] - $row['victorie'] < ($level - 9) * 5)) {
+        return false;
+    }
+    $cleared = $won && $level === 8 ? 8 : $level - 1;
     $killPoints = $row['puncte'] - 50 * $cleared * ($cleared + 1);
     if ($won) {
-        $killPoints -= 1000 + max(0, 1800 - $row['secunde']);
+        $killPoints -= 1000 + max(0, 1800 - $row['victorie']);
     }
-    $limit = $row['ucisi'] * 50 + ($level === 8 && $row['ucisi'] > 0 ? 450 : 0);
+    $limit = $row['ucisi'] * 50 + ($row['ucisi'] > 0 ? 450 * intdiv($level, 8) + 150 * intdiv($level, 4) : 0);
     return $killPoints >= 0 && $killPoints % 10 === 0 && $killPoints <= $limit;
 }
 

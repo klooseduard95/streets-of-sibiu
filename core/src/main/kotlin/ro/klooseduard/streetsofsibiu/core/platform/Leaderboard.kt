@@ -4,12 +4,13 @@ import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.Net
 import com.badlogic.gdx.net.HttpRequestBuilder
 import com.badlogic.gdx.utils.JsonReader
+import ro.klooseduard.streetsofsibiu.logic.data.LevelRules
 import ro.klooseduard.streetsofsibiu.logic.world.RunScore
 import java.util.UUID
 
 data class ScoreEntry(val name: String, val points: Int, val level: Int, val seconds: Int, val won: Boolean)
 
-data class ScoreSubmission(val points: Int, val level: Int, val kills: Int, val seconds: Int, val won: Boolean, val runId: String = UUID.randomUUID().toString())
+data class ScoreSubmission(val points: Int, val level: Int, val kills: Int, val seconds: Int, val won: Boolean, val winSeconds: Int = seconds, val runId: String = UUID.randomUUID().toString())
 
 sealed class LeaderboardResult {
     data class Loaded(val rank: Int, val top: List<ScoreEntry>) : LeaderboardResult()
@@ -43,7 +44,7 @@ class Leaderboard(private val endpoint: String, private val version: String) {
         fun form(nickname: String, run: ScoreSubmission, version: String): String = Feedback.encodeForm(
             linkedMapOf(
                 "porecla" to nickname, "partida" to run.runId, "puncte" to "${run.points}", "nivel" to "${run.level}",
-                "ucisi" to "${run.kills}", "secunde" to "${run.seconds}", "castigat" to if (run.won) "1" else "0", "versiune" to version,
+                "ucisi" to "${run.kills}", "secunde" to "${run.seconds}", "castigat" to if (run.won) "1" else "0", "victorie" to "${run.winSeconds}", "versiune" to version,
             ),
         )
 
@@ -70,7 +71,7 @@ class Leaderboard(private val endpoint: String, private val version: String) {
 
         fun table(top: List<ScoreEntry>): String = if (top.isEmpty()) "No scores yet. Be the first!" else
             top.mapIndexed { i, e ->
-                "${"${i + 1}.".padEnd(4)}${e.name.padEnd(17)}${"${e.points}".padStart(6)}  ${(if (e.won) "WIN" else "Lv ${e.level}").padEnd(4)}  ${RunScore.formatTime(e.seconds).padStart(6)}"
+                "${"${i + 1}.".padEnd(4)}${e.name.padEnd(17)}${"${e.points}".padStart(6)}  ${(if (e.won && e.level <= LevelRules.LEVEL_COUNT) "WIN" else "Lv ${e.level}").padEnd(5)}  ${RunScore.formatTime(e.seconds).padStart(6)}"
             }.joinToString("\n")
     }
 }

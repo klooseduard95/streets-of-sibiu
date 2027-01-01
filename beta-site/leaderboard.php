@@ -30,7 +30,7 @@ try {
 <table>
 <tr><th>Loc</th><th>Poreclă</th><th>Scor</th><th>Nivel</th><th>Timp</th></tr>
 <?php foreach ($rows as $i => $row): ?>
-<tr><td><?= $i + 1 ?></td><td><strong><?= h($row['name']) ?></strong></td><td><?= $row['points'] ?></td><td><?= $row['won'] ? 'Câștigat' : $row['level'] . '/8' ?></td><td><?= intdiv($row['seconds'], 60) . ':' . str_pad((string) ($row['seconds'] % 60), 2, '0', STR_PAD_LEFT) ?></td></tr>
+<tr><td><?= $i + 1 ?></td><td><strong><?= h($row['name']) ?></strong></td><td><?= $row['points'] ?></td><td><?= $row['level'] > 8 ? 'Câștigat, apoi nivelul ' . $row['level'] : ($row['won'] ? 'Câștigat' : $row['level'] . '/8') ?></td><td><?= intdiv($row['seconds'], 60) . ':' . str_pad((string) ($row['seconds'] % 60), 2, '0', STR_PAD_LEFT) ?></td></tr>
 <?php endforeach; ?>
 </table>
 </div>

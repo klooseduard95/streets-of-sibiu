@@ -12,8 +12,7 @@ object LevelRules {
 
     fun generationDepth(level: Int): Int = when (level) {
         in 1..5 -> 2
-        in 6..8 -> 3
-        else -> error("no level $level")
+        else -> if (level >= 6) 3 else error("no level $level")
     }
 
     fun poolsForDepth(depth: Int): List<RoomPool> = when (depth) {
@@ -45,6 +44,16 @@ object LevelRules {
     const val BOSS_LEVEL = 8
 
     const val MINI_BOSS_LEVEL = 4
+
+    fun bossOf(level: Int): EnemyType? = when {
+        level % BOSS_LEVEL == 0 -> EnemyType.KING_ROTTA
+        level % MINI_BOSS_LEVEL == 0 -> EnemyType.PIGEON_KING
+        else -> null
+    }
+
+    fun endlessHpFactor(level: Int): Double = 1.0 + 0.12 * maxOf(0, level - LEVEL_COUNT)
+
+    fun endlessDamageFactor(level: Int): Double = 1.0 + 0.06 * maxOf(0, level - LEVEL_COUNT)
 
     fun exitRewards(level: Int): List<RewardPool> = when (level) {
         1 -> listOf(RewardPool.KNIFE)
@@ -79,7 +88,12 @@ object SpawnTables {
         5 -> SpawnTable(2, 5, listOf(EnemyType.RAT, EnemyType.THIEF, EnemyType.CRIMINAL))
         6 -> SpawnTable(3, 5, weighted(EnemyType.RAT to 3, EnemyType.PIGEON to 3, EnemyType.THIEF to 4, EnemyType.CRIMINAL to 2, EnemyType.GHOST to 1))
         7, 8 -> SpawnTable(3, 5, weighted(EnemyType.RAT to 2, EnemyType.PIGEON to 2, EnemyType.THIEF to 4, EnemyType.CRIMINAL to 2, EnemyType.GHOST to 1, EnemyType.MARSHMALLOW to 1))
-        else -> error("no level $level")
+        else -> if (level > LevelRules.LEVEL_COUNT) endless(level) else error("no level $level")
+    }
+
+    private fun endless(level: Int): SpawnTable {
+        val extra = minOf(2, (level - LevelRules.LEVEL_COUNT) / 4)
+        return forLevel(LevelRules.LEVEL_COUNT).let { it.copy(minCount = it.minCount + extra, maxCount = it.maxCount + extra) }
     }
 
     private fun weighted(vararg entries: Pair<EnemyType, Int>): List<EnemyType> =

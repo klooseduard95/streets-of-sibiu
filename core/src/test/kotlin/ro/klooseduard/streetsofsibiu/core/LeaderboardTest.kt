@@ -18,7 +18,7 @@ class LeaderboardTest {
     @Test
     fun formCarriesTheRunAndEncodesTheNickname() {
         val form = Leaderboard.form("Ana & Ion", ScoreSubmission(120, 2, 3, 61, won = false, runId = "id"), "1.0")
-        assertEquals("porecla=Ana%20%26%20Ion&partida=id&puncte=120&nivel=2&ucisi=3&secunde=61&castigat=0&versiune=1.0", form)
+        assertEquals("porecla=Ana%20%26%20Ion&partida=id&puncte=120&nivel=2&ucisi=3&secunde=61&castigat=0&victorie=61&versiune=1.0", form)
     }
 
     @Test
