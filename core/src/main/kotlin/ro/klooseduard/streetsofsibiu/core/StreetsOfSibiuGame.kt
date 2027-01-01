@@ -16,6 +16,7 @@ import ro.klooseduard.streetsofsibiu.core.platform.Leaderboard
 import ro.klooseduard.streetsofsibiu.core.platform.PerfMonitor
 import ro.klooseduard.streetsofsibiu.core.platform.PlatformInfo
 import ro.klooseduard.streetsofsibiu.core.platform.Records
+import ro.klooseduard.streetsofsibiu.core.platform.RunStore
 import ro.klooseduard.streetsofsibiu.core.platform.StaticPlatformInfo
 import ro.klooseduard.streetsofsibiu.core.screens.LoopScreen
 import ro.klooseduard.streetsofsibiu.core.screens.GameScreen
@@ -44,6 +45,7 @@ class StreetsOfSibiuGame(
     lateinit var fonts: Fonts; private set
     lateinit var ui: UiKit; private set
     val records by lazy { Records() }
+    val runs by lazy { RunStore() }
     val effects by lazy { EffectSettings() }
     val leaderboard: Leaderboard? = feedbackUrl?.let(Leaderboard::endpoint)?.let { Leaderboard(it, platform.version) }
     val isDevRun: Boolean get() = listOf(startRoom, devDash, devParry, devItems, devGround, devEnemies, devLevel, devReward).any { it != null }
@@ -122,7 +124,12 @@ class StreetsOfSibiuGame(
 
     fun showMainMenu() = switchTo(MainMenuScreen(this))
     fun showOptions() = switchTo(OptionsScreen(this))
-    fun showGame() = switchTo(GameScreen(this))
+    fun showGame() {
+        if (!isDevRun) runs.clear()
+        switchTo(GameScreen(this))
+    }
+
+    fun continueGame() = switchTo(GameScreen(this, runs.load()))
 
     override fun render() {
         super.render()

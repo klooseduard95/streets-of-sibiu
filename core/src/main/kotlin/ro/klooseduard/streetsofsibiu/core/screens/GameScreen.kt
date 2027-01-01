@@ -67,6 +67,7 @@ import ro.klooseduard.streetsofsibiu.logic.world.DamageKind
 import ro.klooseduard.streetsofsibiu.logic.world.Player
 import ro.klooseduard.streetsofsibiu.logic.world.PlayerSound
 import ro.klooseduard.streetsofsibiu.logic.world.Rgba
+import ro.klooseduard.streetsofsibiu.logic.world.RunSave
 import ro.klooseduard.streetsofsibiu.logic.world.RunScore
 import ro.klooseduard.streetsofsibiu.logic.world.RoomCollision
 import ro.klooseduard.streetsofsibiu.logic.world.Level
@@ -89,8 +90,9 @@ import ro.klooseduard.streetsofsibiu.core.ui.SUBMIT_TEXT
 import ro.klooseduard.streetsofsibiu.core.platform.LeaderboardResult
 import ro.klooseduard.streetsofsibiu.core.platform.ScoreSubmission
 import ro.klooseduard.streetsofsibiu.logic.world.PlayerStatsText
+import java.util.UUID
 
-class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
+class GameScreen(private val game: StreetsOfSibiuGame, resumed: RunSave? = null) : LoopScreen() {
     private val view = GodotView()
     private val batch = SpriteBatch()
     private val atlas = PaddedTileAtlas(Gdx.files.internal(RoomTileSet.TEXTURE), RoomTileSet.TILE_SIZE, RoomTileSet.ATLAS_COLUMNS, RoomTileSet.ATLAS_ROWS)
@@ -125,6 +127,8 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private var isRecord = false
     private var submission: ScoreSubmission? = null
     private val score = RunScore()
+    private val runs = if (game.isDevRun) null else game.runs
+    private val runId = resumed?.runId ?: UUID.randomUUID().toString()
     private val hitEffects = HitEffects()
     private val loot = Loot(runtime.random)
     private val damageFonts by lazy {
@@ -148,7 +152,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private val stage = Stage(FitViewport(UiKit.VIEW_W, UiKit.VIEW_H))
     private val blackScreen = Image(game.ui.color(Color.BLACK)).apply { setSize(UiKit.VIEW_W, UiKit.VIEW_H) }
     private val interactLabel = game.ui.label("", UiKit.HINT_FONT_SIZE, outline = 6, outlineColor = Color.BLACK).apply { setAlignment(com.badlogic.gdx.utils.Align.center); isVisible = false }
-    private val hud = HudView(game.ui, game::texture, ::selectSlot)
+    private val hud = HudView(game.ui, game::texture, ::tapSlot)
     private var dashButton: Actor? = null
     private var parryButton: Actor? = null
     private var reloadButton: Actor? = null
@@ -156,7 +160,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private var pauseButton: Actor? = null
     private val crosshair: Texture
     private val settingsView: SettingsView = SettingsView(game.ui, game.texture("menu.png"), game.buses, game.effects, game.music::applyVolumes) { hideSettings() }
-    private val pauseView: PauseView = PauseView(game.ui, onResume = ::resumeFromPause, onSettings = { settingsView.isVisible = true }, onMainMenu = ::leaveRun)
+    private val pauseView: PauseView = PauseView(game.ui, onResume = ::resumeFromPause, onSettings = { settingsView.isVisible = true }, onMainMenu = ::leaveRun, onFinishRun = ::finishRun)
     private val stick = TouchStick(actions, stage.viewport)
     private val aimInput = AimInput(actions, stage.viewport, { runtime.physicsFrames })
 
@@ -207,6 +211,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
             hitEffects.playerHit(player.position, damage)
             game.effects.vibrate(if (isFatal) DEATH_VIBRATION_MS else HIT_VIBRATION_MS)
         }
+        player.onDeath = { runs?.clear() }
         player.onDeathAnimationFinished = { showEndScreen(currentLevel, isWin = score.isWon) }
         player.onWeaponSound = game::playSfx
         player.bullets.targets = { enemies.bulletTargets }
@@ -215,12 +220,14 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         game.devItems?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.forEach { id ->
             Weapons.all.firstOrNull { it.id == id || it.name.equals(id, ignoreCase = true) }?.let(player.inventory::addItem)
         }
+        resumed?.restore(player, score)
         refreshInventory()
         updateHealthUi()
 
         camera.enterTree()
         camera.update(player.position, TICK)
         game.devLevel?.toIntOrNull()?.let { currentLevel = (it - 1).coerceIn(0, 98) }
+        resumed?.let { currentLevel = it.level - 1 }
         finishLevel()
     }
 
@@ -280,11 +287,12 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private fun showEndScreen(levelNumber: Int, isWin: Boolean) {
         if (ended) return
         ended = true
+        runs?.clear()
         runtime.paused = true
         saveRecord(levelNumber)
         deathView.setup(PlayerStatsText.format(player, levelNumber), isWin, isEndless = levelNumber > LevelRules.LEVEL_COUNT)
         deathView.setScore(score, game.records.bestScore, isRecord)
-        submission = ScoreSubmission(score.points, levelNumber, score.kills, score.seconds.toInt(), isWin, score.winSeconds ?: score.seconds.toInt())
+        submission = ScoreSubmission(score.points, levelNumber, score.kills, score.seconds.toInt(), isWin, score.winSeconds ?: score.seconds.toInt(), runId)
         if (score.points == 0) deathView.setSubmitState("No points", enabled = false)
         deathView.panelAlpha = 0f
         runtime.createTween(uiNode).setTrans(TransitionType.SINE)
@@ -298,6 +306,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private fun offerEndless() {
         score.gameWon()
         saveRecord(currentLevel)
+        saveRun(currentLevel + 1)
         runtime.paused = true
         endlessChoice.isVisible = true
     }
@@ -308,12 +317,21 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     }
 
     private fun leaveRun() {
-        if (score.isWon && !ended) {
-            pauseView.isVisible = false
-            showEndScreen(currentLevel, isWin = true)
-        } else {
-            toMainMenu()
-        }
+        savePlayedTime()
+        toMainMenu()
+    }
+
+    private fun finishRun() {
+        pauseView.isVisible = false
+        showEndScreen(currentLevel, isWin = true)
+    }
+
+    private fun saveRun(level: Int) {
+        if (level > 1 && player.hp >= 1) runs?.save(RunSave.capture(runId, level, player, score))
+    }
+
+    private fun savePlayedTime() {
+        runs?.addPlayedTime(runId, score.seconds)
     }
 
     private fun askNickname() {
@@ -337,6 +355,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
 
     private fun finishLevel() {
         currentLevel++
+        saveRun(currentLevel)
         val tween = runtime.createTween(mainBackground)
         tween.tweenProperty({ blackAlpha }, { blackAlpha = it }, 1.0, 0.25)
         tween.onFinished { generateLevel() }
@@ -624,6 +643,11 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         }
     }
 
+    private fun tapSlot(index: Int) {
+        if (runtime.paused) return
+        if (index == player.inventory.selected && player.heldItem is HeldConsumable) player.useHeldConsumable() else selectSlot(index)
+    }
+
     private fun selectSlot(index: Int) {
         if (runtime.paused) return
         player.inventory.selected = index
@@ -662,7 +686,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         if (pauseView.isVisible) {
             resumeFromPause()
         } else if (!runtime.paused) {
-            pauseView.setStats(PlayerStatsText.format(player, currentLevel))
+            pauseView.setup(PlayerStatsText.format(player, currentLevel), isSaved = runs != null && currentLevel > 1, canFinish = score.isWon)
             pauseView.isVisible = true
             runtime.paused = true
         }
@@ -845,6 +869,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     }
 
     override fun pause() {
+        savePlayedTime()
         stick.releaseAll()
         aimInput.releaseAll()
         actions.releaseAll()

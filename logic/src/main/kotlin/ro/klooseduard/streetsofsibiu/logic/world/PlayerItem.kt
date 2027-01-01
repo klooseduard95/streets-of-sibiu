@@ -98,8 +98,9 @@ class HeldConsumable(val def: ConsumableDef? = null) : PlayerItem {
         val def = def ?: return false
         var used = false
         if (def.hp != 0) {
-            if (player.hp < player.maxHp && def.hp > 0) {
-                player.hp = minOf(player.hp + def.hp, player.stat(Stat.MAX_HP.godotName, player.maxHp))
+            val limit = player.stat(Stat.MAX_HP.godotName, player.maxHp)
+            if (player.hp < limit && def.hp > 0) {
+                player.hp = minOf(player.hp + def.hp, limit)
                 used = true
             } else if (def.hp < 0) {
                 player.hp += def.hp

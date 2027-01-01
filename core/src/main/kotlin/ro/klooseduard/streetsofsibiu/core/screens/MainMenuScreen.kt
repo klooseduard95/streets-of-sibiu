@@ -14,6 +14,7 @@ import com.badlogic.gdx.utils.ScreenUtils
 import com.badlogic.gdx.utils.viewport.FitViewport
 import ro.klooseduard.streetsofsibiu.core.StreetsOfSibiuGame
 import ro.klooseduard.streetsofsibiu.core.render.CrtOverlay
+import ro.klooseduard.streetsofsibiu.core.ui.ConfirmView
 import ro.klooseduard.streetsofsibiu.core.ui.Fonts
 import ro.klooseduard.streetsofsibiu.core.ui.LeaderboardView
 import ro.klooseduard.streetsofsibiu.core.ui.ShadowedLabel
@@ -27,6 +28,10 @@ class MainMenuScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
     private val content = Group()
     private val tutorial = Group()
     private val leaderboardView = LeaderboardView(game.ui)
+    private val savedRun = game.runs.load()
+    private val confirmNewRun = savedRun?.let { run ->
+        ConfirmView(game.ui, "START A NEW GAME?", "Your saved run (level ${run.level}, ${run.points} points) will be lost.", "New game") { tutorial.isVisible = true }
+    }
     private var crt: CrtOverlay? = null
     var crtVisible = false
         private set
@@ -40,19 +45,23 @@ class MainMenuScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
                 .apply { godotCentered(-412.25f, -422f, 412.25f, -149f) },
         )
 
-        val buttons = Table().apply { godotCentered(-314.5f, -134.75f, 314.5f, 134.75f) }
         val buttonHeight = (269.5f - 2 * 26f) / 3f
+        val extraHeight = if (savedRun != null) buttonHeight + 26f else 0f
+        val buttons = Table().apply { godotCentered(-314.5f, -134.75f, 314.5f, 134.75f + extraHeight) }
         fun menu(text: String, action: () -> Unit) = ui.menuButton(text).apply {
             addListener(object : ChangeListener() { override fun changed(event: ChangeEvent?, actor: Actor?) = action() })
         }
-        buttons.add(menu("Start Game") { tutorial.isVisible = true }).size(629f, buttonHeight).row()
+        savedRun?.let { run ->
+            buttons.add(menu("Continue - Level ${run.level}") { game.continueGame() }).size(629f, buttonHeight).padBottom(26f).row()
+        }
+        buttons.add(menu("Start Game") { (confirmNewRun ?: tutorial).isVisible = true }).size(629f, buttonHeight).row()
         buttons.add(menu("Options") { game.showOptions() }).size(629f, buttonHeight).padTop(26f).row()
         buttons.add(menu("Exit") { Gdx.app.exit() }).size(629f, buttonHeight).padTop(26f).row()
         content.addActor(buttons)
         if (game.records.bestScore > 0) {
             content.addActor(ui.label("Best score: ${game.records.bestScore} (level ${game.records.bestLevel})", UiKit.HINT_FONT_SIZE, outline = 4, outlineColor = Color.BLACK).apply {
                 setAlignment(Align.center)
-                godotCentered(-400f, 165f, 400f, 215f)
+                godotCentered(-400f, 165f + extraHeight, 400f, 215f + extraHeight)
             })
         }
 
@@ -91,6 +100,7 @@ class MainMenuScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
         tutorial.addActor(box)
         stage.addActor(tutorial)
         stage.addActor(leaderboardView)
+        confirmNewRun?.let(stage::addActor)
     }
 
     fun showTutorial() {
@@ -137,7 +147,7 @@ class MainMenuScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
 
     companion object {
         const val TUTORIAL_TEXT = "TUTORIAL\n\n-Left side: drag to move\n-Right side: drag to aim and shoot, tap for one shot\n" +
-            "-DASH for a burst of speed, PARRY once unlocked\n-Tap a slot to select it, hold it for details\n" +
+            "-DASH for a burst of speed, PARRY once unlocked\n-Tap a slot to select it, hold it for details\n-Tap a potion twice to use it\n" +
             "-E to interact\n-R to reload\n-Top right button to pause\n-Map: orange is you, find the exit"
     }
 }

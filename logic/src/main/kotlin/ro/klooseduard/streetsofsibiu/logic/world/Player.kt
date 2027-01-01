@@ -31,6 +31,7 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
     var onSound: (PlayerSound) -> Unit = {}
     var onStatsChanged: () -> Unit = {}
     var onDamaged: (damage: Double, isFatal: Boolean) -> Unit = { _, _ -> }
+    var onDeath: () -> Unit = {}
     var onDeathAnimationFinished: () -> Unit = {}
     var onWeaponSound: (String) -> Unit = {}
     var bullets = BulletSystem(runtime)
@@ -125,12 +126,17 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
                 if (input.isPressed(Action.SHOOT)) item.shoot(this, runtime, runtime.random, mousePosition(), bullets)
                 if (input.isJustPressed(Action.RELOAD)) item.reload(this, runtime)
             }
-            is HeldConsumable -> if (input.isJustPressed(Action.SHOOT) && item.activate(this, runtime)) {
-                onSound(PlayerSound.POTION)
-                inventory.removeSelected()
-            }
+            is HeldConsumable -> if (input.isJustPressed(Action.SHOOT)) useHeldConsumable()
             null -> {}
         }
+    }
+
+    fun useHeldConsumable(): Boolean {
+        val item = heldItem as? HeldConsumable ?: return false
+        if (!physicsEnabled || !item.activate(this, runtime)) return false
+        onSound(PlayerSound.POTION)
+        inventory.removeSelected()
+        return true
     }
 
     fun applyWeaponModifiers(modifiers: Map<ro.klooseduard.streetsofsibiu.logic.data.Stat, Double>) {
@@ -317,6 +323,7 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
     private fun startDeath() {
         if (deathStarted) return
         deathStarted = true
+        onDeath()
         onSound(PlayerSound.DEATH)
         physicsEnabled = false
         val tween = runtime.createTween(this).setTrans(TransitionType.SINE)

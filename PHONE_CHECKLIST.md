@@ -95,6 +95,7 @@ Scurtăturile se aplică doar primului nivel al unei rulări. După test: force-
 | E4 | O armă secundară (Knife) pe jos, apăsați E | Intră în slotul 3, în locul lui Punch, oricare slot e selectat (diferența D29) | | |
 | E5 | Health Potion cu HP sub 100: selectați slotul, apoi atingeți dreapta | +40 HP, sunet de băutură, slotul se golește. Cu HP 100 nu se consumă (ca în original) | | |
 | E6 | Shield | +150 Shield în HUD, personajul merge mai încet 10 s | | |
+| E6b | Atingeți de două ori slotul unui consumabil | Prima atingere îl selectează (HUD neschimbat), a doua îl folosește și golește slotul | | |
 | E7 | Speed, Rage, Armor, Stun Grenade, Ghost, Adrenaline | Efectul din descriere pe durata indicată (Stun: inamicii stau 6 s și jucătorul pierde 20 HP; Ghost: nu primiți daune 5 s) | | |
 
 ## F. Dash (scurtătură: `-e dash short`, apoi `medium`)
@@ -160,6 +161,11 @@ Scurtăturile se aplică doar primului nivel al unei rulări. După test: force-
 | L3 | Din pauză: Options și înapoi, apoi Main Menu | Merg; Main Menu duce la meniu | | |
 | L4 | Muriți | „YOU DIED” cu statistici; un singur ecran, chiar dacă mai sunteți lovit | | |
 | L5 | Retry | Rulare nouă de la nivelul 1, cu Punch în slotul 3 și inventarul gol în rest | | |
+| L6 | La nivelul 2 sau mai sus: pauză, „Save & Quit”, apoi „Continue” în meniu | Același nivel, de la început, cu viața, armele și upgrade-urile de la intrarea în nivel | | |
+| L7 | La nivelul 2 sau mai sus: închideți jocul din Recents, redeschideți-l | „Continue - Level N” în meniu; continuă ca la L6 | | |
+| L8 | Muriți și închideți imediat jocul | Nu mai apare „Continue” | | |
+| L9 | Cu o rundă salvată: „Start Game” | Cere confirmare; „Cancel” păstrează runda, „New game” o șterge | | |
+| L10 | După boss: „Keep going”, apoi pauză | Apar și „Finish run” (ecranul cu scorul), și „Save & Quit” | | |
 
 ## M. Viața aplicației pe Android
 

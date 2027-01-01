@@ -687,7 +687,7 @@ The default in this plan is **Preserve**, so gameplay matches the original. Anyt
 | B5 | Card texts disagree with code (Normal Parry cooldown 0.5 vs 1 s; Charge Parry ×2/1 s vs ×10/0.5 s; Sniper +10 % crit vs 20 % total) | Players are misinformed | Preserve code and texts verbatim |
 | B6 | Reload Parry adds +10 ammo without a cap | Ammo above capacity | Preserve |
 | B7 | Medium Parry / Medium Dash with a **consumable** selected → runtime error mid-function (permanent invulnerability as a side effect; in debug builds the debugger stops) | Edge case | Reproduce the release-build outcome, or guard and log. Ask |
-| B8 | Health Potion eligibility uses base `maxHp` 100, not upgraded max | Potion refused above 100 HP | Preserve |
+| B8 | Health Potion eligibility uses base `maxHp` 100, not upgraded max | Potion refused above 100 HP | Preserved at first, fixed 2027-01-01 (D56) |
 | B9 | `PlayerDeathSound` uses the Master bus, so the SFX slider does not affect it | Minor | Preserve |
 | B10 | `swap_item` neither duplicates the item nor re-applies weapon modifiers | Old weapon's speed/crit modifier persists until a slot change | Preserve |
 | B11 | Initial Punch and swapped-in items are **shared resource instances**, so ammo/ramp state can carry over to the next run after Retry | Minor | Fix (fresh instances per run) and record. Ask |

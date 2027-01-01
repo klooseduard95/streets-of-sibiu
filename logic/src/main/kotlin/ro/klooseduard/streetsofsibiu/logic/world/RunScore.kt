@@ -32,6 +32,14 @@ class RunScore {
         seconds += delta
     }
 
+    fun restore(points: Int, kills: Int, levelsCleared: Int, seconds: Double, winSeconds: Int?) {
+        this.points = points
+        this.kills = kills
+        this.levelsCleared = levelsCleared
+        this.seconds = seconds
+        this.winSeconds = winSeconds
+    }
+
     val timeText: String get() = formatTime(seconds.toInt())
 
     companion object {
