@@ -143,7 +143,7 @@ class AimInput(
     companion object {
         private const val VIEW_W = 1920f
         private const val VIEW_H = 1080f
-        const val RADIUS = 150f
+        const val RADIUS = 75f
         const val DEAD_ZONE = 35f
         const val MIN_DISTANCE = 150f
         const val MAX_DISTANCE = 600f
