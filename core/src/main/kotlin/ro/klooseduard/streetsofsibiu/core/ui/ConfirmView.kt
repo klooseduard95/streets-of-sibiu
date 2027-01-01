@@ -13,7 +13,7 @@ class ConfirmView(ui: UiKit, title: String, text: String, confirmText: String, o
     init {
         setSize(UiKit.VIEW_W, UiKit.VIEW_H)
         touchable = Touchable.enabled
-        addActor(Image(ui.color(Color(0f, 0f, 0f, 0.97f))).apply { setSize(UiKit.VIEW_W, UiKit.VIEW_H) })
+        addActor(Image(ui.color(Color(0f, 0f, 0f, 0.97f))).apply { coverScreen() })
         fun button(label: String, action: () -> Unit) = ui.godotDefaultButton(label, 40).apply {
             addListener(object : ChangeListener() {
                 override fun changed(event: ChangeEvent?, actor: Actor?) {

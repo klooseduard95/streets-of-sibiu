@@ -15,7 +15,6 @@ import com.badlogic.gdx.scenes.scene2d.InputListener
 import com.badlogic.gdx.scenes.scene2d.Stage
 import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener
-import com.badlogic.gdx.utils.viewport.FitViewport
 import ro.klooseduard.streetsofsibiu.core.StreetsOfSibiuGame
 import ro.klooseduard.streetsofsibiu.core.input.AimInput
 import ro.klooseduard.streetsofsibiu.core.input.KeyboardInput
@@ -24,12 +23,14 @@ import ro.klooseduard.streetsofsibiu.core.platform.SafeArea
 import ro.klooseduard.streetsofsibiu.core.render.GodotView
 import ro.klooseduard.streetsofsibiu.core.render.PaddedTileAtlas
 import ro.klooseduard.streetsofsibiu.core.render.RoomRenderer
+import ro.klooseduard.streetsofsibiu.core.render.WideViewport
 import ro.klooseduard.streetsofsibiu.core.ui.HudView
 import ro.klooseduard.streetsofsibiu.core.ui.InventorySlot
 import ro.klooseduard.streetsofsibiu.core.ui.PauseView
 import ro.klooseduard.streetsofsibiu.core.ui.textureOf
 import ro.klooseduard.streetsofsibiu.core.ui.SettingsView
 import ro.klooseduard.streetsofsibiu.core.ui.UiKit
+import ro.klooseduard.streetsofsibiu.core.ui.coverScreen
 import ro.klooseduard.streetsofsibiu.core.ui.godotBounds
 import ro.klooseduard.streetsofsibiu.logic.data.ItemType
 import ro.klooseduard.streetsofsibiu.logic.data.Perk
@@ -149,8 +150,8 @@ class GameScreen(private val game: StreetsOfSibiuGame, resumed: RunSave? = null)
     private var isInTransition = false
     private var blackAlpha = 1.0
 
-    private val stage = Stage(FitViewport(UiKit.VIEW_W, UiKit.VIEW_H))
-    private val blackScreen = Image(game.ui.color(Color.BLACK)).apply { setSize(UiKit.VIEW_W, UiKit.VIEW_H) }
+    private val stage = Stage(WideViewport())
+    private val blackScreen = Image(game.ui.color(Color.BLACK)).apply { coverScreen() }
     private val interactLabel = game.ui.label("", UiKit.HINT_FONT_SIZE, outline = 6, outlineColor = Color.BLACK).apply { setAlignment(com.badlogic.gdx.utils.Align.center); isVisible = false }
     private val hud = HudView(game.ui, game::texture, ::tapSlot)
     private var dashButton: Actor? = null
@@ -247,7 +248,7 @@ class GameScreen(private val game: StreetsOfSibiuGame, resumed: RunSave? = null)
         parryButton?.godotBounds(r - 380f, b - 190f, 150f, 150f)
         reloadButton?.godotBounds(r - 560f, b - 160f, 120f, 120f)
         interactButton?.godotBounds(r - 700f, b - 160f, 120f, 120f)
-        hud.x = safe.left
+        hud.setPosition(safe.left + HUD_MARGIN_X, -safe.top - HUD_MARGIN_Y)
         hud.layoutSlots(r, b - 300f - SLOTS_ABOVE_DASH)
     }
 
@@ -265,13 +266,15 @@ class GameScreen(private val game: StreetsOfSibiuGame, resumed: RunSave? = null)
             stage.addActor(button)
         }
 
+    private val frameTopLeft: Vec2 get() = Vec2(camera.screenCenter.x - UiKit.VIEW_W / 2, camera.screenCenter.y - UiKit.VIEW_H / 2)
+
     private fun aimWorldPosition(): Vec2 {
         if (aimInput.usesStick) {
             val p = player.position
             val distance = aimInput.distance((player.heldItem as? HeldWeapon)?.def?.maxRange)
             return Vec2(p.x + aimInput.direction.x * distance, p.y + aimInput.direction.y * distance)
         }
-        val topLeft = camera.screenTopLeft
+        val topLeft = frameTopLeft
         return Vec2(topLeft.x + aimInput.aim.x, topLeft.y + aimInput.aim.y)
     }
 
@@ -402,6 +405,7 @@ class GameScreen(private val game: StreetsOfSibiuGame, resumed: RunSave? = null)
             if (dev) spawnDevEnemies(spawn.moduleBox.center)
             camera.resetSmoothing(player.position, TICK)
             player.body.position = spawn.moduleBox.center
+            camera.resetSmoothing(player.position, TICK)
             spawnInst.markInside(player.position, PLAYER_RADIUS, PLAYER_HALF_SEGMENT)
             if (dev) spawnDevGround(spawn.moduleBox.center)
             isInTransition = false
@@ -757,7 +761,11 @@ class GameScreen(private val game: StreetsOfSibiuGame, resumed: RunSave? = null)
         view.lookAt(Vec2(camera.screenCenter.x + shake.x, camera.screenCenter.y + shake.y))
         batch.projectionMatrix = view.camera.combined
         batch.begin()
-        room?.let { roomRenderer.draw(batch, it, Vec2.ZERO, Vec2(camera.screenTopLeft.x + shake.x, camera.screenTopLeft.y + shake.y), view.width, view.height) }
+        room?.let {
+            val topLeft = Vec2(camera.screenTopLeft.x + shake.x, camera.screenTopLeft.y + shake.y)
+            roomRenderer.drawSurroundings(batch, it, topLeft, view.width, view.height)
+            roomRenderer.draw(batch, it, Vec2.ZERO, topLeft, view.width, view.height, skipVoid = true)
+        }
         active?.let { inst ->
             val cone = regionFor(CONE_TEXTURE)
             for (r in inst.room.barricadeRects) batch.draw(cone, r.x, r.y, r.width, r.height)
@@ -791,7 +799,7 @@ class GameScreen(private val game: StreetsOfSibiuGame, resumed: RunSave? = null)
         interactLabel.isVisible = inter.labelVisible && !runtime.paused
         if (interactLabel.isVisible) {
             if (interactLabel.text.toString() != inter.labelText) interactLabel.setText(inter.labelText)
-            val topLeft = camera.screenTopLeft
+            val topLeft = frameTopLeft
             val w = interactLabel.prefWidth
             val h = interactLabel.prefHeight
             val x = (player.position.x - topLeft.x - w / 2).coerceIn(0f, UiKit.VIEW_W - w)
@@ -813,7 +821,7 @@ class GameScreen(private val game: StreetsOfSibiuGame, resumed: RunSave? = null)
         aimInput.draw(stage.batch, circle)
         if (aimInput.isTouching && !runtime.paused) {
             val target = aimWorldPosition()
-            val topLeft = camera.screenTopLeft
+            val topLeft = frameTopLeft
             stage.batch.setColor(1f, 1f, 1f, 0.8f)
             stage.batch.draw(crosshair, target.x - topLeft.x - 32f, UiKit.VIEW_H - (target.y - topLeft.y) - 32f, 64f, 64f)
             stage.batch.setColor(1f, 1f, 1f, 1f)
@@ -823,7 +831,7 @@ class GameScreen(private val game: StreetsOfSibiuGame, resumed: RunSave? = null)
 
     private fun drawDamageNumbers() {
         if (hitEffects.numbers.isEmpty()) return
-        val topLeft = camera.screenTopLeft
+        val topLeft = frameTopLeft
         stage.batch.projectionMatrix = stage.camera.combined
         stage.batch.begin()
         for (number in hitEffects.numbers) {
@@ -878,6 +886,11 @@ class GameScreen(private val game: StreetsOfSibiuGame, resumed: RunSave? = null)
 
     override fun resize(width: Int, height: Int) {
         view.resize(width, height)
+        camera.screenWidth = view.width
+        camera.screenHeight = view.height
+        camera.overscrollSide = OVERSCROLL_SIDE + (view.width - UiKit.VIEW_W) / 2
+        camera.overscrollTop = (view.height - UiKit.VIEW_H) / 2
+        camera.overscrollBottom = OVERSCROLL_BOTTOM + (view.height - UiKit.VIEW_H) / 2
         stage.viewport.update(width, height, true)
     }
 
@@ -893,6 +906,10 @@ class GameScreen(private val game: StreetsOfSibiuGame, resumed: RunSave? = null)
     companion object {
         private const val TICK = (1.0 / 60).toFloat()
         private const val CONTROL_MARGIN = 24f
+        private const val HUD_MARGIN_X = 40f
+        private const val HUD_MARGIN_Y = 16f
+        private const val OVERSCROLL_SIDE = 480f
+        private const val OVERSCROLL_BOTTOM = 300f
         private const val HIT_VIBRATION_MS = 40
         private const val AURA_RADIUS = 46f
         private val GOLDEN_AURA = Color(1f, 0.8f, 0.1f, 0.55f)

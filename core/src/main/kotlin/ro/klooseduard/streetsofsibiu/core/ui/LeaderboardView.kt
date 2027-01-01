@@ -19,7 +19,7 @@ class LeaderboardView(ui: UiKit) : Group() {
     init {
         setSize(UiKit.VIEW_W, UiKit.VIEW_H)
         touchable = Touchable.enabled
-        addActor(Image(ui.color(Color(0f, 0f, 0f, 0.9f))).apply { setSize(UiKit.VIEW_W, UiKit.VIEW_H) })
+        addActor(Image(ui.color(Color(0f, 0f, 0f, 0.9f))).apply { coverScreen() })
         addActor(Table().apply {
             setSize(UiKit.VIEW_W, UiKit.VIEW_H)
             add(title).padBottom(40f).row()

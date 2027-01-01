@@ -13,7 +13,7 @@ class EndlessChoiceView(ui: UiKit, onFinish: () -> Unit, onContinue: () -> Unit)
     init {
         setSize(UiKit.VIEW_W, UiKit.VIEW_H)
         touchable = Touchable.enabled
-        addActor(Image(ui.color(Color(0f, 0f, 0f, 0.85f))).apply { setSize(UiKit.VIEW_W, UiKit.VIEW_H) })
+        addActor(Image(ui.color(Color(0f, 0f, 0f, 0.85f))).apply { coverScreen() })
         fun button(text: String, action: () -> Unit) = ui.godotDefaultButton(text, 40).apply {
             addListener(object : ChangeListener() {
                 override fun changed(event: ChangeEvent?, actor: Actor?) {

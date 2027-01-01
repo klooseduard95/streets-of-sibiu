@@ -22,7 +22,7 @@ class UpgradeWindow(private val ui: UiKit, private val textures: (String) -> Tex
     init {
         setSize(UiKit.VIEW_W, UiKit.VIEW_H)
         content.setSize(UiKit.VIEW_W, UiKit.VIEW_H)
-        content.addActor(Image(ui.color(Color(1f, 1f, 1f, 0.17254902f))).apply { setSize(UiKit.VIEW_W, UiKit.VIEW_H) })
+        content.addActor(Image(ui.color(Color(1f, 1f, 1f, 0.17254902f))).apply { coverScreen() })
         cards.forEach { content.addActor(it) }
         addActor(content)
         isVisible = false

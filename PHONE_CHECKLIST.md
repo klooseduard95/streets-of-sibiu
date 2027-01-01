@@ -57,6 +57,9 @@ Scurtăturile se aplică doar primului nivel al unei rulări. După test: force-
 | B5 | Start Game | Apare tutorialul peste meniu (cu efectul CRT sub el, dacă era pornit) | | |
 | B6 | În tutorial atingeți „Start” | Ecran negru care se luminează, camera de start a nivelului 1, HUD (HP 100/100, Shield 0), inventar în dreapta, harta în stânga sus, Punch selectat | | |
 | B7 | Lăsați meniul deschis 2–3 minute | Muzica se repetă; foarte rar (1/250 pe secundă) se aude calul — nu e eroare | | |
+| B8 | Pe fiecare telefon (moto g15, Samsung S22): meniu, joc, pauză, carduri | Nicio margine neagră; butoanele și viața se văd întregi, neacoperite de colțurile rotunjite sau de cameră | | |
+| B9 | Mergeți în toate colțurile camerei de start | Omul nu ajunge sub degete; în jur se vede trotuar mai închis, nu negru | | |
+| B10 | Trageți joystick-ul departe într-o parte, apoi înapoi; faceți și mișcări foarte mici | Omul se întoarce repede; pornește la mișcări mici, dar stă pe loc cu degetul nemișcat | | |
 
 ## C. Controale pe ecran
 

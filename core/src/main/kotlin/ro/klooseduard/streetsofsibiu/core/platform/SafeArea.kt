@@ -11,14 +11,19 @@ object SafeArea {
     data class Rect(val left: Float, val top: Float, val right: Float, val bottom: Float)
 
     fun inView(viewport: Viewport, screenWidth: Int, screenHeight: Int, viewW: Float, viewH: Float): Rect {
-        val scaleX = viewport.screenWidth / viewW
-        val scaleY = viewport.screenHeight / viewH
+        val scaleX = viewport.screenWidth / viewport.worldWidth
+        val scaleY = viewport.screenHeight / viewport.worldHeight
         if (scaleX <= 0f || scaleY <= 0f) return Rect(0f, 0f, viewW, viewH)
         val viewTopOnScreen = screenHeight - viewport.screenY - viewport.screenHeight
-        val l = (left - viewport.screenX) / scaleX
-        val r = (screenWidth - right - viewport.screenX) / scaleX
-        val t = (top - viewTopOnScreen) / scaleY
-        val b = (screenHeight - bottom - viewTopOnScreen) / scaleY
-        return Rect(l.coerceIn(0f, viewW), t.coerceIn(0f, viewH), r.coerceIn(0f, viewW), b.coerceIn(0f, viewH))
+        val extraX = (viewport.worldWidth - viewW) / 2
+        val extraY = (viewport.worldHeight - viewH) / 2
+        val l = (left - viewport.screenX) / scaleX - extraX
+        val r = (screenWidth - right - viewport.screenX) / scaleX - extraX
+        val t = (top - viewTopOnScreen) / scaleY - extraY
+        val b = (screenHeight - bottom - viewTopOnScreen) / scaleY - extraY
+        return Rect(
+            l.coerceIn(-extraX, viewW + extraX), t.coerceIn(-extraY, viewH + extraY),
+            r.coerceIn(-extraX, viewW + extraX), b.coerceIn(-extraY, viewH + extraY),
+        )
     }
 }

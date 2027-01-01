@@ -4,13 +4,13 @@ import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.ScreenAdapter
 import com.badlogic.gdx.scenes.scene2d.Stage
 import com.badlogic.gdx.utils.ScreenUtils
-import com.badlogic.gdx.utils.viewport.FitViewport
 import ro.klooseduard.streetsofsibiu.core.StreetsOfSibiuGame
+import ro.klooseduard.streetsofsibiu.core.render.WideViewport
 import ro.klooseduard.streetsofsibiu.core.ui.SettingsView
 import ro.klooseduard.streetsofsibiu.core.ui.UiKit
 
 class OptionsScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
-    private val stage = Stage(FitViewport(UiKit.VIEW_W, UiKit.VIEW_H))
+    private val stage = Stage(WideViewport())
     private val view = SettingsView(game.ui, game.texture("menu.png"), game.buses, game.effects, game.music::applyVolumes) { game.showMainMenu() }
 
     init {

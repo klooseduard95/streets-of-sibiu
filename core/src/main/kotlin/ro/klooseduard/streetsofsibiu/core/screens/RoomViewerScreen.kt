@@ -112,7 +112,11 @@ class RoomViewerScreen(startRoom: String = RoomCatalog.SPAWN_ROOM) : LoopScreen(
         }
     }
 
-    override fun resize(width: Int, height: Int) = view.resize(width, height)
+    override fun resize(width: Int, height: Int) {
+        view.resize(width, height)
+        rig.screenWidth = view.width
+        rig.screenHeight = view.height
+    }
 
     override fun dispose() {
         batch.dispose()

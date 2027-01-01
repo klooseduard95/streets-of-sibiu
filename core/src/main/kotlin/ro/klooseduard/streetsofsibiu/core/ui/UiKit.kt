@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.Pixmap
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.scenes.scene2d.Actor
+import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.badlogic.gdx.scenes.scene2d.ui.Label
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable
@@ -115,6 +116,19 @@ fun textureOf(pixmap: Pixmap): Texture = try {
     Texture(pixmap)
 } finally {
     pixmap.dispose()
+}
+
+fun Actor.coverScreen() = setBounds(-UiKit.VIEW_W / 2, -UiKit.VIEW_H / 2, UiKit.VIEW_W * 2, UiKit.VIEW_H * 2)
+
+class CoverImage(texture: Texture) : Image(texture) {
+    override fun act(delta: Float) {
+        super.act(delta)
+        val viewport = stage?.viewport ?: return
+        val scale = maxOf(viewport.worldWidth / UiKit.VIEW_W, viewport.worldHeight / UiKit.VIEW_H)
+        val w = UiKit.VIEW_W * scale
+        val h = UiKit.VIEW_H * scale
+        setBounds((UiKit.VIEW_W - w) / 2, (UiKit.VIEW_H - h) / 2, w, h)
+    }
 }
 
 fun Actor.godotBounds(x: Float, y: Float, w: Float, h: Float, parentHeight: Float = UiKit.VIEW_H) {

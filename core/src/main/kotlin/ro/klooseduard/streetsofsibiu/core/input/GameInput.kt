@@ -77,7 +77,8 @@ class TouchStick(private val actions: ActionInput<Action>, private val viewport:
         val dx = p.x - origin.x
         val dy = p.y - origin.y
         val len = sqrt(dx * dx + dy * dy)
-        knob.set(if (len > RADIUS) origin.cpy().add(dx / len * RADIUS, dy / len * RADIUS) else p)
+        if (len > RADIUS) origin.set(p.x - dx / len * RADIUS, p.y - dy / len * RADIUS)
+        knob.set(p)
         val wanted = mutableSetOf<Action>()
         if (len > DEAD_ZONE) {
             val sector = Math.floorMod(floor((atan2(dy, dx) + Math.PI / 8) / (Math.PI / 4)).toInt(), 8)
@@ -124,7 +125,7 @@ class TouchStick(private val actions: ActionInput<Action>, private val viewport:
 
     companion object {
         private const val VIEW_W = 1920f
-        const val RADIUS = 150f
-        private const val DEAD_ZONE = 30f
+        const val RADIUS = 90f
+        const val DEAD_ZONE = 18f
     }
 }

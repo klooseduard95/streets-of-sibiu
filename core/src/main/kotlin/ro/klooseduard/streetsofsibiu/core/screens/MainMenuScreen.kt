@@ -11,20 +11,22 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener
 import com.badlogic.gdx.utils.Align
 import com.badlogic.gdx.utils.ScreenUtils
-import com.badlogic.gdx.utils.viewport.FitViewport
 import ro.klooseduard.streetsofsibiu.core.StreetsOfSibiuGame
 import ro.klooseduard.streetsofsibiu.core.render.CrtOverlay
+import ro.klooseduard.streetsofsibiu.core.render.WideViewport
 import ro.klooseduard.streetsofsibiu.core.ui.ConfirmView
+import ro.klooseduard.streetsofsibiu.core.ui.CoverImage
 import ro.klooseduard.streetsofsibiu.core.ui.Fonts
 import ro.klooseduard.streetsofsibiu.core.ui.LeaderboardView
 import ro.klooseduard.streetsofsibiu.core.ui.ShadowedLabel
 import ro.klooseduard.streetsofsibiu.core.ui.UiKit
+import ro.klooseduard.streetsofsibiu.core.ui.coverScreen
 import ro.klooseduard.streetsofsibiu.core.ui.godotBounds
 import ro.klooseduard.streetsofsibiu.core.ui.godotCentered
 
 class MainMenuScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
     private val ui = game.ui
-    private val stage = Stage(FitViewport(UiKit.VIEW_W, UiKit.VIEW_H))
+    private val stage = Stage(WideViewport())
     private val content = Group()
     private val tutorial = Group()
     private val leaderboardView = LeaderboardView(game.ui)
@@ -38,7 +40,7 @@ class MainMenuScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
 
     init {
         stage.addActor(content)
-        content.addActor(Image(game.texture("menu.png")).apply { setSize(UiKit.VIEW_W, UiKit.VIEW_H) })
+        content.addActor(CoverImage(game.texture("menu.png")))
 
         content.addActor(
             ShadowedLabel("Streets of Sibiu", game.fonts.get(Fonts.Face.MONTSERRAT, 100, lineSpacing = 3), Color.WHITE, Color.BLACK, 17, 0f, 5f)
@@ -88,7 +90,7 @@ class MainMenuScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
 
         tutorial.setSize(UiKit.VIEW_W, UiKit.VIEW_H)
         tutorial.isVisible = false
-        tutorial.addActor(Image(ui.color(Color(0f, 0f, 0f, 0.23529412f))).apply { setSize(UiKit.VIEW_W, UiKit.VIEW_H) })
+        tutorial.addActor(Image(ui.color(Color(0f, 0f, 0f, 0.23529412f))).apply { coverScreen() })
         tutorial.addActor(Image(ui.color(Color(0f, 0f, 0f, 0.9f))).apply { godotCentered(-550f, -350f, 550f, 350f) })
         val box = Table().apply { godotCentered(-530f, -330f, 530f, 330f); top(); defaults().spaceBottom(4f) }
         box.add().height(30f).row()

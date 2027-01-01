@@ -27,7 +27,7 @@ class SettingsView(ui: UiKit, background: Texture, private val buses: AudioBuses
 
     init {
         setSize(UiKit.VIEW_W, UiKit.VIEW_H)
-        addActor(Image(background).apply { setSize(UiKit.VIEW_W, UiKit.VIEW_H) })
+        addActor(CoverImage(background))
         addActor(ui.menuButton(" Go Back").apply {
             godotBounds(83f, 87f, 326f, 116f)
             addListener(object : ChangeListener() { override fun changed(event: ChangeEvent?, actor: Actor?) = onBack() })

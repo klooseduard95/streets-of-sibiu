@@ -5,8 +5,8 @@ import ro.klooseduard.streetsofsibiu.logic.math.Rect
 import ro.klooseduard.streetsofsibiu.logic.math.Vec2
 
 class CameraRig(
-    val screenWidth: Float = GodotProjectSettings.VIEWPORT_WIDTH.toFloat(),
-    val screenHeight: Float = GodotProjectSettings.VIEWPORT_HEIGHT.toFloat(),
+    var screenWidth: Float = GodotProjectSettings.VIEWPORT_WIDTH.toFloat(),
+    var screenHeight: Float = GodotProjectSettings.VIEWPORT_HEIGHT.toFloat(),
 ) {
     var smoothingEnabled = true
     var smoothingSpeed = 5f
@@ -16,6 +16,10 @@ class CameraRig(
     var limitTop = -10_000_000
     var limitRight = 10_000_000
     var limitBottom = 10_000_000
+
+    var overscrollSide = 0f
+    var overscrollTop = 0f
+    var overscrollBottom = 0f
 
     private var first = true
     private var cameraPos = Vec2.ZERO
@@ -46,6 +50,10 @@ class CameraRig(
     fun update(target: Vec2, delta: Float) {
         val w = screenWidth
         val h = screenHeight
+        val minX = limitLeft - overscrollSide
+        val maxX = limitRight + overscrollSide
+        val minY = limitTop - overscrollTop
+        val maxY = limitBottom + overscrollBottom
         val ret: Vec2
         if (!first) {
             var cx = target.x
@@ -53,19 +61,19 @@ class CameraRig(
             if (limitSmoothed && smoothingEnabled) {
                 val sx = cx - w * 0.5f
                 val sy = cy - h * 0.5f
-                if (limitLeft > limitRight - w) {
-                    cx -= sx + (w - limitRight - limitLeft) / 2
-                } else if (sx < limitLeft) {
-                    cx -= sx - limitLeft
-                } else if (sx + w > limitRight) {
-                    cx -= sx + w - limitRight
+                if (minX > maxX - w) {
+                    cx -= sx + (w - maxX - minX) / 2
+                } else if (sx < minX) {
+                    cx -= sx - minX
+                } else if (sx + w > maxX) {
+                    cx -= sx + w - maxX
                 }
-                if (limitTop > limitBottom - h) {
-                    cy -= sy + (h - limitBottom - limitTop) / 2
-                } else if (sy < limitTop) {
-                    cy -= sy - limitTop
-                } else if (sy + h > limitBottom) {
-                    cy -= sy + h - limitBottom
+                if (minY > maxY - h) {
+                    cy -= sy + (h - maxY - minY) / 2
+                } else if (sy < minY) {
+                    cy -= sy - minY
+                } else if (sy + h > maxY) {
+                    cy -= sy + h - maxY
                 }
             }
             cameraPos = Vec2(cx, cy)
@@ -87,19 +95,19 @@ class CameraRig(
         var left = ret.x - w * 0.5f
         var top = ret.y - h * 0.5f
         if (!smoothingEnabled || !limitSmoothed) {
-            if (limitLeft > limitRight - w) {
-                left = (limitLeft + limitRight - w) / 2
-            } else if (left < limitLeft) {
-                left = limitLeft.toFloat()
-            } else if (left + w > limitRight) {
-                left = limitRight - w
+            if (minX > maxX - w) {
+                left = (minX + maxX - w) / 2
+            } else if (left < minX) {
+                left = minX
+            } else if (left + w > maxX) {
+                left = maxX - w
             }
-            if (limitTop > limitBottom - h) {
-                top = (limitTop + limitBottom - h) / 2
-            } else if (top < limitTop) {
-                top = limitTop.toFloat()
-            } else if (top + h > limitBottom) {
-                top = limitBottom - h
+            if (minY > maxY - h) {
+                top = (minY + maxY - h) / 2
+            } else if (top < minY) {
+                top = minY
+            } else if (top + h > maxY) {
+                top = maxY - h
             }
         }
         screenCenter = Vec2(left + w * 0.5f, top + h * 0.5f)

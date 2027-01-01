@@ -25,6 +25,13 @@ object RoomTileSet {
 
     fun isSolid(c: AtlasCoord): Boolean = (c.y == 0 && c.x != 1) || c.y == 4
 
+    val PAVEMENT = AtlasCoord(1, 2)
+    val ROAD = AtlasCoord(0, 1)
+
+    fun isVoid(c: AtlasCoord): Boolean = (c.y == 0 && c.x >= 2) || c.y == 4
+
+    fun isRoad(c: AtlasCoord): Boolean = c.y == 1 || (c.y == 0 && c.x == 1)
+
     fun isWalkable(c: AtlasCoord): Boolean = !isSolid(c)
 }
 
@@ -72,4 +79,11 @@ data class RoomDef(
     val doors: List<DoorDef>,
     val moduleBox: Rect,
     val spawnNodes: List<SpawnNodeDef>,
-)
+) {
+    fun surroundingAt(x: Int, y: Int): AtlasCoord? {
+        val own = tiles.atlasAt(x, y)
+        if (own != null) return if (RoomTileSet.isVoid(own)) RoomTileSet.PAVEMENT else null
+        val edge = tiles.atlasAt(x.coerceIn(tiles.minX, tiles.minX + tiles.width - 1), y.coerceIn(tiles.minY, tiles.minY + tiles.height - 1))
+        return if (edge != null && RoomTileSet.isRoad(edge)) RoomTileSet.ROAD else RoomTileSet.PAVEMENT
+    }
+}

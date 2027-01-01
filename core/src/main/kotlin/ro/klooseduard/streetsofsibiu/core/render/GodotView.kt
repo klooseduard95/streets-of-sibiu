@@ -4,16 +4,16 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.GL20
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.utils.ScreenUtils
-import com.badlogic.gdx.utils.viewport.FitViewport
+import com.badlogic.gdx.utils.viewport.ExtendViewport
 import ro.klooseduard.streetsofsibiu.logic.GodotProjectSettings
 import ro.klooseduard.streetsofsibiu.logic.math.Vec2
 
 class GodotView {
-    val width = GodotProjectSettings.VIEWPORT_WIDTH.toFloat()
-    val height = GodotProjectSettings.VIEWPORT_HEIGHT.toFloat()
+    val camera = OrthographicCamera().apply { setToOrtho(true, DESIGN_W, DESIGN_H) }
+    val viewport = ExtendViewport(DESIGN_W, DESIGN_H, camera)
 
-    val camera = OrthographicCamera().apply { setToOrtho(true, width, height) }
-    val viewport = FitViewport(width, height, camera)
+    val width: Float get() = viewport.worldWidth
+    val height: Float get() = viewport.worldHeight
 
     fun resize(screenWidth: Int, screenHeight: Int) {
         viewport.update(screenWidth, screenHeight, true)
@@ -41,6 +41,8 @@ class GodotView {
     }
 
     companion object {
+        private val DESIGN_W = GodotProjectSettings.VIEWPORT_WIDTH.toFloat()
+        private val DESIGN_H = GodotProjectSettings.VIEWPORT_HEIGHT.toFloat()
         val CLEAR = Color(0.3f, 0.3f, 0.3f, 1f)
     }
 }

@@ -71,7 +71,7 @@ class HudView(private val ui: UiKit, textures: (String) -> Texture, private val 
 
     fun layoutSlots(right: Float, bottom: Float) {
         val left = right - SLOT_SIZE - x
-        val top = bottom - SLOTS_HEIGHT
+        val top = bottom - SLOTS_HEIGHT + y
         slotImages.forEachIndexed { i, img ->
             val group = if (i >= 3) SLOT_GROUP_GAP else 0f
             img.godotBounds(left, top + i * (SLOT_SIZE + SLOT_GAP) + group, SLOT_SIZE, SLOT_SIZE)
