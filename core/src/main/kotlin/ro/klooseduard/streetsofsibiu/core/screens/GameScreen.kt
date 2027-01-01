@@ -228,7 +228,8 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private fun aimWorldPosition(): Vec2 {
         if (aimInput.usesStick) {
             val p = player.position
-            return Vec2(p.x + aimInput.direction.x * aimInput.distance, p.y + aimInput.direction.y * aimInput.distance)
+            val distance = aimInput.distance((player.heldItem as? HeldWeapon)?.def?.maxRange)
+            return Vec2(p.x + aimInput.direction.x * distance, p.y + aimInput.direction.y * distance)
         }
         val topLeft = camera.screenTopLeft
         return Vec2(topLeft.x + aimInput.aim.x, topLeft.y + aimInput.aim.y)

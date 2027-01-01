@@ -22,7 +22,7 @@ class AimInput(
 ) : InputAdapter() {
     val aim = Vector2(VIEW_W * 0.75f, VIEW_H / 2)
     val direction = Vector2(1f, 0f)
-    var distance = MIN_DISTANCE; private set
+    private var deflection = 0f
     var isTouching = false; private set
     private var pointer = -1
     private val origin = Vector2()
@@ -79,8 +79,7 @@ class AimInput(
         if (len > DEAD_ZONE) {
             leftDeadZone = true
             direction.set(dx / len, -dy / len)
-            val t = ((minOf(len, RADIUS) - DEAD_ZONE) / (RADIUS - DEAD_ZONE)).coerceIn(0f, 1f)
-            distance = MIN_DISTANCE + t * (MAX_DISTANCE - MIN_DISTANCE)
+            deflection = ((minOf(len, RADIUS) - DEAD_ZONE) / (RADIUS - DEAD_ZONE)).coerceIn(0f, 1f)
             if (!firing) {
                 actions.press(Action.SHOOT)
                 firing = true
@@ -114,6 +113,8 @@ class AimInput(
         return true
     }
 
+    fun distance(weaponRange: Double?): Float = distanceFor(deflection, weaponRange)
+
     fun update() {
         if (tapReleaseAfter >= 0 && physicsFrame() > tapReleaseAfter) {
             actions.release(Action.SHOOT)
@@ -146,7 +147,13 @@ class AimInput(
         const val RADIUS = 75f
         const val DEAD_ZONE = 35f
         const val MIN_DISTANCE = 150f
-        const val MAX_DISTANCE = 600f
+        const val MAX_DISTANCE = 650f
         const val TAP_MILLIS = 250L
+
+        fun distanceFor(deflection: Float, weaponRange: Double?): Float {
+            val max = minOf(weaponRange?.toFloat() ?: MAX_DISTANCE, MAX_DISTANCE)
+            val min = minOf(MIN_DISTANCE, max)
+            return min + deflection.coerceIn(0f, 1f) * (max - min)
+        }
     }
 }
