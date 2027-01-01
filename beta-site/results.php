@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if (empty($_SESSION['admin'])) {
     ?><!DOCTYPE html>
 <html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>Rezultate — autentificare</title><link rel="stylesheet" href="style.css"></head>
+<meta name="robots" content="noindex"><title>Rezultate — autentificare</title><link rel="stylesheet" href="style.css?v=3"></head>
 <body><main><h1>Rezultate feedback</h1>
 <?php if ($loginError): ?><div class="card error"><p>Parolă greșită.</p></div><?php endif; ?>
 <?php if ($dbDown): ?><div class="card error"><p>Baza de date nu răspunde. Verificați datele din config.php (db_dsn, db_user, db_pass).</p></div><?php endif; ?>
@@ -50,7 +50,7 @@ try {
 } catch (PDOException $e) {
     error_log('results database unavailable: ' . $e->getMessage());
     http_response_code(503);
-    exit('<!DOCTYPE html><html lang="ro"><meta charset="utf-8"><link rel="stylesheet" href="style.css"><main><h1>Rezultate feedback</h1><div class="card error"><p>Baza de date nu răspunde. Verificați datele din config.php (db_dsn, db_user, db_pass).</p></div></main></html>');
+    exit('<!DOCTYPE html><html lang="ro"><meta charset="utf-8"><link rel="stylesheet" href="style.css?v=3"><main><h1>Rezultate feedback</h1><div class="card error"><p>Baza de date nu răspunde. Verificați datele din config.php (db_dsn, db_user, db_pass).</p></div></main></html>');
 }
 $columns = columns();
 
@@ -95,7 +95,7 @@ $phones = count(array_unique(array_filter(array_column($rows, 'telefon'))));
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Rezultate feedback — Streets of Sibiu</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <main class="wide">

@@ -86,11 +86,12 @@ $fromGame = $_SERVER['REQUEST_METHOD'] !== 'POST' && array_filter(array_intersec
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Feedback — Streets of Sibiu</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
+<header class="topbar"><a class="name" href="index.php">Streets of Sibiu</a><nav><a href="leaderboard.php">Clasament</a></nav></header>
 <main>
-<h1>Feedback — Streets of Sibiu</h1>
+<h1>Cum a fost?</h1>
 <?php if ($saved): ?>
 <div class="card notice"><strong>Mulțumim!</strong><p>Răspunsul tău a fost salvat. Ne ajută direct la versiunea finală.</p></div>
 <p><a href="index.php">Înapoi la pagina jocului</a></p>

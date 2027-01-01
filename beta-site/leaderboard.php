@@ -15,11 +15,12 @@ try {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="30">
 <title>Clasament — Streets of Sibiu</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
+<header class="topbar"><a class="name" href="index.php">Streets of Sibiu</a><nav><a href="feedback.php">Feedback</a></nav></header>
 <main>
-<h1>Clasament — Streets of Sibiu</h1>
+<h1>Clasament</h1>
 <p>Cel mai bun scor al fiecărei porecle. Pagina se actualizează singură la 30 de secunde.</p>
 <?php if ($rows === null): ?>
 <div class="card error"><p>Clasamentul nu este disponibil acum. Încearcă mai târziu.</p></div>
