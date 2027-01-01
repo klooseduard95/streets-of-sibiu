@@ -93,7 +93,7 @@ Scurtăturile se aplică doar primului nivel al unei rulări. După test: force-
 | E2 | Apăsați E | Obiectul intră în primul slot liber de tipul lui; o armă se și selectează | | |
 | E3 | Cu sloturile de arme principale pline, mergeți la altă armă principală și apăsați E | Arma din slotul selectat se schimbă cu cea de jos („Switch with …”) | | |
 | E4 | O armă secundară (Knife) pe jos, apăsați E | Intră în slotul 3, în locul lui Punch, oricare slot e selectat (diferența D29) | | |
-| E5 | Health Potion cu HP sub 100: selectați slotul, apoi atingeți dreapta | +40 HP, sunet de băutură, slotul se golește. Cu HP 100 nu se consumă (ca în original) | | |
+| E5 | Health Potion cu HP sub maxim (și peste 100, dacă maximul e mai mare): selectați slotul, apoi atingeți dreapta | +40 HP, sunet de băutură, slotul se golește. La HP maxim nu se consumă | | |
 | E6 | Shield | +150 Shield în HUD, personajul merge mai încet 10 s | | |
 | E6b | Atingeți de două ori slotul unui consumabil | Prima atingere îl selectează (HUD neschimbat), a doua îl folosește și golește slotul | | |
 | E7 | Speed, Rage, Armor, Stun Grenade, Ghost, Adrenaline | Efectul din descriere pe durata indicată (Stun: inamicii stau 6 s și jucătorul pierde 20 HP; Ghost: nu primiți daune 5 s) | | |
