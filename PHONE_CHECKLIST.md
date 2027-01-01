@@ -29,7 +29,7 @@ adb shell "am start -n ro.klooseduard.streetsofsibiu/.AndroidLauncher -e screen 
 | `-e room exit` | începe în camera de ieșire a primului nivel, cu inamicii eliminați |
 | `-e items primary_medium,primary_short` | pune arme în inventar (`primary_medium`, `primary_short`, `primary_alternative`, `primary_sniper`, `secondary_knife`, `secondary_bat`, `secondary_chainsaw`) |
 | `-e ground 'consumable_health@120,0;consumable_shield@-120,0'` | pune obiecte pe jos lângă jucător (consumabile: `consumable_health`, `consumable_shield`, `consumable_speed`, `consumable_x2dmg`, `consumable_dmg_reduction`, `consumable_enemy_stun`, `consumable_ghost`, `consumable_ups_and_downs`) |
-| `-e dash short` | dash deblocat: `short`, `medium` sau `long` |
+| `-e dash short` | dash deblocat: `short` sau `medium` |
 | `-e parry normal` | parry deblocat: `normal`, `medium` sau `charge` |
 | `-e enemies 'thief@300,0;rat@-300,0'` | inamici lângă jucător (`rat`, `pigeon`, `thief`, `criminal`, `ghost`, `marshmallow`, `king_rotta`) |
 | `-e reward big_upgrades` | deschide o fereastră de recompensă |
@@ -97,14 +97,13 @@ Scurtăturile se aplică doar primului nivel al unei rulări. După test: force-
 | E6 | Shield | +150 Shield în HUD, personajul merge mai încet 10 s | | |
 | E7 | Speed, Rage, Armor, Stun Grenade, Ghost, Adrenaline | Efectul din descriere pe durata indicată (Stun: inamicii stau 6 s și jucătorul pierde 20 HP; Ghost: nu primiți daune 5 s) | | |
 
-## F. Dash (scurtătură: `-e dash short`, apoi `medium`, apoi `long`)
+## F. Dash (scurtătură: `-e dash short`, apoi `medium`)
 
 | ID | Pași | Rezultat așteptat | Rezultat | Notă |
 |---|---|---|---|---|
 | F1 | Fără dash deblocat, apăsați DASH | O alunecare scurtă de ~40 px (ca în original) | | |
 | F2 | Short: mergeți și apăsați DASH | Teleport scurt pe direcția de mers, apoi alunecare; personajul se colorează albastru; o urmă de „fantome”; nu primește daune în timpul alunecării; 1 s pauză până la următorul | | |
 | F3 | Medium | Ca Short, cu pauză de 0,5 s și +2 muniție la arma din mână | | |
-| F4 | Long („Teleport”): țintiți cu joystick-ul drept (cât de mult îl împingeți = cât de departe), lăsați-l, apoi DASH | Teleport în direcția țintită, la distanța arătată de țintă (150–600 px); fără invulnerabilitate | | |
 
 ## G. Parry (scurtătură: `-e parry normal`, `medium`, `charge` și `-e enemies 'thief@300,0'`)
 
@@ -142,7 +141,7 @@ Scurtăturile se aplică doar primului nivel al unei rulări. După test: force-
 |---|---|---|---|---|
 | J1 | Curățați o cameră | După ~1 s apare fereastra cu carduri; jocul stă pe pauză | | |
 | J2 | Alegeți un card | Fereastra se închide; efectul se vede în statistici (pauză) sau în inventar | | |
-| J3 | Ieșirea nivelurilor 1–7 | Recompensele nivelului, apoi un upgrade mare: 1 Knife; 2 Bat sau Chainsaw + dash scurt; 3 Basic rifle; 4 alegerea dash-ului; 5 SMG, Negev sau Sniper + parry normal; 6 alegerea parry-ului; 7 încă un upgrade mare | | |
+| J3 | Ieșirea nivelurilor 1–7 | Recompensele nivelului, apoi un upgrade mare: 1 Knife; 2 Bat sau Chainsaw + dash scurt; 3 Basic rifle; 4 Medium Dash; 5 SMG, Negev sau Sniper + parry normal; 6 alegerea parry-ului; 7 încă un upgrade mare | | |
 
 ## K. Boss — King Rotta (scurtătură: `-e level 8`)
 

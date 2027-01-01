@@ -1,6 +1,6 @@
 package ro.klooseduard.streetsofsibiu.logic.data
 
-enum class DashType { NONE, SHORT, MEDIUM, LONG }
+enum class DashType { NONE, SHORT, MEDIUM }
 
 enum class ParryType { NORMAL, MEDIUM, CHARGE }
 
@@ -20,7 +20,7 @@ enum class RewardPool(val godotName: String, val numChoices: Int, val shuffle: B
     BIG_UPGRADES("big_upgrades", 3, true),
     FIRST_WEAPONS("first_weapons", 2, true),
     SECOND_WEAPONS("second_weapons", 3, false),
-    DASH("dash", 2, false),
+    DASH("dash", 1, false),
     SMALL_DASH("small_dash", 1, false),
     KNIFE("knife", 1, false),
     BASIC_GUN("basic_gun", 1, false),
@@ -71,11 +71,8 @@ object UpgradePools {
 
     val dashChoices = listOf(
         UpgradeCard.DashCard(
-            "Medium Dash\n2 Tiles\nReloads 2 bullets\nReduces sniper cooldown by 0.2s\nHas invincibility frames\n0.5s Cooldown",
+            "Medium Dash\n2 Tiles\nReloads 2 bullets\nReloads the sniper\nHas invincibility frames\n0.5s Cooldown",
             ICONS + "dash2.png", DashType.MEDIUM),
-        UpgradeCard.DashCard(
-            "Teleport Dash\nMove to cursor\n-33% Speed for 1s\nHas invincibility frames\n2s Cooldown",
-            ICONS + "dash1.png", DashType.LONG),
     )
 
     val smallDashChoice = listOf(

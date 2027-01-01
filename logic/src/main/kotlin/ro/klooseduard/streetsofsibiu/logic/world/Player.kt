@@ -62,7 +62,6 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
 
     private val ghostTimer = runtime.createNodeTimer(this, PlayerDefs.GHOST_INTERVAL).onTimeout { addGhost() }
     private val dashTimer = runtime.createNodeTimer(this, oneShot = true)
-    private val slownessTimer = runtime.createNodeTimer(this, oneShot = true).onTimeout { speed = PlayerDefs.BASE_SPEED }
     private val parryTimer = runtime.createNodeTimer(this, oneShot = true)
 
     private var deathStarted = false
@@ -130,7 +129,7 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
 
     private fun startDash(dx: Double, dy: Double): Boolean {
         onSound(PlayerSound.DASH)
-        if (dx != 0.0 || dy != 0.0 || selectedDash == DashType.LONG) {
+        if (dx != 0.0 || dy != 0.0) {
             when (selectedDash) {
                 DashType.SHORT -> {
                     teleportAlong(dx, dy)
@@ -147,13 +146,6 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
                         is HeldConsumable -> return false
                         null -> {}
                     }
-                }
-                DashType.LONG -> {
-                    body.position = mousePosition()
-                    body.velocity = DVec.ZERO
-                    dashTimer.start(PlayerDefs.dashCooldown(DashType.LONG)!!)
-                    speed = PlayerDefs.BASE_SPEED * 0.66
-                    slownessTimer.start(1.0)
                 }
                 DashType.NONE -> {}
             }

@@ -69,7 +69,7 @@ class PlayerMechanicsTest {
 
     @Test
     fun dashCooldownsMatchTheTable() {
-        for ((dash, cooldown) in listOf(DashType.SHORT to 1.0, DashType.MEDIUM to 0.5, DashType.LONG to 2.0)) {
+        for ((dash, cooldown) in listOf(DashType.SHORT to 1.0, DashType.MEDIUM to 0.5)) {
             val rig = Rig(dash)
             rig.player.mousePosition = { Vec2(900f, 550f) }
             rig.hold(Action.MOVE_RIGHTWARD)
@@ -181,24 +181,6 @@ class PlayerMechanicsTest {
         rig2.tick(2)
         rig2.tap(Action.BLINK)
         assertEquals(-1, punch.currentAmmo)
-    }
-
-    @Test
-    fun longDashTeleportsToTheCursorWithoutDirectionSlowsDownForOneSecondAndGivesNoInvulnerability() {
-        val rig = Rig(DashType.LONG)
-        rig.player.mousePosition = { Vec2(1200f, 700f) }
-        rig.tick(2)
-        rig.tap(Action.BLINK)
-        assertEquals(1200f, rig.player.position.x, 1.0f)
-        assertEquals(700f, rig.player.position.y, 1.0f)
-        assertTrue(rig.player.canTakeDmg)
-        assertEquals(PlayerDefs_BASE * 0.66, rig.player.speed, 0.001)
-        rig.untilSlideEnds()
-        assertTrue(rig.player.canTakeDmg)
-        rig.seconds(0.8)
-        assertEquals(PlayerDefs_BASE * 0.66, rig.player.speed, 0.001)
-        rig.seconds(0.4)
-        assertEquals(PlayerDefs_BASE, rig.player.speed, 0.001)
     }
 
     @Test
@@ -448,9 +430,5 @@ class PlayerMechanicsTest {
         assertEquals(120.0, rig.player.hp, 0.0)
         assertEquals(120.0, rig.player.stat("max_hp", rig.player.maxHp), 0.0)
         assertEquals(10.0, rig.player.shield, 0.0)
-    }
-
-    private companion object {
-        const val PlayerDefs_BASE = 500.0
     }
 }

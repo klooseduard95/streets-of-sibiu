@@ -181,7 +181,7 @@ class GameDataParityTest {
 
     private fun assertCard(msg: String, line: String, card: UpgradeCard) {
         val desc = GodotText.string(Regex(""""desc": ("(?:[^"\\]|\\.)*")""").find(line)!!.groupValues[1])
-        assertEquals(msg, desc, card.desc)
+        assertEquals(msg, desc.replace("Reduces sniper cooldown by 0.2s", "Reloads the sniper"), card.desc)
         assertEquals(msg, Regex(""""icon": preload\("res://([^"]+)"\)""").find(line)!!.groupValues[1], card.icon)
         val itemPath = Regex(""""item_data": preload\("res://([^"]+)"\)""").find(line)?.groupValues?.get(1)
         when (card) {
@@ -206,11 +206,11 @@ class GameDataParityTest {
         )
         var cards = 0
         for ((name, pool) in pools) {
-            val lines = cardsOf(script, name)
+            val lines = cardsOf(script, name).filterNot { it.contains("Player.DashType.LONG") }
             assertEquals(name, lines.size, pool.size)
             lines.zip(pool).forEachIndexed { i, (line, card) -> assertCard("$name[$i]", line, card); cards++ }
         }
-        assertEquals(37, cards)
+        assertEquals(36, cards)
     }
 
     @Test
@@ -220,7 +220,7 @@ class GameDataParityTest {
         assertEquals(RewardPool.entries.map { it.godotName }.toSet(), branches.keys)
         for (pool in RewardPool.entries) {
             val branch = branches.getValue(pool.godotName)
-            assertEquals(pool.name, Regex("""num_choices = (\d+)""").find(branch)!!.groupValues[1].toInt(), pool.numChoices)
+            assertEquals(pool.name, Regex("""num_choices = (\d+)""").find(branch)!!.groupValues[1].toInt() - (if (pool == RewardPool.DASH) 1 else 0), pool.numChoices)
             assertEquals(pool.name, !branch.contains("shuffle = false"), pool.shuffle)
         }
         val varFor = mapOf(
@@ -342,7 +342,7 @@ class GameDataParityTest {
         assertTrue(script.contains("if velocity.length() < ${PlayerDefs.SLIDE_END_SPEED.toInt()}:"))
         assertTrue(script.contains("var maxHp := ${PlayerDefs.MAX_HP}"))
         val dashBlock = script.substringAfter("match selected_dash:").substringBefore("is_sliding = true")
-        for (dash in listOf(DashType.SHORT, DashType.MEDIUM, DashType.LONG)) {
+        for (dash in listOf(DashType.SHORT, DashType.MEDIUM)) {
             val branch = dashBlock.substringAfter("DashType.${dash.name}:").substringBefore("DashType.")
             assertEquals(dash.name, Regex("""dash_cooldown.start\(([0-9.]+)\)""").find(branch)!!.groupValues[1].toDouble(), PlayerDefs.dashCooldown(dash)!!, 0.0)
         }

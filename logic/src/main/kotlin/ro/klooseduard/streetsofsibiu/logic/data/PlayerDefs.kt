@@ -22,7 +22,6 @@ object PlayerDefs {
     fun dashCooldown(dash: DashType): Double? = when (dash) {
         DashType.SHORT -> 1.0
         DashType.MEDIUM -> 0.5
-        DashType.LONG -> 2.0
         DashType.NONE -> null
     }
 
