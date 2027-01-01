@@ -56,8 +56,8 @@ class UpgradeWindow(private val ui: UiKit, private val textures: (String) -> Tex
 
     private inner class Card : Group() {
         private val icon = Image().apply { setScaling(Scaling.fit); setAlign(Align.center) }
-        private val title = ui.label("", 16, color = Color(1f, 0.49803922f, 0.3137255f, 1f)).apply { setAlignment(Align.center); wrap = true }
-        private val text = ui.label("", 16).apply { setAlignment(Align.center); wrap = true }
+        private val title = ui.label("", UiKit.HINT_FONT_SIZE, color = Color(1f, 0.49803922f, 0.3137255f, 1f)).apply { setAlignment(Align.center); wrap = true }
+        private val text = ui.label("", UiKit.HINT_FONT_SIZE).apply { setAlignment(Align.center); wrap = true }
         private val textBox = Table()
         private val hover = Image(ui.flat(Color(1f, 1f, 1f, 0f), corner = 10, border = 6, borderColor = Color.WHITE, drawCenter = false, expand = 6f))
         private val pressed = Image(ui.flat(Color(1f, 1f, 1f, 0.31764707f), corner = 10, border = 6, borderColor = Color.WHITE, shadowSize = 0, shadowOffsetY = 5f, shadowColor = Color(0f, 0f, 0f, 0.76862746f)))
@@ -68,13 +68,13 @@ class UpgradeWindow(private val ui: UiKit, private val textures: (String) -> Tex
             addActor(Image(ui.flat(Color(0.2509804f, 0.2509804f, 0.2509804f, 0.5372549f), corner = 10, border = 3, borderColor = Color.BLACK)).apply { setSize(CARD_W, CARD_H) })
             val inner = Color(0.14333999f, 0.14333999f, 0.14333999f, 0.49803922f)
             val innerBorder = Color(0.105882354f, 0.105882354f, 0.105882354f, 0.68235296f)
-            addActor(Image(ui.flat(inner, border = 5, borderColor = innerBorder)).apply { godotBounds(41f, 35f, 318.3125f, 169f, CARD_H) })
-            addActor(Image(ui.flat(inner, border = 5, borderColor = innerBorder)).apply { godotBounds(14.13f, 223f, 371.74f, 264f, CARD_H) })
-            addActor(icon.apply { godotBounds(50f, 44f, 300f, 150f, CARD_H) })
+            addActor(Image(ui.flat(inner, border = 5, borderColor = innerBorder)).apply { godotBounds((CARD_W - 318.3125f) / 2, 25f, 318.3125f, 169f, CARD_H) })
+            addActor(Image(ui.flat(inner, border = 5, borderColor = innerBorder)).apply { godotBounds(14f, 208f, CARD_W - 28f, CARD_H - 222f, CARD_H) })
+            addActor(icon.apply { godotBounds((CARD_W - 300f) / 2, 34f, 300f, 150f, CARD_H) })
             textBox.top()
-            textBox.add(title).width(343f).row()
-            textBox.add(text).width(343f).row()
-            addActor(textBox.apply { godotBounds(28.5f, 235f, 343f, 240f, CARD_H) })
+            textBox.add(title).width(TEXT_W).row()
+            textBox.add(text).width(TEXT_W).row()
+            addActor(textBox.apply { godotBounds((CARD_W - TEXT_W) / 2, 216f, TEXT_W, CARD_H - 238f, CARD_H) })
             hover.isVisible = false
             pressed.isVisible = false
             addActor(hover.apply { setSize(CARD_W, CARD_H) })
@@ -144,8 +144,9 @@ class UpgradeWindow(private val ui: UiKit, private val textures: (String) -> Tex
     }
 
     companion object {
-        const val CARD_W = 400f
-        const val CARD_H = 500f
-        const val SEPARATION = 60f
+        const val CARD_W = 570f
+        const val CARD_H = 690f
+        const val TEXT_W = 526f
+        const val SEPARATION = 40f
     }
 }

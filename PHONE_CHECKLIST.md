@@ -55,7 +55,7 @@ Scurtăturile se aplică doar primului nivel al unei rulări. După test: force-
 | B3 | Porniți efectul, mergeți în Options, apoi „Go Back” | Meniul revine **fără** efect (ca în original) | | |
 | B4 | În Options mutați pe rând Master, Music, SFX la 0 și înapoi | Volumul muzicii se schimbă imediat; la 0 nu se aude | | |
 | B5 | Start Game | Apare tutorialul peste meniu (cu efectul CRT sub el, dacă era pornit) | | |
-| B6 | În tutorial atingeți „Start” | Ecran negru care se luminează, camera de start a nivelului 1, HUD (HP 100/100, Shield 0), inventar jos | | |
+| B6 | În tutorial atingeți „Start” | Ecran negru care se luminează, camera de start a nivelului 1, HUD (HP 100/100, Shield 0), inventar în dreapta, harta în stânga sus, Punch selectat | | |
 | B7 | Lăsați meniul deschis 2–3 minute | Muzica se repetă; foarte rar (1/250 pe secundă) se aude calul — nu e eroare | | |
 
 ## C. Controale pe ecran
@@ -69,8 +69,8 @@ Scurtăturile se aplică doar primului nivel al unei rulări. După test: force-
 | C5 | Mișcare și țintire în același timp (două degete) | Ambele merg simultan | | |
 | C6 | Butoanele DASH, PARRY, E, R și pauza (sus-dreapta) | Toate sunt vizibile complet, nimic nu e tăiat de margine, cameră sau bara de navigare | | |
 | C7 | Atingeți fiecare slot din inventar | Slotul atins devine galben (selectat) | | |
-| C8 | Țineți apăsat ~0,5 s pe slotul cu Punch | Apare caseta cu „Punch / 2 Damage / 0.2s Cooldown / 1 Tile Range” deasupra degetului; dispare la ridicare; slotul selectat **nu** se schimbă | | |
-| C9 | Sloturile de jos: atingeți marginea de jos a ecranului | Notați dacă atingerea deschide gesturile sistemului în loc să selecteze slotul (diferența D16) | | |
+| C8 | Țineți apăsat ~0,5 s pe slotul cu Punch | Apare caseta cu „Punch / 2 Damage / 0.2s Cooldown / 1 Tile Range” în stânga slotului; dispare la ridicare; slotul selectat **nu** se schimbă | | |
+| C9 | Mergeți dintr-o cameră în alta și urmăriți harta din stânga sus | Camera curentă e albă, cele vizitate albastre, punctul portocaliu e personajul, pătratul verde e ieșirea | | |
 
 ## D. Arme (scurtătură: `-e items primary_medium,primary_short` și altele pe rând)
 
@@ -90,7 +90,7 @@ Scurtăturile se aplică doar primului nivel al unei rulări. După test: force-
 | ID | Pași | Rezultat așteptat | Rezultat | Notă |
 |---|---|---|---|---|
 | E1 | Mergeți lângă un obiect | Sub personaj apare „Pick up …” | | |
-| E2 | Apăsați E | Obiectul intră în primul slot liber de tipul lui | | |
+| E2 | Apăsați E | Obiectul intră în primul slot liber de tipul lui; o armă se și selectează | | |
 | E3 | Cu sloturile de arme principale pline, mergeți la altă armă principală și apăsați E | Arma din slotul selectat se schimbă cu cea de jos („Switch with …”) | | |
 | E4 | O armă secundară (Knife) pe jos, apăsați E | Intră în slotul 3, în locul lui Punch, oricare slot e selectat (diferența D29) | | |
 | E5 | Health Potion cu HP sub 100: selectați slotul, apoi atingeți dreapta | +40 HP, sunet de băutură, slotul se golește. Cu HP 100 nu se consumă (ca în original) | | |

@@ -64,6 +64,7 @@ import ro.klooseduard.streetsofsibiu.logic.world.RoomCollision
 import ro.klooseduard.streetsofsibiu.logic.world.Level
 import ro.klooseduard.streetsofsibiu.logic.world.LevelDoor
 import ro.klooseduard.streetsofsibiu.logic.world.LevelGenerator
+import ro.klooseduard.streetsofsibiu.logic.world.LevelMap
 import ro.klooseduard.streetsofsibiu.logic.world.LevelRoom
 import ro.klooseduard.streetsofsibiu.logic.world.RoomInstance
 import ro.klooseduard.streetsofsibiu.logic.data.LevelRules
@@ -71,6 +72,7 @@ import ro.klooseduard.streetsofsibiu.logic.data.RewardPool
 import ro.klooseduard.streetsofsibiu.logic.data.UpgradeCard
 import ro.klooseduard.streetsofsibiu.logic.data.UpgradePools
 import ro.klooseduard.streetsofsibiu.logic.runtime.ProcessMode
+import ro.klooseduard.streetsofsibiu.core.ui.MiniMapView
 import ro.klooseduard.streetsofsibiu.core.ui.UpgradeWindow
 import ro.klooseduard.streetsofsibiu.core.ui.DeathView
 import ro.klooseduard.streetsofsibiu.logic.world.PlayerStatsText
@@ -118,7 +120,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
 
     private val stage = Stage(FitViewport(UiKit.VIEW_W, UiKit.VIEW_H))
     private val blackScreen = Image(game.ui.color(Color.BLACK)).apply { setSize(UiKit.VIEW_W, UiKit.VIEW_H) }
-    private val interactLabel = game.ui.label("", 16).apply { setAlignment(com.badlogic.gdx.utils.Align.center); isVisible = false }
+    private val interactLabel = game.ui.label("", UiKit.HINT_FONT_SIZE, outline = 6, outlineColor = Color.BLACK).apply { setAlignment(com.badlogic.gdx.utils.Align.center); isVisible = false }
     private val hud = HudView(game.ui, game::texture, ::selectSlot)
     private var dashButton: Actor? = null
     private var parryButton: Actor? = null
@@ -176,6 +178,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         player.onWeaponSound = game::playSfx
         player.bullets.targets = { enemies.bulletTargets }
         player.inventory.onChanged = ::refreshInventory
+        player.inventory.selected = PUNCH_SLOT
         game.devItems?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.forEach { id ->
             Weapons.all.firstOrNull { it.id == id || it.name.equals(id, ignoreCase = true) }?.let(player.inventory::addItem)
         }
@@ -205,6 +208,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         reloadButton?.godotBounds(r - 560f, b - 160f, 120f, 120f)
         interactButton?.godotBounds(r - 700f, b - 160f, 120f, 120f)
         hud.x = safe.left
+        hud.layoutSlots(r, b - 300f - SLOTS_ABOVE_DASH)
     }
 
     private fun actionButton(text: String, action: Action, x: Float, y: Float, size: Float): Actor =
@@ -268,6 +272,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
             instances.clear()
             val generated = generator.generate(currentLevel)
             level = generated
+            hud.miniMap.map = LevelMap(generated, MiniMapView.MAP_W, MiniMapView.MAP_H)
             for (r in generated.rooms) {
                 val inst = RoomInstance(r, runtime, player, currentLevel)
                 inst.enemies.onEnemySound = ::playEnemySound
@@ -311,6 +316,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private fun enterRoom(inst: RoomInstance) {
         active = inst
         room = inst.room.def
+        hud.miniMap.map?.enter(inst.room)
         world = inst.world
         player.bullets.clear()
         player.bullets.world = inst.world
@@ -639,12 +645,18 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
 
         blackScreen.color.a = blackAlpha.toFloat()
         hud.setAmmo(ammoText())
+        hud.miniMap.playerPosition = player.position
+        hud.miniMap.isVisible = !runtime.paused
         val inter = player.interaction
         interactLabel.isVisible = inter.labelVisible && !runtime.paused
         if (interactLabel.isVisible) {
             if (interactLabel.text.toString() != inter.labelText) interactLabel.setText(inter.labelText)
             val topLeft = camera.screenTopLeft
-            interactLabel.godotBounds(player.position.x - topLeft.x - 150f, player.position.y - topLeft.y + 42f, 300f, 24.7f)
+            val w = interactLabel.prefWidth
+            val h = interactLabel.prefHeight
+            val x = (player.position.x - topLeft.x - w / 2).coerceIn(0f, UiKit.VIEW_W - w)
+            val y = (player.position.y - topLeft.y + 54f).coerceAtMost(UiKit.VIEW_H - h)
+            interactLabel.godotBounds(x, y, w, h)
         }
         dashButton?.isVisible = !runtime.paused
         parryButton?.isVisible = !runtime.paused
@@ -725,6 +737,8 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     companion object {
         private const val TICK = (1.0 / 60).toFloat()
         private const val CONTROL_MARGIN = 24f
+        private const val PUNCH_SLOT = 2
+        private const val SLOTS_ABOVE_DASH = 20f
         private const val PLAYER_RADIUS = 30.0
         private const val PLAYER_HALF_SEGMENT = 12.5
         private const val CONE_TEXTURE = "cone.png"

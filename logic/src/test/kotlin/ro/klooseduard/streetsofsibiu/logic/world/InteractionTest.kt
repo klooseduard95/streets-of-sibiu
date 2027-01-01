@@ -127,6 +127,29 @@ class InteractionTest {
     }
 
     @Test
+    fun aPickedUpWeaponIsSelectedButAConsumableIsNot() {
+        val rig = Rig()
+        rig.player.inventory.selected = 2
+        rig.ground(Weapons.NEGEV)
+        rig.tick(2)
+        rig.pressInteract()
+        assertEquals(0, rig.player.inventory.selected)
+        assertEquals(Weapons.NEGEV.modifiers.size, rig.player.weaponModifiers.size)
+        rig.ground(Weapons.KNIFE)
+        rig.tick(2)
+        rig.pressInteract()
+        assertEquals(2, rig.player.inventory.selected)
+        assertEquals(Weapons.KNIFE, (rig.player.inventory.selectedItem as HeldWeapon).def)
+        val other = Rig()
+        other.player.inventory.selected = 2
+        other.ground(Consumables.HEALTH)
+        other.tick(2)
+        other.pressInteract()
+        assertTrue(other.player.inventory.items[3] is HeldConsumable)
+        assertEquals(2, other.player.inventory.selected)
+    }
+
+    @Test
     fun anItemThatCannotBePickedUpDoesNotHideTheExit() {
         val rig = Rig()
         rig.player.inventory.addItem(Weapons.MEDIUM_RIFLE)

@@ -62,11 +62,11 @@ class MainMenuScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
         tutorial.setSize(UiKit.VIEW_W, UiKit.VIEW_H)
         tutorial.isVisible = false
         tutorial.addActor(Image(ui.color(Color(0f, 0f, 0f, 0.23529412f))).apply { setSize(UiKit.VIEW_W, UiKit.VIEW_H) })
-        tutorial.addActor(Image(ui.color(Color(0f, 0f, 0f, 0.67058825f))).apply { godotCentered(-500f, -300f, 500f, 300f) })
-        val box = Table().apply { godotCentered(-480f, -280f, 480f, 280f); top(); defaults().spaceBottom(4f) }
-        box.add().height(100f).row()
-        box.add(ui.label(TUTORIAL_TEXT, 16).apply { setAlignment(Align.center) }).center().row()
-        box.add().height(50f).row()
+        tutorial.addActor(Image(ui.color(Color(0f, 0f, 0f, 0.9f))).apply { godotCentered(-550f, -350f, 550f, 350f) })
+        val box = Table().apply { godotCentered(-530f, -330f, 530f, 330f); top(); defaults().spaceBottom(4f) }
+        box.add().height(30f).row()
+        box.add(ui.label(TUTORIAL_TEXT, UiKit.HINT_FONT_SIZE).apply { setAlignment(Align.center) }).center().row()
+        box.add().height(30f).row()
         box.add(ui.godotDefaultButton("Start", 30).apply {
             addListener(object : ChangeListener() { override fun changed(event: ChangeEvent?, actor: Actor?) = game.showGame() })
         }).size(150f, 75f).center().row()
@@ -117,7 +117,8 @@ class MainMenuScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
     }
 
     companion object {
-        const val TUTORIAL_TEXT = "TUTORIAL\n\n-WASD to move\n-Left Click to shoot\n-Right Click to Parry once you unlock it\n" +
-            "-Space to Dash once you unlock it\n-1,2,3,4,5 Inventory slots \n-E to interact\n-R to reload\n-P to pause"
+        const val TUTORIAL_TEXT = "TUTORIAL\n\n-Left side: drag to move\n-Right side: drag to aim and shoot, tap for one shot\n" +
+            "-DASH and PARRY once you unlock them\n-Tap a slot to select it, hold it for details\n" +
+            "-E to interact\n-R to reload\n-Top right button to pause\n-Map: orange is you, green is the exit"
     }
 }

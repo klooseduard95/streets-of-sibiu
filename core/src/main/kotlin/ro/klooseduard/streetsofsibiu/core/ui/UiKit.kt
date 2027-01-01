@@ -68,6 +68,7 @@ class UiKit(val fonts: Fonts) {
     }
 
     companion object {
+        const val HINT_FONT_SIZE = 32
         val VIEW_W = GodotProjectSettings.VIEWPORT_WIDTH.toFloat()
         val VIEW_H = GodotProjectSettings.VIEWPORT_HEIGHT.toFloat()
     }

@@ -2,6 +2,7 @@ package ro.klooseduard.streetsofsibiu.logic.world
 
 import ro.klooseduard.streetsofsibiu.logic.data.ItemDef
 import ro.klooseduard.streetsofsibiu.logic.data.PlayerDefs
+import ro.klooseduard.streetsofsibiu.logic.data.WeaponDef
 import ro.klooseduard.streetsofsibiu.logic.math.Vec2
 import kotlin.math.sqrt
 
@@ -49,13 +50,17 @@ class GameItem(position: Vec2, var def: ItemDef) {
     private fun pickUp() {
         if (!interactable.isInteractable) return
         val inventory = player.inventory
-        if (inventory.addItem(def)) {
+        val picked = def
+        val freeSlot = PlayerDefs.validSlots(picked.type).firstOrNull { inventory.items[it] == null }
+        if (inventory.addItem(picked)) {
+            if (picked is WeaponDef && freeSlot != null) inventory.selected = freeSlot
             interactable.isInteractable = false
             free()
         } else {
             val slots = PlayerDefs.validSlots(def.type)
             val slot = if (inventory.selected in slots) inventory.selected else slots.singleOrNull() ?: return
-            val dropped = inventory.defOf(inventory.swapItemAt(slot, def))
+            val dropped = inventory.defOf(inventory.swapItemAt(slot, picked))
+            if (picked is WeaponDef) inventory.selected = slot
             if (dropped != null) {
                 def = dropped
                 interactable.interactName = "Switch with " + dropped.name

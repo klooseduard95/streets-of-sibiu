@@ -3,7 +3,6 @@ package ro.klooseduard.streetsofsibiu.core.ui
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.Batch
-import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.InputEvent
@@ -25,18 +24,19 @@ class HudView(private val ui: UiKit, textures: (String) -> Texture, private val 
     var hpBarValue = 0.0
     var hpBarMax = 100.0
     private val slotImages = mutableListOf<Image>()
+    private val slotLine = Image(ui.color(Color(0.5f, 0.5f, 0.5f, 1f)))
+    val miniMap = MiniMapView(ui).apply { godotBounds(0f, MAP_TOP, MiniMapView.WIDTH, MiniMapView.HEIGHT) }
     private val emptySlot = textures("item/item_assets/item icons/invslot.png")
     private val iconFor = textures
     private val slotTooltips = arrayOfNulls<InventorySlot>(5)
     private val tooltip = Group()
     private val tooltipBg = Image(ui.flat(Color(0f, 0f, 0f, 0.5f), corner = 3))
-    private val tooltipTitle = ui.label("", 16, color = CORAL).apply { setAlignment(Align.center); wrap = true }
-    private val tooltipText = ui.label("", 16, color = MINT_CREAM).apply { setAlignment(Align.center); wrap = true }
+    private val tooltipTitle = ui.label("", UiKit.HINT_FONT_SIZE, color = CORAL).apply { setAlignment(Align.center); wrap = true }
+    private val tooltipText = ui.label("", UiKit.HINT_FONT_SIZE, color = MINT_CREAM).apply { setAlignment(Align.center); wrap = true }
     private var hoverSlot = -1
     private var hoverTime = 0f
     private var pressSlot = -1
     private var longPressed = false
-    private val pointerAt = Vector2()
 
     init {
         setSize(UiKit.VIEW_W, UiKit.VIEW_H)
@@ -59,22 +59,24 @@ class HudView(private val ui: UiKit, textures: (String) -> Texture, private val 
         ammoLabel = ui.label("", 16).apply { godotBounds(240f, 58f, 160f, 50f); setAlignment(Align.left); isVisible = false }
         addActor(ammoLabel)
 
-        val s = 0.75f
-        fun place(img: Image, x: Float, y: Float, w: Float, h: Float) {
-            img.godotBounds(30f * s + x * s, 1080f - 290f * s + y * s, w * s, h * s)
-            addActor(img)
-        }
-        for (i in 0..2) {
+        repeat(5) {
             val img = Image(emptySlot).apply { setScaling(Scaling.fit) }
             slotImages += img
-            place(img, i * 132f, 132f, 128f, 128f)
+            addActor(img)
         }
-        place(Image(StyleBoxLine(Color(0.5f, 0.5f, 0.5f, 1f), 1f, ui.white, vertical = true)), 396f, 4f, 75f, 252f)
-        for (i in 0..1) {
-            val img = Image(emptySlot)
-            slotImages += img
-            place(img, 475f, i * 132f, 125f, 128f)
+        addActor(slotLine)
+        addActor(miniMap)
+        layoutSlots(UiKit.VIEW_W - 24f, 740f)
+    }
+
+    fun layoutSlots(right: Float, bottom: Float) {
+        val left = right - SLOT_SIZE - x
+        val top = bottom - SLOTS_HEIGHT
+        slotImages.forEachIndexed { i, img ->
+            val group = if (i >= 3) SLOT_GROUP_GAP else 0f
+            img.godotBounds(left, top + i * (SLOT_SIZE + SLOT_GAP) + group, SLOT_SIZE, SLOT_SIZE)
         }
+        slotLine.godotBounds(left, top + 3 * (SLOT_SIZE + SLOT_GAP) + (SLOT_GROUP_GAP - SLOT_GAP) / 2 - 1f, SLOT_SIZE, 2f)
     }
 
     init {
@@ -89,7 +91,6 @@ class HudView(private val ui: UiKit, textures: (String) -> Texture, private val 
                     if (pointer != -1 || hoverSlot == i) return
                     hoverSlot = i
                     hoverTime = 0f
-                    stageToLocalCoordinates(pointerAt.set(event.stageX, event.stageY))
                 }
 
                 override fun exit(event: InputEvent, x: Float, y: Float, pointer: Int, toActor: Actor?) {
@@ -97,18 +98,13 @@ class HudView(private val ui: UiKit, textures: (String) -> Texture, private val 
                     hoverSlot = -1
                     if (pressSlot < 0) tooltip.isVisible = false
                 }
-
-                override fun mouseMoved(event: InputEvent, x: Float, y: Float): Boolean {
-                    if (hoverSlot == i && !tooltip.isVisible) stageToLocalCoordinates(pointerAt.set(event.stageX, event.stageY))
-                    return false
-                }
             })
             img.addListener(object : ActorGestureListener(20f, 0.4f, LONG_PRESS_SECONDS, 0.15f) {
                 override fun longPress(actor: Actor, x: Float, y: Float): Boolean {
                     if (slotTooltips[i] == null) return false
                     pressSlot = i
                     longPressed = true
-                    showTooltip(i, img.localToActorCoordinates(this@HudView, Vector2(x, y)), above = true)
+                    showTooltip(i)
                     return true
                 }
 
@@ -131,10 +127,10 @@ class HudView(private val ui: UiKit, textures: (String) -> Texture, private val 
         super.act(delta)
         if (hoverSlot < 0 || tooltip.isVisible) return
         hoverTime += delta
-        if (hoverTime >= TOOLTIP_DELAY) showTooltip(hoverSlot, pointerAt, above = false)
+        if (hoverTime >= TOOLTIP_DELAY) showTooltip(hoverSlot)
     }
 
-    private fun showTooltip(slot: Int, at: Vector2, above: Boolean) {
+    private fun showTooltip(slot: Int) {
         val data = slotTooltips[slot] ?: return
         tooltipTitle.setText(data.name)
         tooltipText.setText(data.description)
@@ -148,13 +144,9 @@ class HudView(private val ui: UiKit, textures: (String) -> Texture, private val 
         tooltipBg.setSize(w, h)
         tooltipText.setBounds(TOOLTIP_MARGIN_X, TOOLTIP_MARGIN_Y, TOOLTIP_TEXT_W, textH)
         tooltipTitle.setBounds(TOOLTIP_MARGIN_X, TOOLTIP_MARGIN_Y + textH, TOOLTIP_TEXT_W, titleH)
-        val right = UiKit.VIEW_W - x
-        var tx = at.x + TOOLTIP_OFFSET
-        if (tx + w > right) tx = right - w
-        var ty = if (above) at.y + TOUCH_LIFT else at.y - TOOLTIP_OFFSET - h
-        if (ty < -y) ty = at.y + TOOLTIP_OFFSET
-        if (ty + h > UiKit.VIEW_H - y) ty = UiKit.VIEW_H - y - h
-        tooltip.setPosition(maxOf(-x, tx), ty)
+        val img = slotImages[slot]
+        val ty = (img.y + img.height / 2 - h / 2).coerceIn(0f, UiKit.VIEW_H - h)
+        tooltip.setPosition(img.x - TOOLTIP_OFFSET - w, ty)
         tooltip.toFront()
         tooltip.isVisible = true
     }
@@ -189,11 +181,15 @@ class HudView(private val ui: UiKit, textures: (String) -> Texture, private val 
         val CORAL = Color(1f, 0.49803922f, 0.3137255f, 1f)
         val MINT_CREAM = Color(0.9607843f, 1f, 0.98039216f, 1f)
         const val TOOLTIP_DELAY = 0.1f
-        const val TOOLTIP_TEXT_W = 400f
-        const val TOOLTIP_MARGIN_X = 8f
-        const val TOOLTIP_MARGIN_Y = 2f
-        const val TOOLTIP_OFFSET = 10f
-        const val TOUCH_LIFT = 60f
+        const val TOOLTIP_TEXT_W = 660f
+        const val TOOLTIP_MARGIN_X = 16f
+        const val TOOLTIP_MARGIN_Y = 8f
+        const val TOOLTIP_OFFSET = 20f
+        const val SLOT_SIZE = 110f
+        const val SLOT_GAP = 8f
+        const val SLOT_GROUP_GAP = 20f
+        const val SLOTS_HEIGHT = 5 * SLOT_SIZE + 4 * SLOT_GAP + SLOT_GROUP_GAP
+        const val MAP_TOP = 123f
         const val LONG_PRESS_SECONDS = 0.4f
     }
 }
