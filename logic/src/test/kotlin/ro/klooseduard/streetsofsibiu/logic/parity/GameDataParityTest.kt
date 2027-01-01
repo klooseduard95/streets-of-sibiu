@@ -181,7 +181,10 @@ class GameDataParityTest {
 
     private fun assertCard(msg: String, line: String, card: UpgradeCard) {
         val desc = GodotText.string(Regex(""""desc": ("(?:[^"\\]|\\.)*")""").find(line)!!.groupValues[1])
-        assertEquals(msg, desc.replace("Reduces sniper cooldown by 0.2s", "Reloads the sniper"), card.desc)
+        val corrected = desc.replace("Reduces sniper cooldown by 0.2s", "Reloads the sniper")
+            .replace("Normal Parry\nNegates damage\n0.5s Cooldown", "Normal Parry\nNegates damage\n1s Cooldown")
+            .replace("Reloads 10 bullets\n1s Cooldown", "Reloads 10 bullets\n1.5s Cooldown")
+        assertEquals(msg, corrected, card.desc)
         assertEquals(msg, Regex(""""icon": preload\("res://([^"]+)"\)""").find(line)!!.groupValues[1], card.icon)
         val itemPath = Regex(""""item_data": preload\("res://([^"]+)"\)""").find(line)?.groupValues?.get(1)
         when (card) {

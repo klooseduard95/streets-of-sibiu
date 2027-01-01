@@ -84,14 +84,14 @@ object UpgradePools {
     val basicGunChoice = listOf(UpgradeCard.WeaponCard("Basic rifle", ICONS + "rifle.png", Weapons.MEDIUM_RIFLE))
 
     val basicParryChoice = listOf(
-        UpgradeCard.ParryCard("Normal Parry\nNegates damage\n0.5s Cooldown", ICONS + "parry1.png", ParryType.NORMAL),
+        UpgradeCard.ParryCard("Normal Parry\nNegates damage\n1s Cooldown", ICONS + "parry1.png", ParryType.NORMAL),
     )
 
     val parryChoices = listOf(
         UpgradeCard.ParryCard(
             "Charge Parry\nCharges for 1s then parries\nCan't move during charge up\nIf successful x2 primary weapons damage for 1s, reduces parry cooldown by 4s and +25% speed\n10s Cooldown",
             ICONS + "parry2.png", ParryType.CHARGE),
-        UpgradeCard.ParryCard("Reload Parry\nNegates damage\nReloads 10 bullets\n1s Cooldown", ICONS + "parry3.png", ParryType.MEDIUM),
+        UpgradeCard.ParryCard("Reload Parry\nNegates damage\nReloads 10 bullets\n1.5s Cooldown", ICONS + "parry3.png", ParryType.MEDIUM),
     )
 
     val consumableChoices = listOf(

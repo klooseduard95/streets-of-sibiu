@@ -16,6 +16,6 @@ object PlayerStatsText {
             f("Enemy Slowness: %d%%\n", ((1.0 - player.stat("slown_enemy", 1.0)) * 100).toInt()) +
             f("Damage Reduction: %d\n", player.stat("dmg_reduction_raw", player.dmgReductionRaw).toInt()) +
             f("Bonus Ammo Capacity: %d\n", player.stat("bonus_weapon_capacity", 0.0).toInt()) +
-            f("Sniper Cooldown Reduction: -%.2fs\n", player.stat("sniper_cooldown_reduction", 0.0).toInt().toDouble())
+            f("Sniper Cooldown Reduction: -%.2fs\n", player.stat("sniper_cooldown_reduction", 0.0))
     }
 }

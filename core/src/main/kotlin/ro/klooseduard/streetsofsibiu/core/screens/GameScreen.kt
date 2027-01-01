@@ -31,6 +31,7 @@ import ro.klooseduard.streetsofsibiu.core.ui.textureOf
 import ro.klooseduard.streetsofsibiu.core.ui.SettingsView
 import ro.klooseduard.streetsofsibiu.core.ui.UiKit
 import ro.klooseduard.streetsofsibiu.core.ui.godotBounds
+import ro.klooseduard.streetsofsibiu.logic.data.Loot
 import ro.klooseduard.streetsofsibiu.logic.data.DashType
 import ro.klooseduard.streetsofsibiu.logic.data.ParryType
 import ro.klooseduard.streetsofsibiu.logic.data.PlayerDefs
@@ -119,6 +120,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private var submission: ScoreSubmission? = null
     private val score = RunScore()
     private val hitEffects = HitEffects()
+    private val loot = Loot(runtime.random)
     private val damageFonts by lazy {
         mapOf(
             DamageKind.NORMAL to game.fonts.get(size = 34, outline = 6, outlineColor = Color.BLACK),
@@ -321,6 +323,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
             instances.clear()
             val generated = generator.generate(currentLevel)
             level = generated
+            loot.startLevel()
             hud.miniMap.map = LevelMap(generated, MiniMapView.MAP_W, MiniMapView.MAP_H)
             for (r in generated.rooms) {
                 val inst = RoomInstance(r, runtime, player, currentLevel)
@@ -328,6 +331,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
                 inst.enemies.onEnemyHit = { enemy, damage, isCritical -> hitEffects.enemyHit(enemy.position, damage, isCritical) }
                 inst.enemies.onEnemyKilled = {
                     score.enemyKilled(it.type, it.summoned)
+                    loot.roll(it.type, it.summoned)?.let { potion -> player.interaction.spawn(GameItem(it.position, potion)) }
                     val isBoss = it.type == EnemyType.KING_ROTTA
                     hitEffects.enemyKilled(isBoss)
                     if (isBoss) game.effects.vibrate(DEATH_VIBRATION_MS)
