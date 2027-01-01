@@ -29,6 +29,8 @@ class PlayerTraceTest {
         "blink" to Action.BLINK, "parry" to Action.PARRY,
     )
 
+    private val movement = listOf(Action.MOVE_FORWARD, Action.MOVE_BACKWARD, Action.MOVE_LEFTWARD, Action.MOVE_RIGHTWARD)
+
     private class Result(
         var posError: Double = 0.0, var velError: Double = 0.0, var frameMismatches: Int = 0,
         var stateMismatches: Int = 0, var modulateError: Double = 0.0, var cooldownError: Double = 0.0,
@@ -51,6 +53,7 @@ class PlayerTraceTest {
         player.selectedParry = (sc["parry"] as Double).toInt().let { ParryType.entries.getOrNull(it) }
         if (sc["setup"] == "consumable") player.heldItem = HeldConsumable()
         val world = RoomCollision.world(RoomCatalog.room("SpawnRoom"))
+        val held = mutableSetOf<Action>()
         var tick = 0
         val result = Result()
         val loop = GameLoop(runtime, object : FrameHooks {
@@ -61,9 +64,10 @@ class PlayerTraceTest {
                 }
                 if (tick < rows.size) compare(rows[tick], player, result, tick)
                 inputs[tick]?.let { step ->
-                    step["release"]?.forEach { actions[it]?.let(input::release) }
-                    step["press"]?.forEach { actions[it]?.let(input::press) }
+                    step["release"]?.forEach { actions[it]?.let { a -> held -= a; input.release(a) } }
+                    step["press"]?.forEach { actions[it]?.let { a -> held += a; input.press(a) } }
                 }
+                for (a in movement) if (a in held && !player.isSliding) input.press(a) else input.release(a)
             }
             override fun physicsProcess(delta: Double) = player.physicsProcess(input, world, delta)
             override fun process(delta: Double) = player.process(delta)
@@ -131,9 +135,9 @@ class PlayerTraceTest {
     )
 
     @Test
-    fun dashesMatchGodot() = check(
+    fun dashesMatchGodotWhenTheStickIsReleasedDuringTheSlide() = check(
         listOf(
-            "none_dash_mini_slide", "short_dash_open_floor", "short_dash_diagonal_open",
+            "short_dash_open_floor", "short_dash_diagonal_open",
             "short_dash_into_pillar", "short_dash_up_through_top_door_with_room_clamp", "short_dash_standing_still",
         ),
     )

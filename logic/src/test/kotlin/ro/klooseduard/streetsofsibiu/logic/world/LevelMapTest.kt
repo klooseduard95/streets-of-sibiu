@@ -2,7 +2,6 @@ package ro.klooseduard.streetsofsibiu.logic.world
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import ro.klooseduard.streetsofsibiu.logic.runtime.GameRandom
@@ -20,7 +19,6 @@ class LevelMapTest {
                 assertTrue("level $number seed $seed too small: $b", b.width >= 8f && b.height >= 8f)
             }
             for (d in map.doors) assertTrue(d.x in 0f..378f && d.y in 0f..248f)
-            assertNotNull(map.exitRoom)
         }
     }
 

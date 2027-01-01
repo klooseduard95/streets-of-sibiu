@@ -30,12 +30,6 @@ class MiniMapView(private val ui: UiKit) : Actor() {
             fill(batch, color, b.x + GAP, b.y + GAP, b.width - 2 * GAP, b.height - 2 * GAP)
         }
         for (d in m.doors) square(batch, DOOR, d, DOOR_SIZE)
-        m.exitRoom?.let { room ->
-            val b = m.box(room)
-            val center = Vec2(b.x + b.width / 2, b.y + b.height / 2)
-            square(batch, Color.BLACK, center, EXIT_SIZE + 4f)
-            square(batch, EXIT, center, EXIT_SIZE)
-        }
         val player = m.playerAt(playerPosition)
         square(batch, Color.BLACK, player, PLAYER_SIZE + 4f)
         square(batch, PLAYER, player, PLAYER_SIZE)
@@ -57,13 +51,11 @@ class MiniMapView(private val ui: UiKit) : Actor() {
         const val MAP_H = HEIGHT - 2 * PADDING
         private const val GAP = 1.5f
         private const val DOOR_SIZE = 8f
-        private const val EXIT_SIZE = 14f
         private const val PLAYER_SIZE = 12f
         private val CURRENT = Color(0.95f, 0.95f, 1f, 1f)
         private val VISITED = Color(0.45f, 0.62f, 0.85f, 1f)
         private val UNVISITED = Color(0.36f, 0.34f, 0.44f, 1f)
         private val DOOR = Color(0.8f, 0.8f, 0.85f, 1f)
-        private val EXIT = Color(0.25f, 0.85f, 0.35f, 1f)
         private val PLAYER = Color(1f, 0.75f, 0f, 1f)
     }
 }

@@ -47,7 +47,7 @@ class PlayerMechanicsTest {
     }
 
     @Test
-    fun shortDashTeleportsTwoHundredPixelsThenSlidesAboutTwoHundredFortyAndLasts0Point4Seconds() {
+    fun shortDashTeleportsTwoHundredPixelsThenSlidesAboutTwoHundredEightyAndLasts0Point4Seconds() {
         val rig = Rig(DashType.SHORT)
         rig.hold(Action.MOVE_RIGHTWARD)
         rig.tick(2)
@@ -63,7 +63,7 @@ class PlayerMechanicsTest {
         }
         val travelled = rig.player.position.x - before
         println("short dash total %.2f px in %d ticks".format(travelled, ticks))
-        assertEquals(440.0, travelled.toDouble(), 20.0)
+        assertEquals(480.0, travelled.toDouble(), 20.0)
         assertTrue("slide ticks $ticks", ticks in 22..26)
     }
 
@@ -97,21 +97,51 @@ class PlayerMechanicsTest {
     }
 
     @Test
-    fun noneDashIsASpammableMiniSlideWithNoCooldownAndNoTeleport() {
+    fun theFirstDashIsABurstOfSpeedWithACooldownAndNoInvulnerability() {
         val rig = Rig(DashType.NONE)
         rig.hold(Action.MOVE_RIGHTWARD)
         rig.tick(3)
         val before = rig.player.position.x
         rig.tap(Action.BLINK)
         assertTrue(rig.player.isSliding)
-        assertTrue(rig.player.dashCooldownLeft <= 0)
-        rig.untilSlideEnds()
-        val travelled = rig.player.position.x - before
-        println("none dash %.1f px".format(travelled))
-        assertEquals(42.0, travelled.toDouble(), 12.0)
         assertTrue(rig.player.canTakeDmg)
+        assertEquals(1.0, rig.player.dashCooldownLeft, 0.05)
+        rig.tick(23)
+        val travelled = (rig.player.position.x - before).toDouble()
+        assertTrue("dash $travelled px, walking 200 px", travelled > 270.0)
+        rig.untilSlideEnds()
         rig.tap(Action.BLINK)
-        assertTrue("second dash straight away", rig.player.isSliding)
+        assertFalse(rig.player.isSliding)
+    }
+
+    @Test
+    fun aDashIsNeverSlowerThanWalkingAndRunsIntoTheWalkWithoutAStop() {
+        for (dash in DashType.entries) for (bonus in listOf(0.0, 1.0)) {
+            val rig = Rig(dash, start = Vec2(300f, 550f))
+            rig.player.buffModifiers["speed"] = bonus
+            val walk = 500.0 * (1 + bonus)
+            rig.hold(Action.MOVE_RIGHTWARD)
+            rig.tick(2)
+            rig.tap(Action.BLINK)
+            assertTrue("$dash $bonus", rig.player.body.velocity.length() >= walk + 600)
+            var ticks = 0
+            while (rig.player.position.x < 1100f && ticks++ < 40) {
+                rig.tick()
+                assertTrue("$dash $bonus tick $ticks: ${rig.player.body.velocity.length()}", rig.player.body.velocity.length() >= walk - 1e-3)
+            }
+        }
+    }
+
+    @Test
+    fun theStickSteersDuringTheDash() {
+        val rig = Rig(DashType.NONE)
+        rig.hold(Action.MOVE_RIGHTWARD)
+        rig.tick(2)
+        rig.tap(Action.BLINK)
+        rig.release(Action.MOVE_RIGHTWARD)
+        rig.hold(Action.MOVE_FORWARD)
+        rig.tick(20)
+        assertTrue("${rig.player.body.velocity}", rig.player.body.velocity.y < -200.0)
     }
 
     @Test

@@ -348,7 +348,7 @@ class GameDataParityTest {
         val dashBlock = script.substringAfter("match selected_dash:").substringBefore("is_sliding = true")
         for (dash in listOf(DashType.SHORT, DashType.MEDIUM)) {
             val branch = dashBlock.substringAfter("DashType.${dash.name}:").substringBefore("DashType.")
-            assertEquals(dash.name, Regex("""dash_cooldown.start\(([0-9.]+)\)""").find(branch)!!.groupValues[1].toDouble(), PlayerDefs.dashCooldown(dash)!!, 0.0)
+            assertEquals(dash.name, Regex("""dash_cooldown.start\(([0-9.]+)\)""").find(branch)!!.groupValues[1].toDouble(), PlayerDefs.dashCooldown(dash), 0.0)
         }
         for ((parry, fn) in mapOf(ParryType.NORMAL to "trigger_normal_parry", ParryType.MEDIUM to "trigger_medium_parry", ParryType.CHARGE to "trigger_charge_parry")) {
             val body = script.substringAfter("func $fn():").substringBefore("\nfunc ")

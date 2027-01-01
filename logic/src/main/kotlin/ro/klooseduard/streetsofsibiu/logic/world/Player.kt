@@ -70,6 +70,7 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
     private val parryTimer = runtime.createNodeTimer(this, oneShot = true)
 
     private var deathStarted = false
+    private var slideTime = 0.0
 
     val position: Vec2 get() = body.position
     val dashCooldownLeft: Double get() = dashTimer.timeLeft
@@ -82,18 +83,10 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
         if (!physicsEnabled) return
         if (!isSliding) {
             if (!handleParry(input)) return
-            var dx = 0.0
-            var dy = 0.0
-            if (input.isPressed(Action.MOVE_FORWARD)) dy -= 1
-            if (input.isPressed(Action.MOVE_BACKWARD)) dy += 1
-            if (input.isPressed(Action.MOVE_LEFTWARD)) dx -= 1
-            if (input.isPressed(Action.MOVE_RIGHTWARD)) dx += 1
-            val len = sqrt(dx * dx + dy * dy)
+            val (dx, dy) = moveDirection(input)
             handleItem(input)
-            if (len > 0) {
-                dx /= len
-                dy /= len
-                body.velocity = DVec(dx * stat("speed", 1.0) * speed, dy * stat("speed", 1.0) * speed)
+            if (dx != 0.0 || dy != 0.0) {
+                body.velocity = DVec(dx * walkSpeed, dy * walkSpeed)
                 updateAnimation(dx, dy)
             } else {
                 body.velocity = DVec.ZERO
@@ -103,10 +96,25 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
                 if (!startDash(dx, dy)) return
             }
         } else {
-            body.velocity = body.velocity.moveToward(DVec.ZERO, PlayerDefs.FRICTION * delta)
-            if (body.velocity.length() < PlayerDefs.SLIDE_END_SPEED) endSlide()
+            val (dx, dy) = moveDirection(input)
+            body.velocity = body.velocity.moveToward(DVec(dx * walkSpeed, dy * walkSpeed), PlayerDefs.FRICTION * delta)
+            slideTime += delta
+            if (body.velocity.length() < PlayerDefs.SLIDE_END_SPEED || slideTime >= PlayerDefs.SLIDE_TIME - 1e-6) endSlide()
         }
         body.moveAndSlide(world, delta)
+    }
+
+    private val walkSpeed: Double get() = stat("speed", 1.0) * speed
+
+    private fun moveDirection(input: ActionInput<Action>): DVec {
+        var dx = 0.0
+        var dy = 0.0
+        if (input.isPressed(Action.MOVE_FORWARD)) dy -= 1
+        if (input.isPressed(Action.MOVE_BACKWARD)) dy += 1
+        if (input.isPressed(Action.MOVE_LEFTWARD)) dx -= 1
+        if (input.isPressed(Action.MOVE_RIGHTWARD)) dx += 1
+        val len = sqrt(dx * dx + dy * dy)
+        return if (len > 0) DVec(dx / len, dy / len) else DVec.ZERO
     }
 
     fun process(delta: Double) = animator.process(delta)
@@ -138,13 +146,13 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
             when (selectedDash) {
                 DashType.SHORT -> {
                     teleportAlong(dx, dy)
-                    dashTimer.start(PlayerDefs.dashCooldown(DashType.SHORT)!!)
+                    dashTimer.start(PlayerDefs.dashCooldown(DashType.SHORT))
                     canTakeDmg = false
                     tweenModulate(Rgba.DASH_BLUE, 0.1)
                 }
                 DashType.MEDIUM -> {
                     teleportAlong(dx, dy)
-                    dashTimer.start(PlayerDefs.dashCooldown(DashType.MEDIUM)!!)
+                    dashTimer.start(PlayerDefs.dashCooldown(DashType.MEDIUM))
                     canTakeDmg = false
                     when (val item = heldItem) {
                         is HeldWeapon -> item.currentAmmo = min(item.currentAmmo + 2, item.ammoCapacity)
@@ -152,21 +160,30 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
                         null -> {}
                     }
                 }
-                DashType.NONE -> {}
+                DashType.NONE -> {
+                    boost(dx, dy)
+                    dashTimer.start(PlayerDefs.dashCooldown(DashType.NONE))
+                }
             }
         }
         isSliding = true
+        slideTime = 0.0
         ghostTimer.start()
         addGhost()
         return true
     }
 
-    private fun teleportAlong(dx: Double, dy: Double) {
+    private fun boost(dx: Double, dy: Double) {
         dashCount++
         dashOrigin = position
+        val momentum = max(PlayerDefs.SLIDE_MOMENTUM, walkSpeed + PlayerDefs.DASH_BOOST)
+        body.velocity = DVec(dx * momentum, dy * momentum)
+    }
+
+    private fun teleportAlong(dx: Double, dy: Double) {
+        boost(dx, dy)
         val reach = PlayerDefs.BLINK_DISTANCE * 2
         body.position = Vec2(position.x + (dx * reach).toFloat(), position.y + (dy * reach).toFloat())
-        body.velocity = DVec(dx * PlayerDefs.SLIDE_MOMENTUM, dy * PlayerDefs.SLIDE_MOMENTUM)
     }
 
     private fun endSlide() {

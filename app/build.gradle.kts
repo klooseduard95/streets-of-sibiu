@@ -22,8 +22,8 @@ android {
         applicationId = "ro.klooseduard.streetsofsibiu"
         minSdk = 23
         targetSdk = 37
-        versionCode = 7
-        versionName = "1.0-beta6"
+        versionCode = 8
+        versionName = "1.0-beta7"
         buildConfigField("String", "FEEDBACK_URL", "\"${providers.gradleProperty("sos.feedbackUrl").orNull ?: ""}\"")
     }
 

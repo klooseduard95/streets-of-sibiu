@@ -137,7 +137,7 @@ class MainMenuScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
 
     companion object {
         const val TUTORIAL_TEXT = "TUTORIAL\n\n-Left side: drag to move\n-Right side: drag to aim and shoot, tap for one shot\n" +
-            "-DASH and PARRY once you unlock them\n-Tap a slot to select it, hold it for details\n" +
-            "-E to interact\n-R to reload\n-Top right button to pause\n-Map: orange is you, green is the exit"
+            "-DASH for a burst of speed, PARRY once unlocked\n-Tap a slot to select it, hold it for details\n" +
+            "-E to interact\n-R to reload\n-Top right button to pause\n-Map: orange is you, find the exit"
     }
 }

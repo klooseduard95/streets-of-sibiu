@@ -6,6 +6,8 @@ object PlayerDefs {
     const val SLIDE_MOMENTUM = 1200.0
     const val FRICTION = 3000.0
     const val SLIDE_END_SPEED = 10.0
+    const val SLIDE_TIME = 0.4
+    const val DASH_BOOST = SLIDE_MOMENTUM - BASE_SPEED
     const val MAX_HP = 100.0
 
     val INITIAL_DASH = DashType.NONE
@@ -19,10 +21,10 @@ object PlayerDefs {
 
     const val INTERACT_RADIUS = 30.0 * 1.5
 
-    fun dashCooldown(dash: DashType): Double? = when (dash) {
+    fun dashCooldown(dash: DashType): Double = when (dash) {
         DashType.SHORT -> 1.0
         DashType.MEDIUM -> 0.5
-        DashType.NONE -> null
+        DashType.NONE -> 1.0
     }
 
     fun parryCooldown(parry: ParryType): Double = when (parry) {

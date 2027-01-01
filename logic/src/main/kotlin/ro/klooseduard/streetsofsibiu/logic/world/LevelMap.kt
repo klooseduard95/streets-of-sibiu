@@ -14,7 +14,6 @@ class LevelMap(private val level: Level, private val width: Float, private val h
     private val marginY = (height - worldHeight * scale) / 2
 
     val rooms: List<LevelRoom> get() = level.rooms
-    val exitRoom: LevelRoom? get() = level.exitRoom
     val doors: List<Vec2> = level.rooms.flatMap { it.doors }.filter { it.connection != null }.map { toMap(it.worldPosition) }.distinct()
     var current: LevelRoom = level.spawnRoom
         private set
