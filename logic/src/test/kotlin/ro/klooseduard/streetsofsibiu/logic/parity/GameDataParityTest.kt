@@ -35,10 +35,11 @@ class GameDataParityTest {
     private class Rebalanced(val description: String, val dmg: Double? = null, val fireRate: Double? = null)
 
     private val rebalancedWeapons = mapOf(
+        "secondary_knife" to Rebalanced("6 Damage\n0.4s Cooldown\n1 Tile Range", dmg = 6.0),
         "secondary_chainsaw" to Rebalanced("1 Base Damage\n+0.4 damage per hit, up to +2\nThe bonus drops by 2 per second\n0.125s Cooldown\n1 Tile Range"),
         "primary_medium" to Rebalanced("5 Damage / Bullet\n15 Ammo Capacity\nNormal Fire Speed\n0.75s Reload Time\n5 Tile Range", dmg = 5.0, fireRate = 4.0),
         "primary_short" to Rebalanced("3.5 Damage / Bullet\n30 Ammo Capacity\nFast Fire Speed\n1.5s Reload Time\n5 Tile Range\n+10% Movement Speed while holding", dmg = 3.5),
-        "primary_alternative" to Rebalanced("3 Damage / Bullet\n60 Ammo Capacity\nFast Fire Speed\n2.5s Reload Time\n6 Tile Range\n-30% Movement Speed while holding", dmg = 3.0),
+        "primary_alternative" to Rebalanced("3.5 Damage / Bullet\n60 Ammo Capacity\nFast Fire Speed\n2.5s Reload Time\n6 Tile Range\n-30% Movement Speed while holding", dmg = 3.5),
     )
 
     @Test

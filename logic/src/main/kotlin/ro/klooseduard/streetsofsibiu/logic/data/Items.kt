@@ -63,9 +63,9 @@ object Weapons {
     )
     val KNIFE = WeaponDef(
         id = "secondary_knife", name = "Knife",
-        description = "5 Damage\n0.5s Cooldown\n1 Tile Range",
+        description = "6 Damage\n0.4s Cooldown\n1 Tile Range",
         icon = ICONS + "knife.png", type = ItemType.SECONDARY, projectile = ProjectileKind.MELEE,
-        dmg = 5.0, currentAmmo = -1, ammoCapacity = -1, fireRate = 2.5, maxRange = 150.0,
+        dmg = 6.0, currentAmmo = -1, ammoCapacity = -1, fireRate = 2.5, maxRange = 150.0,
         bulletSpeed = 800.0, sound = "Music/Slash.mp3",
     )
     val BAT = WeaponDef(
@@ -99,10 +99,10 @@ object Weapons {
     )
     val NEGEV = WeaponDef(
         id = "primary_alternative", name = "Negev",
-        description = "3 Damage / Bullet\n60 Ammo Capacity\nFast Fire Speed\n2.5s Reload Time\n6 Tile Range\n-30% Movement Speed while holding",
+        description = "3.5 Damage / Bullet\n60 Ammo Capacity\nFast Fire Speed\n2.5s Reload Time\n6 Tile Range\n-30% Movement Speed while holding",
         icon = ICONS + "negev.png", type = ItemType.PRIMARY, projectile = ProjectileKind.RANGED,
         modifiers = mapOf(Stat.SPEED to -0.3),
-        dmg = 3.0, currentAmmo = 60, ammoCapacity = 60, fireRate = 10.0, reloadTime = 2.5, maxRange = 650.0,
+        dmg = 3.5, currentAmmo = 60, ammoCapacity = 60, fireRate = 10.0, reloadTime = 2.5, maxRange = 650.0,
         bulletSpeed = 1350.0, sound = "Music/Gunshot.mp3",
     )
     val SNIPER = WeaponDef(

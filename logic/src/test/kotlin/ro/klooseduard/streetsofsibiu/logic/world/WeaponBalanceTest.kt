@@ -80,7 +80,11 @@ class WeaponBalanceTest {
         assertTrue(text, results.getValue(Weapons.CHAINSAW) in 15.0..22.0)
         assertTrue(text, results.getValue(Weapons.MEDIUM_RIFLE) > results.getValue(Weapons.KNIFE))
         assertTrue(text, results.getValue(Weapons.SMG) > results.getValue(Weapons.MEDIUM_RIFLE))
-        assertTrue(text, results.getValue(Weapons.NEGEV) > results.getValue(Weapons.MEDIUM_RIFLE))
+        assertTrue(text, results.getValue(Weapons.NEGEV) > results.getValue(Weapons.SMG))
+        assertTrue(text, results.getValue(Weapons.SNIPER) > results.getValue(Weapons.NEGEV))
+        assertTrue(text, results.getValue(Weapons.KNIFE) > 1.4 * results.getValue(Weapons.PUNCH))
+        assertTrue(text, results.getValue(Weapons.BAT) > results.getValue(Weapons.KNIFE))
+        assertTrue(text, clear.getValue(Weapons.KNIFE) < clear.getValue(Weapons.PUNCH))
         assertTrue(text, clear.getValue(Weapons.CHAINSAW) < clear.getValue(Weapons.MEDIUM_RIFLE))
         assertTrue(text, clear.getValue(Weapons.MEDIUM_RIFLE) < 1.5 * clear.getValue(Weapons.CHAINSAW))
     }
