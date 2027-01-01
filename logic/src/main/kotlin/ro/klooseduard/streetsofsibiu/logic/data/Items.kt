@@ -33,6 +33,7 @@ data class WeaponDef(
     val isRamping: Boolean = false,
     val rampGainPerHit: Double = 1.0,
     val rampDecayPerSec: Double = 2.0,
+    val rampMax: Double = Double.POSITIVE_INFINITY,
 ) : ItemDef
 
 data class ConsumableDef(
@@ -76,32 +77,32 @@ object Weapons {
     )
     val CHAINSAW = WeaponDef(
         id = "secondary_chainsaw", name = "Chainsaw",
-        description = "1 Base Damage\n+0.40 dmg per successful hit\n-1.5 dmg per 0.5s you are not hitting\n0.125/s Cooldown\n1 Tile Range",
+        description = "1 Base Damage\n+0.4 damage per hit, up to +2\nThe bonus drops by 2 per second\n0.125s Cooldown\n1 Tile Range",
         icon = ICONS + "chainsaw.png", type = ItemType.SECONDARY, projectile = ProjectileKind.MELEE,
         dmg = 1.0, currentAmmo = -1, ammoCapacity = -1, fireRate = 8.0, maxRange = 150.0,
-        bulletSpeed = 800.0, sound = "Music/Chainsaw.mp3", isRamping = true, rampGainPerHit = 0.4,
+        bulletSpeed = 800.0, sound = "Music/Chainsaw.mp3", isRamping = true, rampGainPerHit = 0.4, rampMax = 2.0,
     )
     val MEDIUM_RIFLE = WeaponDef(
         id = "primary_medium", name = "Medium Rifle",
-        description = "4 Damage / Bullet\n15 Ammo Capacity\nNormal Fire Speed\n0.75s Reload Time\n5 Tile Range",
+        description = "5 Damage / Bullet\n15 Ammo Capacity\nNormal Fire Speed\n0.75s Reload Time\n5 Tile Range",
         icon = ICONS + "rifle.png", type = ItemType.PRIMARY, projectile = ProjectileKind.RANGED,
-        dmg = 4.0, currentAmmo = 15, ammoCapacity = 15, fireRate = 3.0, reloadTime = 0.75, maxRange = 550.0,
+        dmg = 5.0, currentAmmo = 15, ammoCapacity = 15, fireRate = 4.0, reloadTime = 0.75, maxRange = 550.0,
         sound = "Music/Gunshot.mp3",
     )
     val SMG = WeaponDef(
         id = "primary_short", name = "SMG",
-        description = "3 Damage / Bullet\n30 Ammo Capacity\nFast Fire Speed\n1.5s Reload Time\n5 Tile Range\n+10% Movement Speed while holding",
+        description = "3.5 Damage / Bullet\n30 Ammo Capacity\nFast Fire Speed\n1.5s Reload Time\n5 Tile Range\n+10% Movement Speed while holding",
         icon = ICONS + "smg.png", type = ItemType.PRIMARY, projectile = ProjectileKind.RANGED,
         modifiers = mapOf(Stat.SPEED to 0.1),
-        dmg = 3.0, currentAmmo = 30, ammoCapacity = 30, fireRate = 9.0, reloadTime = 1.5, maxRange = 550.0,
+        dmg = 3.5, currentAmmo = 30, ammoCapacity = 30, fireRate = 9.0, reloadTime = 1.5, maxRange = 550.0,
         bulletSpeed = 1300.0, sound = "Music/Gunshot.mp3",
     )
     val NEGEV = WeaponDef(
         id = "primary_alternative", name = "Negev",
-        description = "2.5 Damage / Bullet\n60 Ammo Capacity\nFast Fire Speed\n2.5s Reload Time\n6 Tile Range\n-30% Movement Speed while holding",
+        description = "3 Damage / Bullet\n60 Ammo Capacity\nFast Fire Speed\n2.5s Reload Time\n6 Tile Range\n-30% Movement Speed while holding",
         icon = ICONS + "negev.png", type = ItemType.PRIMARY, projectile = ProjectileKind.RANGED,
         modifiers = mapOf(Stat.SPEED to -0.3),
-        dmg = 2.5, currentAmmo = 60, ammoCapacity = 60, fireRate = 10.0, reloadTime = 2.5, maxRange = 650.0,
+        dmg = 3.0, currentAmmo = 60, ammoCapacity = 60, fireRate = 10.0, reloadTime = 2.5, maxRange = 650.0,
         bulletSpeed = 1350.0, sound = "Music/Gunshot.mp3",
     )
     val SNIPER = WeaponDef(

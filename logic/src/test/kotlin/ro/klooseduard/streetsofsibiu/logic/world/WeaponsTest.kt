@@ -118,18 +118,18 @@ class WeaponsTest {
         rig.give(Weapons.MEDIUM_RIFLE)
         rig.player.consumableModifiers["damage_bonus"] = 100.0
         rig.shootOnce()
-        assertEquals(8.0, rig.player.bullets.bullets.single().dmg, 1e-9)
+        assertEquals(10.0, rig.player.bullets.bullets.single().dmg, 1e-9)
 
         val crit = Rig()
         crit.give(Weapons.MEDIUM_RIFLE)
         crit.player.buffModifiers["crit_chance"] = 100.0
         crit.shootOnce()
-        assertEquals(8.0, crit.player.bullets.bullets.single().dmg, 1e-9)
+        assertEquals(10.0, crit.player.bullets.bullets.single().dmg, 1e-9)
 
         val none = Rig()
         none.give(Weapons.MEDIUM_RIFLE)
         none.shootOnce()
-        assertEquals(4.0, none.player.bullets.bullets.single().dmg, 1e-9)
+        assertEquals(5.0, none.player.bullets.bullets.single().dmg, 1e-9)
     }
 
     @Test
@@ -232,13 +232,14 @@ class WeaponsTest {
         assertEquals(1.0, rig.player.bullets.bullets.single().dmg, 1e-9)
         rig.tick(4)
         val gun = rig.player.heldItem as HeldWeapon
-        assertEquals("double entry: hitbox and body each add 0.4", 0.8, gun.rampStack, 1e-9)
+        assertEquals("only the hitbox adds 0.4, not the body", 0.4, gun.rampStack, 1e-9)
         assertEquals(1.0, enemy.damage, 1e-9)
         rig.dummies.clear()
+        gun.rampStack = 1.5
         rig.seconds(0.2)
         rig.shootOnce()
         val second = rig.player.bullets.bullets.last()
-        assertEquals(1.0 + 0.8 - 0.28 * 2.0, second.dmg, 0.08)
+        assertEquals(1.0 + 1.5 - 0.28 * 2.0, second.dmg, 0.08)
     }
 
     @Test
@@ -264,7 +265,7 @@ class WeaponsTest {
         rig.shootOnce()
         rig.seconds(0.5)
         assertEquals(1, hitbox.hits)
-        assertEquals(4.0, hitbox.damage, 1e-9)
+        assertEquals(5.0, hitbox.damage, 1e-9)
         assertTrue(rig.player.bullets.bullets.isEmpty())
 
         val bat = Rig()

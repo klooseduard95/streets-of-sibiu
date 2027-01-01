@@ -41,7 +41,7 @@ class Bullet(
     var y = position.y.toDouble(); private set
     var traveled = 0.0; private set
     var isFreed = false; private set
-    var onTargetEntered: () -> Unit = {}
+    var onTargetEntered: (BulletTarget) -> Unit = {}
     internal val insideTargets = mutableSetOf<Any>()
     internal var insideWalls = mutableSetOf<Int>()
 
@@ -121,7 +121,7 @@ class BulletSystem(private val runtime: GameRuntime) {
             bullet.insideTargets.retainAll(hitsSet)
             bullet.insideTargets.addAll(hits)
             for (target in newTargets) {
-                bullet.onTargetEntered()
+                bullet.onTargetEntered(target)
                 enter(bullet, target)
                 if (bullet.isFreed) break
             }

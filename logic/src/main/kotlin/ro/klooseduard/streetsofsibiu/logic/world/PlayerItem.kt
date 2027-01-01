@@ -63,7 +63,9 @@ class HeldWeapon(
             if (Perk.PIERCE in player.perks) bullet.piercesLeft = 1
             if (Perk.RICOCHET in player.perks) bullet.bouncesLeft = 1
         }
-        if (ramping) bullet.onTargetEntered = { rampStack += def.rampGainPerHit }
+        if (ramping) bullet.onTargetEntered = { target ->
+            if (target.kind == TargetKind.ENEMY_HITBOX) rampStack = minOf(rampStack + def.rampGainPerHit, def.rampMax)
+        }
         bullets.spawn(bullet)
         if (ammoCapacity != -1) {
             currentAmmo -= 1

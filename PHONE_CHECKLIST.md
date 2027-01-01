@@ -81,7 +81,7 @@ Scurtăturile se aplică doar primului nivel al unei rulări. După test: force-
 | D3 | SMG | 30 de gloanțe, foc rapid, personajul merge puțin mai repede cu ea în mână | | |
 | D4 | Negev (`primary_alternative`) | 60 de gloanțe, personajul merge mai încet cu ea în mână | | |
 | D5 | Sniper (`primary_sniper`) | Un glonț, apoi reîncărcare; glonț foarte lung (traversează camera) | | |
-| D6 | Knife, Bat, Chainsaw (`secondary_…`) | Lovituri de aproape; Chainsaw lovește foarte des, iar daunele cresc cât timp loviți continuu | | |
+| D6 | Knife, Bat, Chainsaw (`secondary_…`) | Lovituri de aproape; Chainsaw lovește foarte des, iar daunele cresc cât timp loviți continuu, de la 1 la cel mult 3 pe lovitură (fără critice și bonusuri) | | |
 | D7 | Cu două arme principale: schimbați slotul 1 ↔ 2 | Contorul de muniție arată arma din mână | | |
 | D8 | Gloanțe în perete | Dispar la perete, nu trec prin el | | |
 

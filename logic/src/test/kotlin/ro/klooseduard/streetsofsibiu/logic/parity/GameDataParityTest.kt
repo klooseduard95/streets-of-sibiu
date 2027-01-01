@@ -32,6 +32,15 @@ class GameDataParityTest {
     private fun num(props: Map<String, String>, key: String, defaults: Map<String, String>): Double =
         (props[key] ?: defaults[key] ?: "0").toDouble()
 
+    private class Rebalanced(val description: String, val dmg: Double? = null, val fireRate: Double? = null)
+
+    private val rebalancedWeapons = mapOf(
+        "secondary_chainsaw" to Rebalanced("1 Base Damage\n+0.4 damage per hit, up to +2\nThe bonus drops by 2 per second\n0.125s Cooldown\n1 Tile Range"),
+        "primary_medium" to Rebalanced("5 Damage / Bullet\n15 Ammo Capacity\nNormal Fire Speed\n0.75s Reload Time\n5 Tile Range", dmg = 5.0, fireRate = 4.0),
+        "primary_short" to Rebalanced("3.5 Damage / Bullet\n30 Ammo Capacity\nFast Fire Speed\n1.5s Reload Time\n5 Tile Range\n+10% Movement Speed while holding", dmg = 3.5),
+        "primary_alternative" to Rebalanced("3 Damage / Bullet\n60 Ammo Capacity\nFast Fire Speed\n2.5s Reload Time\n6 Tile Range\n-30% Movement Speed while holding", dmg = 3.0),
+    )
+
     @Test
     fun weaponsMatchTheirResources() {
         val defaults = gdscriptDefaults("item/weapon_item.gd")
@@ -43,16 +52,17 @@ class GameDataParityTest {
             val res = GodotText.load("item/weapons/${files.first { it.endsWith("/" + w.id) }}.tres")
             val p = res.resource
             val msg = w.id
+            val rebalanced = rebalancedWeapons[w.id]
             assertEquals(msg, GodotText.string(p.getValue("name")), w.name)
-            assertEquals(msg, GodotText.string(p.getValue("description")), w.description)
+            assertEquals(msg, rebalanced?.description ?: GodotText.string(p.getValue("description")), w.description)
             assertEquals(msg, res.extPath(p.getValue("icon")), w.icon)
             assertEquals(msg, ItemType.entries[(p["type"] ?: "0").toInt()], w.type)
             assertEquals(msg, res.extPath(p.getValue("projectile_scene")), w.projectile.scene)
             assertEquals(msg, modifiers(p["modifiers"]), w.modifiers)
-            assertEquals(msg, num(p, "dmg", defaults), w.dmg, 0.0)
+            assertEquals(msg, rebalanced?.dmg ?: num(p, "dmg", defaults), w.dmg, 0.0)
             assertEquals(msg, num(p, "current_ammo", defaults).toInt(), w.currentAmmo)
             assertEquals(msg, num(p, "ammo_capacity", defaults).toInt(), w.ammoCapacity)
-            assertEquals(msg, num(p, "fire_rate", defaults), w.fireRate, 0.0)
+            assertEquals(msg, rebalanced?.fireRate ?: num(p, "fire_rate", defaults), w.fireRate, 0.0)
             assertEquals(msg, num(p, "critChance", defaults), w.critChance, 0.0)
             assertEquals(msg, num(p, "reloadTime", defaults), w.reloadTime, 0.0)
             assertEquals(msg, num(p, "maxRange", defaults), w.maxRange, 0.0)
