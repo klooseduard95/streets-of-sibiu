@@ -653,6 +653,15 @@ class GameScreen(private val game: StreetsOfSibiuGame, resumed: RunSave? = null)
         val region = projectileRegions.getOrPut(kind.texture) { flipped(game.texture(kind.texture)) }
         val w = region.regionWidth.toFloat()
         val h = region.regionHeight.toFloat()
+        if (p.isHeld) {
+            val share = p.heldShare.toFloat()
+            val r = w / 2 * (0.5f + 0.5f * share) + 12f
+            batch.setColor(1f, 0.2f, 0.15f, 0.35f + 0.5f * share)
+            batch.draw(circle, p.x.toFloat() - r, p.y.toFloat() - r, r * 2, r * 2)
+            batch.setColor(1f, 1f, 1f, 1f)
+            drawCentered(region, p.x.toFloat(), p.y.toFloat(), 0.5f + 0.5f * share)
+            return
+        }
         batch.draw(region, p.x.toFloat() - w / 2, p.y.toFloat() - h / 2, w / 2, h / 2, w, h, 1f, 1f, Math.toDegrees(p.angle).toFloat() + kind.spriteRotationDeg.toFloat())
     }
 

@@ -246,18 +246,25 @@ class Enemy(
         pathFind(delta)
     }
 
-    private fun shotgun() {
-        val damage = dmg * dmgMult
-        fun volley(offsetDeg: Double, steps: IntRange) {
-            val p = system.player.position
-            val main = atan2((p.y - position.y).toDouble(), (p.x - position.x).toDouble())
-            for (k in steps) system.spawnProjectile(EnemyAttacks.KING_ORB, main + Math.toRadians(offsetDeg) * k, damage, position)
+    private fun orbWave(offsets: List<Double>) {
+        if (isFreed || isDead) return
+        val p = system.player.position
+        val dx = (p.x - position.x).toDouble()
+        val dy = (p.y - position.y).toDouble()
+        val main = atan2(dy, dx)
+        val radius = (sqrt(dx * dx + dy * dy) - EnemyAttacks.KING_RING_GAP).coerceIn(EnemyAttacks.KING_RING_SMALLEST, EnemyAttacks.KING_RING_RADIUS)
+        for (k in offsets) {
+            val angle = main + Math.toRadians(EnemyAttacks.KING_RING_SPREAD * k)
+            system.spawnHeldProjectile(EnemyAttacks.KING_RING_ORB, angle, dmg * dmgMult, this, radius, EnemyAttacks.KING_RING_HOLD)
         }
+    }
+
+    private fun shotgun() {
         if (phase == 1) {
-            volley(30.0, -1..1)
+            orbWave(listOf(-1.0, 0.0, 1.0))
         } else {
-            volley(20.0, -2..2)
-            system.runtime.createTimer(0.1, processAlways = false).onTimeout { if (!isFreed) volley(20.0, -2..2) }
+            orbWave(listOf(-2.0, -1.0, 0.0, 1.0, 2.0))
+            system.runtime.createTimer(EnemyAttacks.KING_SECOND_WAVE, processAlways = false).onTimeout { orbWave(listOf(-1.5, -0.5, 0.5, 1.5)) }
         }
     }
 

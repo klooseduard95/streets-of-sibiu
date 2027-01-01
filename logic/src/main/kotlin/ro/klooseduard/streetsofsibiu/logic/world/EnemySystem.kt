@@ -25,7 +25,14 @@ class EnemyProjectile(
     val damage: Double,
     spawn: Vec2,
     private val system: EnemySystem,
+    startDistance: Double? = null,
+    private val holdSeconds: Double = 0.0,
+    private val holder: Enemy? = null,
 ) {
+    var holdLeft = holdSeconds; private set
+    val isHeld: Boolean get() = holdLeft > 0
+    val heldShare: Double get() = if (holdSeconds > 0) 1 - holdLeft / holdSeconds else 1.0
+
     var x = 0.0; private set
     var y = 0.0; private set
     var isFreed = false; private set
@@ -36,16 +43,24 @@ class EnemyProjectile(
     init {
         system.shapeWidth = params.kind.width
         system.shapeHeight = params.kind.height
-        x = spawn.x + cos(angle) * system.shapeWidth / 2
-        y = spawn.y + sin(angle) * system.shapeWidth / 2
+        val distance = startDistance ?: (system.shapeWidth / 2)
+        x = spawn.x + cos(angle) * distance
+        y = spawn.y + sin(angle) * distance
     }
 
-    internal fun step() {
+    internal fun step(delta: Double) {
+        if (isHeld) {
+            if (holder?.isDead == true) free()
+            holdLeft = maxOf(holdLeft - delta, 0.0)
+            if (holdLeft < 1e-9) holdLeft = 0.0
+            return
+        }
         x += cos(angle) * params.speedPerTick
         y += sin(angle) * params.speedPerTick
     }
 
     internal fun tickTimer(delta: Double) {
+        if (isHeld) return
         timeLeft -= delta
         if (timeLeft < 0) free()
     }
@@ -160,6 +175,11 @@ class EnemySystem(val runtime: GameRuntime, val player: Player) {
         runtime.callDeferred { projectiles += projectile }
     }
 
+    fun spawnHeldProjectile(params: AttackParams, angle: Double, damage: Double, holder: Enemy, distance: Double, seconds: Double) {
+        val projectile = EnemyProjectile(params, angle, damage, holder.position, this, distance, seconds, holder)
+        runtime.callDeferred { projectiles += projectile }
+    }
+
     val bulletTargets: List<BulletTarget>
         get() = enemies.flatMap { if (it.shape.bodyRadius != null) listOf(hitboxOf(it), bodyOf(it)) else listOf(hitboxOf(it)) }
 
@@ -216,7 +236,7 @@ class EnemySystem(val runtime: GameRuntime, val player: Player) {
     fun flushPhysicsQueries() {
         for (enemy in enemies.toList()) enemy.flushHitRange()
         for (projectile in projectiles.toList()) {
-            if (projectile.isFreed) continue
+            if (projectile.isFreed || projectile.isHeld) continue
             val hitsPlayer = projectileOverlapsPlayer(projectile)
             if (projectile.params.isSupport) {
                 val hit = enemies.firstOrNull { e ->
@@ -273,7 +293,7 @@ class EnemySystem(val runtime: GameRuntime, val player: Player) {
         strikeDashedEnemies()
         for (enemy in enemies.toList()) enemy.physicsProcess(delta)
         for (projectile in projectiles.toList()) {
-            if (!projectile.isFreed) projectile.step()
+            if (!projectile.isFreed) projectile.step(delta)
         }
     }
 

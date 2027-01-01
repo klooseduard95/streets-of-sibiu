@@ -154,8 +154,8 @@ Scurtăturile se aplică doar primului nivel al unei rulări. După test: force-
 
 | ID | Pași | Rezultat așteptat | Rezultat | Notă |
 |---|---|---|---|---|
-| K1 | Intrați în camera bossului | King Rotta trage salve de 3 globuri sau dă năvală spre voi | | |
-| K2 | Coborâți-i viața sub jumătate | Faza 2: apar 6 șobolani, salve mai mari | | |
+| K1 | Intrați în camera bossului | Cele 3 globuri apar pe un cerc în jurul lui King Rotta, cu lumină roșie, așteaptă aproape o secundă și abia apoi pleacă; uneori dă năvală spre voi. Ferindu-vă, se pot evita | | |
+| K2 | Coborâți-i viața sub jumătate | Faza 2: apar 6 șobolani și două valuri: 5 globuri, apoi 4, cu un gol în locul în care stați. Greu, dar se poate câștiga (notați câte încercări) | | |
 | K3 | Omorâți-l | Apare ieșirea; după ea, ecranul „YOU WIN” cu statistici | | |
 
 ## L. Pauză, moarte, câștig

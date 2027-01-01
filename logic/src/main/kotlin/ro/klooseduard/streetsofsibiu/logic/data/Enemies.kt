@@ -116,6 +116,13 @@ object EnemyAttacks {
     val CRIMINAL_SLASH = AttackParams(AttackKind.CRIMINAL_SLASH, 0.5, 5.0, piercing = false, isSupport = false)
     val KING_ORB = AttackParams(AttackKind.KING_ROTTA_BULLET, 4.0, 30.0, piercing = false, isSupport = false)
     val GHOST_BUFF = AttackParams(AttackKind.GHOST_BULLET, 2.0, 4.0, piercing = true, isSupport = true)
+    val KING_RING_ORB = KING_ORB.copy(speedPerTick = 14.0)
+    const val KING_RING_SMALLEST = 200.0
+    const val KING_RING_GAP = 120.0
+    const val KING_RING_RADIUS = 320.0
+    const val KING_RING_HOLD = 0.8
+    const val KING_RING_SPREAD = 45.0
+    const val KING_SECOND_WAVE = 0.9
     const val GHOST_BUFF_VALUE = 1.3
     const val GHOST_BUFF_SECONDS = 3.0
 

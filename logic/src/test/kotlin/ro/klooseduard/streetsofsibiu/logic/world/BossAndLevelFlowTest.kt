@@ -15,6 +15,9 @@ import ro.klooseduard.streetsofsibiu.logic.runtime.FrameHooks
 import ro.klooseduard.streetsofsibiu.logic.runtime.GameLoop
 import ro.klooseduard.streetsofsibiu.logic.runtime.GameRandom
 import ro.klooseduard.streetsofsibiu.logic.runtime.GameRuntime
+import kotlin.math.hypot
+import kotlin.math.abs
+import kotlin.math.atan2
 
 class BossAndLevelFlowTest {
     private class Rig(seed: Long, playerPos: Vec2 = Vec2(300f, 545f)) {
@@ -68,6 +71,64 @@ class BossAndLevelFlowTest {
         assertEquals(2, king.phase)
         assertEquals(6, rig.system.enemies.count { it.type == EnemyType.RAT })
         assertEquals(7, rig.system.enemyCount)
+    }
+
+    private fun rigWithVolley(playerPos: Vec2, hp: Double = 0.0): Pair<Rig, Enemy> = (0L..50L).firstNotNullOf { seed ->
+        val rig = Rig(seed, playerPos)
+        val king = rig.system.spawn(EnemyType.KING_ROTTA, 8, Vec2(1400f, 545f))
+        rig.tick(1)
+        if (hp > 0) king.takeDamage(hp)
+        rig.seconds(1.05)
+        (rig to king).takeIf { rig.system.projectiles.isNotEmpty() }
+    }
+
+    private fun ringDistance(king: Enemy, p: EnemyProjectile) = hypot(p.x - king.position.x, p.y - king.position.y)
+
+    @Test
+    fun kingRottaOrbsWaitOnARingBeforeTheyFly() {
+        val (rig, king) = rigWithVolley(Vec2(600f, 545f))
+        val orbs = rig.system.projectiles.toList()
+        assertEquals(3, orbs.size)
+        for (orb in orbs) {
+            assertTrue(orb.isHeld)
+            assertEquals(320.0, ringDistance(king, orb), 1e-3)
+        }
+        val gap = hypot(orbs[0].x - orbs[1].x, orbs[0].y - orbs[1].y)
+        assertTrue("$gap", gap > 160.0)
+        rig.seconds(0.6)
+        assertTrue(orbs.all { it.isHeld })
+        assertEquals(100.0, rig.player.hp, 0.0)
+        rig.seconds(0.4)
+        assertTrue(orbs.none { it.isHeld } && orbs.all { ringDistance(king, it) > 400.0 })
+    }
+
+    @Test
+    fun theRingIsSmallerForAClosePlayerSoHuggingTheBossIsNotSafe() {
+        val (rig, king) = rigWithVolley(Vec2(1200f, 545f))
+        assertTrue(rig.system.projectiles.all { ringDistance(king, it) < 201.0 })
+        assertEquals(100.0, rig.player.hp, 0.0)
+        rig.seconds(1.0)
+        assertTrue(rig.player.hp < 100.0)
+    }
+
+    @Test
+    fun theSecondWaveOfPhaseTwoLeavesAGapWhereThePlayerStands() {
+        val (rig, king) = rigWithVolley(Vec2(600f, 545f), hp = 1000.0)
+        assertEquals(5, rig.system.projectiles.size)
+        rig.seconds(0.85)
+        val second = rig.system.projectiles.filter { it.isHeld }.map { Math.toDegrees(it.angle) }
+        assertEquals(4, second.size)
+        for (i in 1..3) assertEquals(45.0, second[i] - second[i - 1], 1e-6)
+        val toPlayer = Math.toDegrees(atan2(rig.player.position.y - king.position.y.toDouble(), rig.player.position.x - king.position.x.toDouble()))
+        for (a in second) assertTrue("$a $toPlayer", abs(Math.IEEEremainder(a - toPlayer, 360.0)) > 18.0)
+    }
+
+    @Test
+    fun waitingOrbsDisappearWhenTheKingDies() {
+        val (rig, king) = rigWithVolley(Vec2(600f, 545f))
+        king.takeDamage(1e9)
+        rig.tick(2)
+        assertEquals(0, rig.system.projectiles.size)
     }
 
     @Test
