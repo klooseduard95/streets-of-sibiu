@@ -7,6 +7,7 @@ import com.badlogic.gdx.InputMultiplexer
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.Pixmap
 import com.badlogic.gdx.graphics.Texture
+import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.scenes.scene2d.Actor
@@ -92,6 +93,8 @@ import ro.klooseduard.streetsofsibiu.core.platform.LeaderboardResult
 import ro.klooseduard.streetsofsibiu.core.platform.ScoreSubmission
 import ro.klooseduard.streetsofsibiu.logic.world.PlayerStatsText
 import java.util.UUID
+import kotlin.math.abs
+import kotlin.math.sqrt
 
 class GameScreen(private val game: StreetsOfSibiuGame, resumed: RunSave? = null) : LoopScreen() {
     private val view = GodotView()
@@ -176,13 +179,7 @@ class GameScreen(private val game: StreetsOfSibiuGame, resumed: RunSave? = null)
         }
         rangedRegion = flipped(game.texture(RANGED_TEXTURE))
         circle = textureOf(Pixmap(128, 128, Pixmap.Format.RGBA8888).apply { setColor(Color.WHITE); fillCircle(64, 64, 63) })
-        crosshair = textureOf(Pixmap(64, 64, Pixmap.Format.RGBA8888).apply {
-            setColor(Color.WHITE)
-            for (r in 26..29) drawCircle(32, 32, r)
-            fillRectangle(30, 4, 4, 18); fillRectangle(30, 42, 4, 18)
-            fillRectangle(4, 30, 18, 4); fillRectangle(42, 30, 18, 4)
-            fillCircle(32, 32, 3)
-        }).apply { setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear) }
+        crosshair = textureOf(crosshairPixmap()).apply { setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear) }
 
         stage.addActor(blackScreen)
         stage.addActor(hud)
@@ -265,6 +262,20 @@ class GameScreen(private val game: StreetsOfSibiuGame, resumed: RunSave? = null)
             })
             stage.addActor(button)
         }
+
+    private fun crosshairPixmap() = Pixmap(128, 128, Pixmap.Format.RGBA8888).apply {
+        for ((color, edge) in listOf(Color.BLACK to 4, CROSSHAIR_COLOR to 0)) {
+            setColor(color)
+            for (y in 0 until 128) for (x in 0 until 128) {
+                val dx = abs(x - 63.5f)
+                val dy = abs(y - 63.5f)
+                val r = sqrt(dx * dx + dy * dy)
+                val ring = r >= 38 - edge && r <= 46 + edge
+                val bars = minOf(dx, dy) <= 4 + edge && maxOf(dx, dy) >= 26 - edge && maxOf(dx, dy) <= 59 + edge
+                if (ring || bars || r <= 7 + edge) drawPixel(x, y)
+            }
+        }
+    }
 
     private val frameTopLeft: Vec2 get() = Vec2(camera.screenCenter.x - UiKit.VIEW_W / 2, camera.screenCenter.y - UiKit.VIEW_H / 2)
 
@@ -815,16 +826,23 @@ class GameScreen(private val game: StreetsOfSibiuGame, resumed: RunSave? = null)
         stage.viewport.apply()
         drawDamageNumbers()
         stage.draw()
-        aimInput.update()
+        aimInput.update(Gdx.graphics.deltaTime)
         stage.batch.begin()
         stick.draw(stage.batch, circle)
         aimInput.draw(stage.batch, circle)
         if (aimInput.isTouching && !runtime.paused) {
             val target = aimWorldPosition()
             val topLeft = frameTopLeft
-            stage.batch.setColor(1f, 1f, 1f, 0.8f)
-            stage.batch.draw(crosshair, target.x - topLeft.x - 32f, UiKit.VIEW_H - (target.y - topLeft.y) - 32f, 64f, 64f)
+            val view = stage.camera
+            val halfW = view.viewportWidth / 2 - CROSSHAIR_SIZE / 2
+            val halfH = view.viewportHeight / 2 - CROSSHAIR_SIZE / 2
+            val shown = AimInput.keepInView(
+                Vector2(player.position.x - topLeft.x, UiKit.VIEW_H - (player.position.y - topLeft.y)),
+                Vector2(target.x - topLeft.x, UiKit.VIEW_H - (target.y - topLeft.y)),
+                view.position.x - halfW, view.position.y - halfH, view.position.x + halfW, view.position.y + halfH,
+            )
             stage.batch.setColor(1f, 1f, 1f, 1f)
+            stage.batch.draw(crosshair, shown.x - CROSSHAIR_SIZE / 2, shown.y - CROSSHAIR_SIZE / 2, CROSSHAIR_SIZE, CROSSHAIR_SIZE)
         }
         stage.batch.end()
     }
@@ -921,6 +939,8 @@ class GameScreen(private val game: StreetsOfSibiuGame, resumed: RunSave? = null)
         private const val SLOTS_ABOVE_DASH = 20f
         private const val PLAYER_RADIUS = 30.0
         private const val PLAYER_HALF_SEGMENT = 12.5
+        private const val CROSSHAIR_SIZE = 104f
+        private val CROSSHAIR_COLOR = Color(0.2f, 1f, 0.3f, 1f)
         private const val CONE_TEXTURE = "cone.png"
         private const val RANGED_TEXTURE = "item/item_assets/bullet_player.png"
         private const val MELEE_TEXTURE = "item/item_assets/lines.png"

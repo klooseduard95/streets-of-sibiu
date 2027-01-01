@@ -12,6 +12,9 @@ import com.badlogic.gdx.utils.TimeUtils
 import com.badlogic.gdx.utils.viewport.Viewport
 import ro.klooseduard.streetsofsibiu.logic.runtime.ActionInput
 import ro.klooseduard.streetsofsibiu.logic.world.Action
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.exp
 import kotlin.math.sqrt
 
 class AimInput(
@@ -22,7 +25,9 @@ class AimInput(
 ) : InputAdapter() {
     val aim = Vector2(VIEW_W * 0.75f, VIEW_H / 2)
     val direction = Vector2(1f, 0f)
+    private val targetDirection = Vector2(1f, 0f)
     private var deflection = 0f
+    private var targetDeflection = 0f
     var isTouching = false; private set
     private var pointer = -1
     private val origin = Vector2()
@@ -77,14 +82,18 @@ class AimInput(
         val len = sqrt(dx * dx + dy * dy)
         knob.set(if (len > RADIUS) origin.cpy().add(dx / len * RADIUS, dy / len * RADIUS) else p)
         if (len > DEAD_ZONE) {
+            targetDirection.set(dx / len, -dy / len)
+            targetDeflection = ((minOf(len, RADIUS) - DEAD_ZONE) / (RADIUS - DEAD_ZONE)).coerceIn(0f, 1f)
+            if (!leftDeadZone) {
+                direction.set(targetDirection)
+                deflection = targetDeflection
+            }
             leftDeadZone = true
-            direction.set(dx / len, -dy / len)
-            deflection = ((minOf(len, RADIUS) - DEAD_ZONE) / (RADIUS - DEAD_ZONE)).coerceIn(0f, 1f)
             if (!firing) {
                 actions.press(Action.SHOOT)
                 firing = true
             }
-        } else if (firing) {
+        } else if (firing && len < RELEASE_ZONE) {
             actions.release(Action.SHOOT)
             firing = false
         }
@@ -115,7 +124,11 @@ class AimInput(
 
     fun distance(weaponRange: Double?): Float = distanceFor(deflection, weaponRange)
 
-    fun update() {
+    fun update(delta: Float) {
+        if (isTouching && leftDeadZone) {
+            steady(direction, targetDirection, delta)
+            deflection += (targetDeflection - deflection) * (1f - exp(-delta / STEADY_SECONDS))
+        }
         if (tapReleaseAfter >= 0 && physicsFrame() > tapReleaseAfter) {
             actions.release(Action.SHOOT)
             tapReleaseAfter = -1
@@ -144,16 +157,38 @@ class AimInput(
     companion object {
         private const val VIEW_W = 1920f
         private const val VIEW_H = 1080f
-        const val RADIUS = 75f
+        const val RADIUS = 110f
         const val DEAD_ZONE = 35f
+        const val RELEASE_ZONE = 25f
+        const val NEAREST_SHARE = 0.6f
+        const val STEADY_SECONDS = 0.07f
+        const val TURN_SECONDS = 0.02f
+        const val TURN_DEGREES = 25f
         const val MIN_DISTANCE = 150f
         const val MAX_DISTANCE = 650f
         const val TAP_MILLIS = 250L
 
         fun distanceFor(deflection: Float, weaponRange: Double?): Float {
             val max = minOf(weaponRange?.toFloat() ?: MAX_DISTANCE, MAX_DISTANCE)
-            val min = minOf(MIN_DISTANCE, max)
+            val min = minOf(maxOf(MIN_DISTANCE, max * NEAREST_SHARE), max)
             return min + deflection.coerceIn(0f, 1f) * (max - min)
+        }
+
+        fun steady(direction: Vector2, target: Vector2, delta: Float) {
+            val turn = Math.toDegrees(atan2(direction.crs(target).toDouble(), direction.dot(target).toDouble())).toFloat()
+            val quick = (abs(turn) / TURN_DEGREES).coerceIn(0f, 1f)
+            val seconds = STEADY_SECONDS + (TURN_SECONDS - STEADY_SECONDS) * quick
+            direction.rotateDeg(turn * (1f - exp(-delta / seconds))).nor()
+        }
+
+        fun keepInView(from: Vector2, to: Vector2, left: Float, bottom: Float, right: Float, top: Float): Vector2 {
+            var share = 1f
+            val dx = to.x - from.x
+            val dy = to.y - from.y
+            if (dx > 0f) share = minOf(share, (right - from.x) / dx) else if (dx < 0f) share = minOf(share, (left - from.x) / dx)
+            if (dy > 0f) share = minOf(share, (top - from.y) / dy) else if (dy < 0f) share = minOf(share, (bottom - from.y) / dy)
+            share = share.coerceIn(0f, 1f)
+            return Vector2(from.x + dx * share, from.y + dy * share)
         }
     }
 }

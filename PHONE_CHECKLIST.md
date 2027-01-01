@@ -69,6 +69,7 @@ Scurtăturile se aplică doar primului nivel al unei rulări. După test: force-
 | C2 | Mergeți în pereți și pe lângă colțuri | Nu trece prin pereți; alunecă de-a lungul lor | | |
 | C3 | Puneți degetul pe jumătatea dreaptă și trageți-l într-o direcție (joystick de țintire) | Apare al doilea joystick (portocaliu) și ținta; cât timp e împins, personajul trage/lovește în direcția lui; când lăsați degetul, se oprește. Ținta nu trece de raza armei alese (aproape la cuțit, departe la pușcă) | | |
 | C4 | Rotiți joystick-ul de țintire în toate direcțiile; apoi o atingere scurtă pe dreapta | Loviturile urmează direcția joystick-ului (și pe verticală); atingerea scurtă dă un singur foc în ultima direcție (muniția scade cu 1) | | |
+| C4b | Țineți joystick-ul de țintire aproape nemișcat, apoi întoarceți-l brusc; țintiți și în sus cu o pușcă | Ținta verde stă liniștită, nu tremură; la întoarcere răspunde imediat; nu iese din ecran | | |
 | C5 | Mișcare și țintire în același timp (două degete) | Ambele merg simultan | | |
 | C6 | Butoanele DASH, PARRY, E, R și pauza (sus-dreapta) | Toate sunt vizibile complet, nimic nu e tăiat de margine, cameră sau bara de navigare | | |
 | C7 | Atingeți fiecare slot din inventar | Slotul atins devine galben (selectat) | | |
