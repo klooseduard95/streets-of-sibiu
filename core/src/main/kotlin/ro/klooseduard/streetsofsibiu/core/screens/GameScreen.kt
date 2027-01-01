@@ -609,6 +609,14 @@ class GameScreen(private val game: StreetsOfSibiuGame, resumed: RunSave? = null)
         val shape = enemy.shape
         val px = enemy.position.x
         val py = enemy.position.y
+        if (enemy.buffSeconds > 0) {
+            val a = (enemy.alpha * minOf(enemy.buffSeconds / 0.5, 1.0)).toFloat()
+            batch.setColor(0.16f, 0.16f, 0.18f, 0.75f * a)
+            batch.draw(circle, px - BUFF_AURA_RADIUS * s, py - BUFF_AURA_RADIUS * s, BUFF_AURA_RADIUS * 2 * s, BUFF_AURA_RADIUS * 2 * s)
+            val inner = BUFF_AURA_RADIUS * s - 5f
+            batch.setColor(0.72f, 0.72f, 0.74f, 0.85f * a)
+            batch.draw(circle, px - inner, py - inner, inner * 2, inner * 2)
+        }
         enemy.elite?.let {
             val c = if (it == Elite.GOLDEN) GOLDEN_AURA else SWIFT_AURA
             batch.setColor(c.r, c.g, c.b, c.a * enemy.alpha.toFloat())
@@ -930,6 +938,7 @@ class GameScreen(private val game: StreetsOfSibiuGame, resumed: RunSave? = null)
         private const val OVERSCROLL_BOTTOM = 300f
         private const val HIT_VIBRATION_MS = 40
         private const val AURA_RADIUS = 46f
+        private const val BUFF_AURA_RADIUS = 58f
         private val GOLDEN_AURA = Color(1f, 0.8f, 0.1f, 0.55f)
         private val SWIFT_AURA = Color(1f, 0.15f, 0.15f, 0.5f)
         private const val DEATH_VIBRATION_MS = 250

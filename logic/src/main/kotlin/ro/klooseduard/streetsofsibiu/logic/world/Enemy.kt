@@ -34,7 +34,10 @@ class Enemy(
     var maxHp = base.hp; private set
     var dmg = base.dmg; private set
     var walkSpeed = base.walkSpeed; private set
-    var dmgMult = base.dmgMult
+    private val baseDmgMult = base.dmgMult.toDouble()
+    private var buffMult = baseDmgMult
+    var buffSeconds = 0.0; private set
+    val dmgMult: Double get() = if (buffSeconds > 0) buffMult else baseDmgMult
     val reach = base.reach
     val hitCooldown = base.hitCooldown
     val hitWindup = base.hitWindup
@@ -123,11 +126,16 @@ class Enemy(
         }
     }
 
+    fun buff(mult: Double) {
+        buffMult = mult
+        buffSeconds = EnemyAttacks.GHOST_BUFF_SECONDS
+    }
+
     private fun ghostTick() {
-        if (isFreed) return
+        if (isFreed || isDead) return
         val r = reach * sizeModifier
         for (other in system.enemies) {
-            if (!other.isBasic || other.isFreed) continue
+            if (!other.isBasic || other.isFreed || other.isDead) continue
             val dx = (other.position.x - position.x).toDouble()
             val dy = (other.position.y - position.y).toDouble()
             if (sqrt(dx * dx + dy * dy) <= r + 10.0 * other.sizeModifier) {
@@ -297,6 +305,7 @@ class Enemy(
     fun physicsProcess(delta: Double) {
         if (isFreed) return
         elapsed += delta
+        buffSeconds = maxOf(buffSeconds - delta, 0.0)
         if (type == EnemyType.KING_ROTTA) {
             body.velocity = DVec(chargeDx * chargeSpeed, chargeDy * chargeSpeed)
             body.moveAndSlide(system.world, delta)
@@ -411,7 +420,7 @@ class Enemy(
     }
 
     internal fun flushHitRange() {
-        if (isFreed) return
+        if (isFreed || type == EnemyType.GHOST) return
         val overlapping = !hitRangeDisabled && system.playerOverlapsCircle(position.x.toDouble(), position.y.toDouble(), reach * sizeModifier)
         if (overlapping && !hitRangeInside) {
             hitRangeInside = true

@@ -219,14 +219,15 @@ class EnemySystem(val runtime: GameRuntime, val player: Player) {
             if (projectile.isFreed) continue
             val hitsPlayer = projectileOverlapsPlayer(projectile)
             if (projectile.params.isSupport) {
-                val hit = enemies.any { e ->
-                    e.isBasic && !e.isFreed && run {
+                val hit = enemies.firstOrNull { e ->
+                    e.isBasic && !e.isFreed && !e.isDead && run {
                         val dx = e.position.x - projectile.x
                         val dy = e.position.y - projectile.y
                         sqrt(dx * dx + dy * dy) <= 10.0 * e.sizeModifier + projectile.params.kind.width / 2
                     }
                 }
-                if (hit) {
+                if (hit != null) {
+                    hit.buff(projectile.damage)
                     projectile.free()
                     continue
                 }

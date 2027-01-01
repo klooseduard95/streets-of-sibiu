@@ -92,7 +92,7 @@ class BossAndLevelFlowTest {
     }
 
     @Test
-    fun ghostOrbsReachBasicEnemiesWithoutHurtingThePlayerOrBuffingThem() {
+    fun ghostOrbsMakeBasicEnemiesHitHarderWithoutHurtingThePlayer() {
         val rig = Rig(5, playerPos = Vec2(1000f, 545f))
         rig.system.spawn(EnemyType.GHOST, 6, Vec2(1500f, 545f))
         val rat = rig.system.spawn(EnemyType.RAT, 6, Vec2(1700f, 545f))
@@ -100,8 +100,53 @@ class BossAndLevelFlowTest {
         rig.seconds(1.05)
         assertTrue(rig.system.projectiles.any { it.params.isSupport })
         rig.seconds(1.0)
-        assertEquals(1, rat.dmgMult)
+        assertEquals(1.3, rat.dmgMult, 1e-9)
         assertEquals(100.0, rig.player.hp, 0.0)
+    }
+
+    @Test
+    fun aGhostNextToThePlayerSendsNoOrbsAtThePlayer() {
+        val rig = Rig(5, playerPos = Vec2(1300f, 545f))
+        rig.system.spawn(EnemyType.GHOST, 6, Vec2(1500f, 545f))
+        repeat(180) {
+            rig.tick(1)
+            assertEquals(0, rig.system.projectiles.size)
+        }
+        val rat = rig.system.spawn(EnemyType.RAT, 6, Vec2(1700f, 545f))
+        var most = 0
+        repeat(180) {
+            rig.tick(1)
+            most = maxOf(most, rig.system.projectiles.count { p -> p.params.isSupport })
+        }
+        assertEquals(1, most)
+        assertEquals(1.3, rat.dmgMult, 1e-9)
+    }
+
+    @Test
+    fun theGhostBuffEndsSoonAfterTheGhostDies() {
+        val rig = Rig(5, playerPos = Vec2(1000f, 545f))
+        val ghost = rig.system.spawn(EnemyType.GHOST, 6, Vec2(1500f, 545f))
+        val rat = rig.system.spawn(EnemyType.RAT, 6, Vec2(1700f, 545f))
+        rig.tick(1)
+        rig.seconds(2.0)
+        assertEquals(1.3, rat.dmgMult, 1e-9)
+        ghost.takeDamage(1e9)
+        rig.seconds(5.5)
+        assertEquals(1.0, rat.dmgMult, 0.0)
+        assertEquals(0.0, rat.buffSeconds, 0.0)
+    }
+
+    @Test
+    fun aBuffedRatTakesThirtyPercentMoreHealth() {
+        fun damageTaken(buffed: Boolean): Double {
+            val rig = Rig(5, playerPos = Vec2(1000f, 545f))
+            val rat = rig.system.spawn(EnemyType.RAT, 6, Vec2(1040f, 545f))
+            if (buffed) rat.buff(1.3)
+            repeat(120) { if (rig.player.hp == 100.0) rig.tick(1) }
+            return 100.0 - rig.player.hp
+        }
+        assertTrue(damageTaken(false) > 0)
+        assertEquals(damageTaken(false) * 1.3, damageTaken(true), 1e-6)
     }
 
     @Test

@@ -126,7 +126,7 @@ Scurtăturile se aplică doar primului nivel al unei rulări. După test: force-
 |---|---|---|---|---|
 | H1 | Șobolan, porumbel | Vă văd de aproape și vin după voi; ocolesc pereții | | |
 | H2 | Thief, Criminal | Thief trage gloanțe de la distanță; Criminal lovește de aproape cu o tăietură care înaintează; ambele vă iau HP; bara de viață de deasupra lor scade când îi loviți | | |
-| H3 | Ghost | Trimite globuri către ceilalți inamici | | |
+| H3 | Ghost (`-e enemies 'ghost@400,0;thief@550,0;rat@300,150'`) | Trimite globuri către ceilalți inamici; cei atinși primesc o aură gri și lovesc cu 30% mai tare; aura dispare la câteva secunde după ce omorâți fantoma | | |
 | H4 | Canalul (`marshmallow`) | Scoate 1–3 șobolani sau porumbei la început și apoi la fiecare 10 s | | |
 | H5 | Omorâți un inamic | Dispare; când toți inamicii din cameră au murit, ușile se deschid | | |
 

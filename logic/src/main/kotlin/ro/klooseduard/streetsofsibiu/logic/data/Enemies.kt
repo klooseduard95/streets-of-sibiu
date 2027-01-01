@@ -117,6 +117,7 @@ object EnemyAttacks {
     val KING_ORB = AttackParams(AttackKind.KING_ROTTA_BULLET, 4.0, 30.0, piercing = false, isSupport = false)
     val GHOST_BUFF = AttackParams(AttackKind.GHOST_BULLET, 2.0, 4.0, piercing = true, isSupport = true)
     const val GHOST_BUFF_VALUE = 1.3
+    const val GHOST_BUFF_SECONDS = 3.0
 
     fun forType(type: EnemyType): AttackParams? = when (type) {
         EnemyType.RAT, EnemyType.PIGEON -> SLASH
