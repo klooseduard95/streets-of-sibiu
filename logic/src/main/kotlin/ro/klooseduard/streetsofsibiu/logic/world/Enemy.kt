@@ -1,6 +1,7 @@
 package ro.klooseduard.streetsofsibiu.logic.world
 
 import ro.klooseduard.streetsofsibiu.logic.data.AttackParams
+import ro.klooseduard.streetsofsibiu.logic.data.Elite
 import ro.klooseduard.streetsofsibiu.logic.data.EnemyAttacks
 import ro.klooseduard.streetsofsibiu.logic.data.EnemyStats
 import ro.klooseduard.streetsofsibiu.logic.data.EnemyType
@@ -26,6 +27,7 @@ class Enemy(
     level: Int,
     spawnPos: Vec2?,
     val summoned: Boolean = false,
+    val elite: Elite? = null,
 ) : SceneNode(parent = system.root) {
     var hp = base.hp; private set
     var maxHp = base.hp; private set
@@ -77,6 +79,10 @@ class Enemy(
         system.enemyCount++
         applyLevelScaling(level)
         rollForSize()
+        if (elite != null) {
+            hp *= elite.hpFactor
+            walkSpeed *= elite.speedFactor
+        }
         maxHp = hp
         healthBarValue = hp
         visionRange *= 10

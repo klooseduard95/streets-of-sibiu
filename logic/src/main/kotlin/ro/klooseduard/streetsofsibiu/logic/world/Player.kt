@@ -2,6 +2,7 @@ package ro.klooseduard.streetsofsibiu.logic.world
 
 import ro.klooseduard.streetsofsibiu.logic.data.DashType
 import ro.klooseduard.streetsofsibiu.logic.data.ParryType
+import ro.klooseduard.streetsofsibiu.logic.data.Perk
 import ro.klooseduard.streetsofsibiu.logic.data.PlayerDefs
 import ro.klooseduard.streetsofsibiu.logic.math.Vec2
 import ro.klooseduard.streetsofsibiu.logic.physics.BodyShape
@@ -21,6 +22,9 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
     val body = KinematicBody(BodyShape(PlayerDefs.CAPSULE_RADIUS, PlayerDefs.CAPSULE_HEIGHT), start)
     val animator = FrameAnimator(PlayerDefs.WALK_ANIMATIONS, PlayerDefs.WALK_ANIMATION_STEP, PlayerDefs.WALK_ANIMATION_LENGTH)
 
+    val perks = mutableSetOf<Perk>()
+    var dashCount = 0; private set
+    var dashOrigin = start; private set
     var selectedDash = PlayerDefs.INITIAL_DASH
     var selectedParry: ParryType? = PlayerDefs.INITIAL_PARRY
     var mousePosition: () -> Vec2 = { body.position }
@@ -158,6 +162,8 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
     }
 
     private fun teleportAlong(dx: Double, dy: Double) {
+        dashCount++
+        dashOrigin = position
         val reach = PlayerDefs.BLINK_DISTANCE * 2
         body.position = Vec2(position.x + (dx * reach).toFloat(), position.y + (dy * reach).toFloat())
         body.velocity = DVec(dx * PlayerDefs.SLIDE_MOMENTUM, dy * PlayerDefs.SLIDE_MOMENTUM)
@@ -300,6 +306,14 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
         tween.tweenProperty({ modulate.a }, { modulate = modulate.withAlpha(it) }, 0.0, 1.0)
         tween.parallel().tweenProperty({ spriteScale }, { spriteScale = it }, 0.0, 1.0)
         tween.onFinished { onDeathAnimationFinished() }
+    }
+
+    fun enemyKilled(summoned: Boolean) {
+        if (summoned || Perk.LIFESTEAL !in perks || hp <= 0) return
+        val limit = stat("max_hp", maxHp)
+        if (hp >= limit) return
+        hp = min(hp + Perk.LIFESTEAL_HP, limit)
+        onStatsChanged()
     }
 
     fun addTemporaryBuff(modifiers: Map<String, Double>, duration: Double) {

@@ -11,7 +11,11 @@ class Loot(private val random: GameRandom) {
 
     fun roll(type: EnemyType, summoned: Boolean): ConsumableDef? {
         if (summoned || left == 0 || random.randf() >= chance(type)) return null
-        left--
+        return takePotion()
+    }
+
+    fun takePotion(): ConsumableDef {
+        if (left > 0) left--
         return potions[random.randiRange(0, potions.size - 1)]
     }
 

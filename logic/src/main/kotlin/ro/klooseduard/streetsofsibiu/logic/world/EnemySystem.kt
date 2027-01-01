@@ -1,5 +1,7 @@
 package ro.klooseduard.streetsofsibiu.logic.world
 
+import ro.klooseduard.streetsofsibiu.logic.data.Elite
+import ro.klooseduard.streetsofsibiu.logic.data.Perk
 import ro.klooseduard.streetsofsibiu.logic.data.AttackParams
 import ro.klooseduard.streetsofsibiu.logic.data.EnemyType
 import ro.klooseduard.streetsofsibiu.logic.data.SpawnTables
@@ -101,8 +103,8 @@ class EnemySystem(val runtime: GameRuntime, val player: Player) {
         onEnemyCountChanged = listener
     }
 
-    fun spawn(type: EnemyType, level: Int, spawnPos: Vec2?, summoned: Boolean = false): Enemy {
-        val enemy = Enemy(type, this, Enemy.statsFor(type), level, spawnPos, summoned)
+    fun spawn(type: EnemyType, level: Int, spawnPos: Vec2?, summoned: Boolean = false, elite: Elite? = null): Enemy {
+        val enemy = Enemy(type, this, Enemy.statsFor(type), level, spawnPos, summoned, elite)
         runtime.callDeferred {
             enemies += enemy
             enemy.collider?.let { world.dynamicBodies += it }
@@ -117,8 +119,34 @@ class EnemySystem(val runtime: GameRuntime, val player: Player) {
             val type = table.weightedTypes[random.randiRange(0, table.weightedTypes.size - 1)]
             val angle = Math.toRadians(random.randiRange(0, 359).toDouble())
             val pos = Vec2(position.x + (radius * cos(angle)).toFloat(), position.y + (radius * sin(angle)).toFloat())
-            spawn(type, level, pos)
+            val elite = Elite.of(type)?.takeIf { random.randf() < Elite.chance(it, level) }
+            spawn(type, level, pos, elite = elite)
         }
+    }
+
+    private var lastDash = 0
+    private var dashFrom = Vec2.ZERO
+    private val dashHits = HashSet<Enemy>()
+
+    private fun strikeDashedEnemies() {
+        if (Perk.DASH_STRIKE !in player.perks || !player.isSliding || player.dashCount == 0) return
+        if (player.dashCount != lastDash) {
+            lastDash = player.dashCount
+            dashFrom = player.dashOrigin
+            dashHits.clear()
+        }
+        val from = dashFrom
+        val to = player.position
+        val damage = Perk.DASH_DAMAGE * (1.0 + player.stat("damage_bonus", 0.0) / 100.0)
+        for (enemy in enemies.toList()) {
+            if (enemy.isDead || enemy in dashHits) continue
+            val distance = segmentPointDistance(from.x.toDouble(), from.y.toDouble(), to.x.toDouble(), to.y.toDouble(), enemy.position.x.toDouble(), enemy.position.y.toDouble())
+            if (distance <= DASH_STRIKE_RADIUS + enemy.shape.hitboxRadius * enemy.sizeModifier) {
+                dashHits += enemy
+                enemy.takeDamage(damage)
+            }
+        }
+        dashFrom = to
     }
 
     fun remove(enemy: Enemy) {
@@ -241,6 +269,7 @@ class EnemySystem(val runtime: GameRuntime, val player: Player) {
     }
 
     fun physicsProcess(delta: Double) {
+        strikeDashedEnemies()
         for (enemy in enemies.toList()) enemy.physicsProcess(delta)
         for (projectile in projectiles.toList()) {
             if (!projectile.isFreed) projectile.step()
@@ -253,6 +282,8 @@ class EnemySystem(val runtime: GameRuntime, val player: Player) {
     }
 
     companion object {
+        private const val DASH_STRIKE_RADIUS = 30.0
+
         fun segmentPointDistance(ax: Double, ay: Double, bx: Double, by: Double, px: Double, py: Double): Double {
             val abx = bx - ax
             val aby = by - ay

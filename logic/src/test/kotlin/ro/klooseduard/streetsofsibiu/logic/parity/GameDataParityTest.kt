@@ -191,6 +191,7 @@ class GameDataParityTest {
             is UpgradeCard.StatCard -> assertEquals(msg, modifiers(Regex(""""modifiers": (\{[^}]*\})""").find(line)!!.groupValues[1]), card.modifiers)
             is UpgradeCard.WeaponCard -> assertTrue(msg, itemPath!!.endsWith("/${card.item.id}.tres") && line.contains("\"is_item\": true"))
             is UpgradeCard.ConsumableCard -> assertTrue(msg, itemPath!!.endsWith("/${card.item.id}.tres") && line.contains("\"is_item\": true"))
+            is UpgradeCard.PerkCard -> throw AssertionError("perks are not in the original pools")
             is UpgradeCard.DashCard -> assertEquals(msg, Regex("""Player\.DashType\.(\w+)""").find(line)!!.groupValues[1], card.dash.name)
             is UpgradeCard.ParryCard -> assertEquals(msg, Regex("""Player\.ParryType\.(\w+)""").find(line)!!.groupValues[1], card.parry.name)
         }

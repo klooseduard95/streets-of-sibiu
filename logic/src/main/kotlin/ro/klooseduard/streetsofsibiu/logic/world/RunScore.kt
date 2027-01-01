@@ -1,5 +1,6 @@
 package ro.klooseduard.streetsofsibiu.logic.world
 
+import ro.klooseduard.streetsofsibiu.logic.data.Elite
 import ro.klooseduard.streetsofsibiu.logic.data.EnemyType
 import java.util.Locale
 
@@ -9,9 +10,9 @@ class RunScore {
     var levelsCleared = 0; private set
     var seconds = 0.0; private set
 
-    fun enemyKilled(type: EnemyType, summoned: Boolean) {
+    fun enemyKilled(type: EnemyType, summoned: Boolean, isElite: Boolean = false) {
         kills++
-        if (!summoned) points += pointsFor(type)
+        if (!summoned) points += pointsFor(type) + if (isElite) Elite.EXTRA_POINTS else 0
     }
 
     fun levelCleared(level: Int) {

@@ -1,6 +1,7 @@
 package ro.klooseduard.streetsofsibiu.logic.world
 
 import ro.klooseduard.streetsofsibiu.logic.data.ConsumableDef
+import ro.klooseduard.streetsofsibiu.logic.data.Perk
 import ro.klooseduard.streetsofsibiu.logic.data.Stat
 import ro.klooseduard.streetsofsibiu.logic.data.WeaponDef
 import ro.klooseduard.streetsofsibiu.logic.math.Vec2
@@ -58,6 +59,10 @@ class HeldWeapon(
             maxRange = def.maxRange, isMelee = def.projectile == ro.klooseduard.streetsofsibiu.logic.data.ProjectileKind.MELEE,
             weaponIcon = if (ammoCapacity == -1) def.icon else null, isCritical = isCritical,
         )
+        if (!bullet.isMelee) {
+            if (Perk.PIERCE in player.perks) bullet.piercesLeft = 1
+            if (Perk.RICOCHET in player.perks) bullet.bouncesLeft = 1
+        }
         if (ramping) bullet.onTargetEntered = { rampStack += def.rampGainPerHit }
         bullets.spawn(bullet)
         if (ammoCapacity != -1) {

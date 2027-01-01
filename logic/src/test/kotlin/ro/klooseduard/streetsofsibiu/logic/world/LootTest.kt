@@ -54,11 +54,11 @@ class LootTest {
                     val inst = RoomInstance(room, runtime, player, level)
                     inst.spawnFinisherContent({}, {})
                     runtime.flushDeferred()
-                    inst.enemies.enemies.count { loot.roll(it.type, it.summoned) != null }
+                    inst.enemies.enemies.count { (if (it.elite?.dropsPotion == true) loot.takePotion() else loot.roll(it.type, it.summoned)) != null }
                 }
             } / runs.toDouble()
         }
         println("potions per level: $perLevel total ${perLevel.sum()}")
-        assertTrue("$perLevel", perLevel.sum() in 5.0..10.0)
+        assertTrue("$perLevel", perLevel.sum() in 6.0..12.0)
     }
 }

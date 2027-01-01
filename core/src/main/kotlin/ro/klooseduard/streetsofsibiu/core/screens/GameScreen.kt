@@ -31,6 +31,9 @@ import ro.klooseduard.streetsofsibiu.core.ui.textureOf
 import ro.klooseduard.streetsofsibiu.core.ui.SettingsView
 import ro.klooseduard.streetsofsibiu.core.ui.UiKit
 import ro.klooseduard.streetsofsibiu.core.ui.godotBounds
+import ro.klooseduard.streetsofsibiu.logic.data.ItemType
+import ro.klooseduard.streetsofsibiu.logic.data.Perk
+import ro.klooseduard.streetsofsibiu.logic.data.Elite
 import ro.klooseduard.streetsofsibiu.logic.data.Loot
 import ro.klooseduard.streetsofsibiu.logic.data.DashType
 import ro.klooseduard.streetsofsibiu.logic.data.ParryType
@@ -330,8 +333,10 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
                 inst.enemies.onEnemySound = ::playEnemySound
                 inst.enemies.onEnemyHit = { enemy, damage, isCritical -> hitEffects.enemyHit(enemy.position, damage, isCritical) }
                 inst.enemies.onEnemyKilled = {
-                    score.enemyKilled(it.type, it.summoned)
-                    loot.roll(it.type, it.summoned)?.let { potion -> player.interaction.spawn(GameItem(it.position, potion)) }
+                    score.enemyKilled(it.type, it.summoned, it.elite != null)
+                    player.enemyKilled(it.summoned)
+                    val drop = if (it.elite?.dropsPotion == true) loot.takePotion() else loot.roll(it.type, it.summoned)
+                    drop?.let { potion -> player.interaction.spawn(GameItem(it.position, potion)) }
                     val isBoss = it.type == EnemyType.KING_ROTTA
                     hitEffects.enemyKilled(isBoss)
                     if (isBoss) game.effects.vibrate(DEATH_VIBRATION_MS)
@@ -430,17 +435,26 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         rewardAfter = after
         val cards = UpgradePools.pool(pool).toMutableList()
         if (pool.shuffle) runtime.random.shuffle(cards)
-        upgradeWindow.show(cards.take(pool.numChoices))
+        upgradeWindow.show(withPerk(pool, cards.take(pool.numChoices)))
         runtime.paused = true
         upgradeWindow.contentAlpha = 0f
         runtime.createTween(uiNode).setTrans(TransitionType.SINE)
             .tweenProperty({ upgradeWindow.contentAlpha.toDouble() }, { upgradeWindow.contentAlpha = it.toFloat() }, 1.0, 0.3)
     }
 
+    private fun withPerk(pool: RewardPool, cards: List<UpgradeCard>): List<UpgradeCard> {
+        if (pool != RewardPool.BIG_UPGRADES || runtime.random.randf() >= Perk.OFFER_CHANCE) return cards
+        val hasGun = player.inventory.items.any { (it as? HeldWeapon)?.def?.type == ItemType.PRIMARY }
+        val perks = Perk.available(player.perks, hasGun, player.selectedDash != DashType.NONE)
+        if (perks.isEmpty()) return cards
+        return cards.dropLast(1) + UpgradeCard.PerkCard(perks[runtime.random.randiRange(0, perks.size - 1)])
+    }
+
     private fun chooseUpgrade(card: UpgradeCard) {
         when (card) {
             is UpgradeCard.WeaponCard -> player.interaction.spawn(GameItem(player.position, card.item))
             is UpgradeCard.ConsumableCard -> player.interaction.spawn(GameItem(player.position, card.item))
+            is UpgradeCard.PerkCard -> player.perks += card.perk
             is UpgradeCard.DashCard -> player.selectedDash = card.dash
             is UpgradeCard.ParryCard -> player.selectedParry = card.parry
             is UpgradeCard.StatCard -> player.addPermanentBuff(card.modifiers.mapKeys { it.key.godotName })
@@ -488,7 +502,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
             val parts = entry.split('@')
             val type = EnemyType.entries.firstOrNull { it.godotName == parts[0] } ?: return@forEach
             val (dx, dy) = (parts.getOrNull(1) ?: "0,0").split(',').map { it.trim().toFloat() }
-            enemies.spawn(type, currentLevel, Vec2(center.x + dx, center.y + dy))
+            enemies.spawn(type, currentLevel, Vec2(center.x + dx, center.y + dy), elite = if (parts.getOrNull(2) == "elite") Elite.of(type) else null)
         }
     }
 
@@ -533,6 +547,11 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         val shape = enemy.shape
         val px = enemy.position.x
         val py = enemy.position.y
+        enemy.elite?.let {
+            val c = if (it == Elite.GOLDEN) GOLDEN_AURA else SWIFT_AURA
+            batch.setColor(c.r, c.g, c.b, c.a * enemy.alpha.toFloat())
+            batch.draw(circle, px - AURA_RADIUS * s, py - AURA_RADIUS * s, AURA_RADIUS * 2 * s, AURA_RADIUS * 2 * s)
+        }
         batch.setColor(1f, 1f, 1f, enemy.alpha.toFloat())
         if (enemy.type == EnemyType.KING_ROTTA) {
             drawCentered(regionFor(EnemyTypes.KING_SHADOW_TEXTURE), px, py + 120f * s, 2.6093745f * s)
@@ -820,6 +839,9 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         private const val TICK = (1.0 / 60).toFloat()
         private const val CONTROL_MARGIN = 24f
         private const val HIT_VIBRATION_MS = 40
+        private const val AURA_RADIUS = 46f
+        private val GOLDEN_AURA = Color(1f, 0.8f, 0.1f, 0.55f)
+        private val SWIFT_AURA = Color(1f, 0.15f, 0.15f, 0.5f)
         private const val DEATH_VIBRATION_MS = 250
         private val CRITICAL_COLOR = Color(1f, 0.75f, 0.1f, 1f)
         private val PLAYER_DAMAGE_COLOR = Color(1f, 0.3f, 0.3f, 1f)

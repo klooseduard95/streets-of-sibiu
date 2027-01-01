@@ -12,6 +12,10 @@ sealed class UpgradeCard {
     data class WeaponCard(override val desc: String, override val icon: String, val item: WeaponDef) : UpgradeCard()
     data class ConsumableCard(override val desc: String, override val icon: String, val item: ConsumableDef) : UpgradeCard()
     data class DashCard(override val desc: String, override val icon: String, val dash: DashType) : UpgradeCard()
+    data class PerkCard(val perk: Perk) : UpgradeCard() {
+        override val desc: String get() = perk.desc
+        override val icon: String get() = perk.icon
+    }
     data class ParryCard(override val desc: String, override val icon: String, val parry: ParryType) : UpgradeCard()
 }
 

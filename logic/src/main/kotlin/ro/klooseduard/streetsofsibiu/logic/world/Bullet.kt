@@ -18,8 +18,8 @@ interface BulletTarget {
 
 class Bullet(
     position: Vec2,
-    val dirX: Double,
-    val dirY: Double,
+    dirX: Double,
+    dirY: Double,
     val speed: Double,
     val dmg: Double,
     val maxRange: Double,
@@ -27,6 +27,16 @@ class Bullet(
     val weaponIcon: String? = null,
     val isCritical: Boolean = false,
 ) {
+    var dirX = dirX; private set
+    var dirY = dirY; private set
+    var piercesLeft = 0
+        internal set(value) {
+            field = value
+            if (value > 0) ignoresBodies = true
+        }
+    var bouncesLeft = 0; internal set
+    internal var ignoresBodies = false; private set
+    private var lastMove = 0.0
     var x = position.x.toDouble(); private set
     var y = position.y.toDouble(); private set
     var traveled = 0.0; private set
@@ -48,10 +58,26 @@ class Bullet(
 
     internal fun step(delta: Double) {
         val move = speed * delta
+        lastMove = move
         x += dirX * move
         y += dirY * move
         traveled += move
         if (traveled > maxRange) free()
+    }
+
+    internal fun bounce(walls: List<DoubleArray>) {
+        bouncesLeft--
+        val fromX = x - dirX * lastMove
+        val fromY = y - dirY * lastMove
+        fun entry(from: Double, dir: Double, low: Double, high: Double): Double = when {
+            dir > 0 -> (low - radius - from) / dir
+            dir < 0 -> (high + radius - from) / dir
+            else -> Double.NEGATIVE_INFINITY
+        }
+        val (entryX, entryY) = walls.map { entry(fromX, dirX, it[0], it[2]) to entry(fromY, dirY, it[1], it[3]) }.minBy { max(it.first, it.second) }
+        if (entryX > entryY) dirX = -dirX else dirY = -dirY
+        x = fromX
+        y = fromY
     }
 
     internal fun free() {
@@ -99,9 +125,13 @@ class BulletSystem(private val runtime: GameRuntime) {
                 enter(bullet, target)
                 if (bullet.isFreed) break
             }
-            if (!bullet.isFreed) for (wall in newWalls) {
-                bullet.free()
-                break
+            if (!bullet.isFreed && newWalls.isNotEmpty()) {
+                if (bullet.bouncesLeft > 0) {
+                    bullet.bounce(nearWalls.filter { System.identityHashCode(it) in newWalls })
+                    bullet.insideWalls = mutableSetOf()
+                } else {
+                    bullet.free()
+                }
             }
         }
     }
@@ -109,7 +139,11 @@ class BulletSystem(private val runtime: GameRuntime) {
     private fun enter(bullet: Bullet, target: BulletTarget) {
         if (target.kind == TargetKind.ENEMY_HITBOX) {
             target.hitBy(bullet)
-        } else if (bullet.isMelee) {
+            if (bullet.piercesLeft > 0) {
+                bullet.piercesLeft--
+                return
+            }
+        } else if (bullet.isMelee || bullet.ignoresBodies) {
             return
         } else {
             bullet.free()
