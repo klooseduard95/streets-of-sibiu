@@ -22,19 +22,22 @@ object Feedback {
         val params = linkedMapOf("versiune" to info.version, "telefon" to info.device, "android" to info.os)
         if (!crash.isNullOrBlank()) params["eroare"] = crash.take(CRASH_MAX)
         val separator = if ('?' in base) '&' else '?'
-        return base + separator + params.entries.joinToString("&") { (k, v) -> "$k=${encode(v)}" }
+        return base + separator + encodeForm(params)
     }
 
-    fun crashEndpoint(feedbackUrl: String): String? {
+    fun crashEndpoint(feedbackUrl: String): String? = siblingUrl(feedbackUrl, "crash.php")
+
+    fun siblingUrl(feedbackUrl: String, file: String): String? {
         val path = feedbackUrl.substringBefore('?')
         if (!path.startsWith("https://") && !path.startsWith("http://")) return null
         val slash = path.lastIndexOf('/')
-        return if (slash < path.indexOf("//") + 2) null else path.substring(0, slash + 1) + "crash.php"
+        return if (slash < path.indexOf("//") + 2) null else path.substring(0, slash + 1) + file
     }
 
     fun crashForm(info: PlatformInfo, crash: String): String =
-        linkedMapOf("versiune" to info.version, "telefon" to info.device, "android" to info.os, "eroare" to crash.take(CRASH_MAX))
-            .entries.joinToString("&") { (k, v) -> "$k=${encode(v)}" }
+        encodeForm(linkedMapOf("versiune" to info.version, "telefon" to info.device, "android" to info.os, "eroare" to crash.take(CRASH_MAX)))
+
+    fun encodeForm(fields: Map<String, String>): String = fields.entries.joinToString("&") { (k, v) -> "$k=${encode(v)}" }
 
     fun crashSummary(error: Throwable, version: String, at: String): String {
         val lines = mutableListOf("$version · $at", describe(error))

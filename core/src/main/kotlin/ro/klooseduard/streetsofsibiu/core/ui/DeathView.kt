@@ -8,12 +8,17 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener
 import ro.klooseduard.streetsofsibiu.logic.world.RunScore
 
-class DeathView(ui: UiKit, onRetry: () -> Unit, onMainMenu: () -> Unit, onFeedback: (() -> Unit)? = null) : Group() {
+class DeathView(ui: UiKit, onRetry: () -> Unit, onMainMenu: () -> Unit, onFeedback: (() -> Unit)? = null, onSubmitScore: (() -> Unit)? = null) : Group() {
     private val stats: Label = ui.label("", 28, face = Fonts.Face.JETBRAINS_MONO_NL, outline = 3, outlineColor = Color(1f, 0.85882354f, 0f, 1f), lineSpacing = 4)
     private val title: Label = ui.label("YOU DIED", 36, glyphColor = Color(0.8027798f, 0.12820488f, 0.22838837f, 1f), outline = 2, outlineColor = Color.BLACK)
     private val panel = Group()
     private val background: com.badlogic.gdx.scenes.scene2d.ui.Image
     private val row = Table()
+    private val submitButton = onSubmitScore?.let { action ->
+        ui.godotDefaultButton(SUBMIT_TEXT, 32).apply {
+            addListener(object : ChangeListener() { override fun changed(event: ChangeEvent?, actor: Actor?) = action() })
+        }
+    }
     private val scoreTitle: Label = ui.label("", 56, outline = 4, outlineColor = Color.BLACK)
     private val scoreDetails: Label = ui.label("", UiKit.HINT_FONT_SIZE, outline = 3, outlineColor = Color.BLACK)
 
@@ -36,8 +41,11 @@ class DeathView(ui: UiKit, onRetry: () -> Unit, onMainMenu: () -> Unit, onFeedba
         val scoreBox = Table().apply {
             background = ui.flat(PANEL_COLOR, corner = 3)
             godotCentered(-PANEL_MIN_W, -510f, PANEL_MIN_W, -335f)
-            add(scoreTitle).row()
-            add(scoreDetails).padTop(8f)
+            add(Table().apply {
+                add(scoreTitle).row()
+                add(scoreDetails).padTop(8f)
+            }).expandX()
+            if (submitButton != null) add(submitButton).size(300f, 90f).padRight(30f)
         }
         panel.addActor(scoreBox)
         addActor(panel)
@@ -49,6 +57,11 @@ class DeathView(ui: UiKit, onRetry: () -> Unit, onMainMenu: () -> Unit, onFeedba
         set(value) {
             panel.color.a = value
         }
+
+    fun setSubmitState(text: String, enabled: Boolean) {
+        submitButton?.setText(text)
+        submitButton?.isDisabled = !enabled
+    }
 
     fun setScore(score: RunScore, best: Int, isRecord: Boolean) {
         scoreTitle.setText(if (isRecord) "SCORE ${score.points} - NEW RECORD!" else "SCORE ${score.points}")
@@ -65,6 +78,7 @@ class DeathView(ui: UiKit, onRetry: () -> Unit, onMainMenu: () -> Unit, onFeedba
     }
 }
 
+const val SUBMIT_TEXT = "Submit score"
 val PANEL_COLOR = Color(0.1f, 0.1f, 0.1f, 0.6f)
 private const val PANEL_MIN_W = 700f
 private const val PANEL_HALF_H = 315f

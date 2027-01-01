@@ -15,6 +15,7 @@ import com.badlogic.gdx.utils.viewport.FitViewport
 import ro.klooseduard.streetsofsibiu.core.StreetsOfSibiuGame
 import ro.klooseduard.streetsofsibiu.core.render.CrtOverlay
 import ro.klooseduard.streetsofsibiu.core.ui.Fonts
+import ro.klooseduard.streetsofsibiu.core.ui.LeaderboardView
 import ro.klooseduard.streetsofsibiu.core.ui.ShadowedLabel
 import ro.klooseduard.streetsofsibiu.core.ui.UiKit
 import ro.klooseduard.streetsofsibiu.core.ui.godotBounds
@@ -25,6 +26,7 @@ class MainMenuScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
     private val stage = Stage(FitViewport(UiKit.VIEW_W, UiKit.VIEW_H))
     private val content = Group()
     private val tutorial = Group()
+    private val leaderboardView = LeaderboardView(game.ui)
     private var crt: CrtOverlay? = null
     var crtVisible = false
         private set
@@ -65,6 +67,16 @@ class MainMenuScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
             })
         }
 
+        game.leaderboard?.let { board ->
+            content.addActor(menu("Leaderboard") {
+                leaderboardView.showLoading()
+                board.load(leaderboardView::show)
+            }.apply {
+                val w = prefWidth + 40f
+                godotBounds((UiKit.VIEW_W - w) / 2, 942f, w, 49f)
+            })
+        }
+
         tutorial.setSize(UiKit.VIEW_W, UiKit.VIEW_H)
         tutorial.isVisible = false
         tutorial.addActor(Image(ui.color(Color(0f, 0f, 0f, 0.23529412f))).apply { setSize(UiKit.VIEW_W, UiKit.VIEW_H) })
@@ -78,6 +90,7 @@ class MainMenuScreen(private val game: StreetsOfSibiuGame) : ScreenAdapter() {
         }).size(150f, 75f).center().row()
         tutorial.addActor(box)
         stage.addActor(tutorial)
+        stage.addActor(leaderboardView)
     }
 
     fun showTutorial() {

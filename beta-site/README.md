@@ -71,6 +71,13 @@ Formularul nu cere nume, e-mail sau alte date personale și nu salvează adresa 
 
 Rapoartele automate de eroare: dacă jocul se închide neașteptat, la următoarea pornire trimite o singură dată aceleași date tehnice la `crash.php`, care le salvează în tabelul `crashes` (secțiunea „Rapoarte automate de eroare” din `results.php`). Pagina de start le anunță testerilor. Nu se trimite nimic dacă jocul nu s-a închis neașteptat.
 
+## Clasamentul
+
+- `scores.php`: jocul trimite aici scorul (doar la apăsarea butonului „Submit score”) și citește top 10; `leaderboard.php`: pagina publică, primele 50 de porecle. Tabelul `scores` se creează singur.
+- Se afișează cel mai bun scor al fiecărei porecle. Poreclele nu sunt protejate cu parolă: două persoane pot folosi aceeași poreclă.
+- Serverul respinge scorurile imposibile (puncte care nu se potrivesc cu nivelul, inamicii și timpul), poreclele nepotrivite și prea multe trimiteri de pe același IP. Un scor fals, dar plauzibil, nu poate fi recunoscut.
+- Ștergerea unui scor: phpMyAdmin → tabelul `scores` → ștergeți rândurile cu porecla respectivă.
+
 ## Dacă baza de date nu răspunde
 
 Formularul se încarcă în continuare; la trimitere testerul vede „Serverul nu poate salva acum răspunsurile” și poate încerca din nou. Pagina `results.php` afișează „Baza de date nu răspunde”: verificați `db_dsn`, `db_user` și `db_pass` din `config.php`.

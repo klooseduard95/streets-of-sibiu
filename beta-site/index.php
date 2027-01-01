@@ -46,11 +46,15 @@ $size = is_file(__DIR__ . '/' . $apk) ? round(filesize(__DIR__ . '/' . $apk) / 1
 <li>Atinge un slot din inventar ca să-l alegi; ține apăsat pe el ca să vezi ce face obiectul.</li>
 </ul>
 
+<h2>Clasament</h2>
+<p>La finalul unei partide apasă <strong>Submit score</strong> și alege o poreclă. Nu folosi numele tău real: porecla și scorul sunt vizibile tuturor.</p>
+<p><a class="button secondary" href="leaderboard.php">Vezi clasamentul</a></p>
+
 <h2>Spune-ne cum a fost</h2>
 <p>Cel mai simplu: butonul <strong>Feedback</strong> din meniul jocului (completează singur modelul telefonului). Sau direct aici:</p>
 <p><a class="button secondary" href="feedback.php">Lasă feedback</a></p>
 
-<footer>Proiect de facultate · versiune de test, nu e publicată în Play Store · formularul nu cere și nu salvează date personale. Dacă jocul se închide neașteptat, la următoarea pornire trimite automat un raport tehnic (versiunea jocului, modelul telefonului, versiunea de Android și primele rânduri ale erorii), fără date personale.</footer>
+<footer>Proiect de facultate · versiune de test, nu e publicată în Play Store · formularul nu cere și nu salvează date personale. Dacă jocul se închide neașteptat, la următoarea pornire trimite automat un raport tehnic (versiunea jocului, modelul telefonului, versiunea de Android și primele rânduri ale erorii), fără date personale. Scorul se trimite doar dacă apeși „Submit score”: se salvează porecla aleasă, scorul, nivelul, inamicii uciși, timpul și versiunea jocului.</footer>
 </main>
 </body>
 </html>

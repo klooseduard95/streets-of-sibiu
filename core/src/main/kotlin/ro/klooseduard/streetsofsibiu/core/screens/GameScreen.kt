@@ -2,6 +2,7 @@ package ro.klooseduard.streetsofsibiu.core.screens
 
 import com.badlogic.gdx.Application
 import com.badlogic.gdx.Gdx
+import com.badlogic.gdx.Input
 import com.badlogic.gdx.InputMultiplexer
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.Pixmap
@@ -76,6 +77,10 @@ import ro.klooseduard.streetsofsibiu.logic.runtime.ProcessMode
 import ro.klooseduard.streetsofsibiu.core.ui.MiniMapView
 import ro.klooseduard.streetsofsibiu.core.ui.UpgradeWindow
 import ro.klooseduard.streetsofsibiu.core.ui.DeathView
+import ro.klooseduard.streetsofsibiu.core.ui.LeaderboardView
+import ro.klooseduard.streetsofsibiu.core.ui.SUBMIT_TEXT
+import ro.klooseduard.streetsofsibiu.core.platform.LeaderboardResult
+import ro.klooseduard.streetsofsibiu.core.platform.ScoreSubmission
 import ro.klooseduard.streetsofsibiu.logic.world.PlayerStatsText
 
 class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
@@ -107,7 +112,9 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
     private var rewardAfter: (() -> Unit)? = null
     private val uiNode = SceneNode(ProcessMode.ALWAYS)
     private val upgradeWindow = UpgradeWindow(game.ui, game::texture, ::chooseUpgrade)
-    private val deathView = DeathView(game.ui, onRetry = { Gdx.app.postRunnable { game.showGame() } }, onMainMenu = ::toMainMenu, onFeedback = if (game.feedbackEnabled) game::openFeedback else null)
+    private val deathView = DeathView(game.ui, onRetry = { Gdx.app.postRunnable { game.showGame() } }, onMainMenu = ::toMainMenu, onFeedback = if (game.feedbackEnabled) game::openFeedback else null, onSubmitScore = if (game.leaderboard != null && !game.isDevRun) ::askNickname else null)
+    private val leaderboardView = LeaderboardView(game.ui)
+    private var submission: ScoreSubmission? = null
     private val score = RunScore()
     private var ended = false
     private var devHooksApplied = false
@@ -163,6 +170,7 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         stage.addActor(pauseView)
         stage.addActor(deathView)
         stage.addActor(settingsView)
+        stage.addActor(leaderboardView)
         if (Gdx.app.type == Application.ApplicationType.Android) {
             pauseButton = game.ui.godotDefaultButton("II", 32).apply {
                 godotBounds(1820f, 20f, 80f, 80f)
@@ -254,9 +262,30 @@ class GameScreen(private val game: StreetsOfSibiuGame) : LoopScreen() {
         val isRecord = !game.isDevRun && game.records.submit(score.points, levelNumber)
         deathView.setup(PlayerStatsText.format(player, levelNumber), isWin)
         deathView.setScore(score, game.records.bestScore, isRecord)
+        submission = ScoreSubmission(score.points, levelNumber, score.kills, score.seconds.toInt(), isWin)
+        if (score.points == 0) deathView.setSubmitState("No points", enabled = false)
         deathView.panelAlpha = 0f
         runtime.createTween(uiNode).setTrans(TransitionType.SINE)
             .tweenProperty({ deathView.panelAlpha.toDouble() }, { deathView.panelAlpha = it.toFloat() }, 1.0, 1.0)
+    }
+
+    private fun askNickname() {
+        val run = submission ?: return
+        Gdx.input.getTextInput(object : Input.TextInputListener {
+            override fun input(text: String) = submitScore(text.trim(), run)
+            override fun canceled() = Unit
+        }, "Nickname (visible to everyone)", game.records.nickname, "2-16 letters or digits")
+    }
+
+    private fun submitScore(nickname: String, run: ScoreSubmission) {
+        val board = game.leaderboard ?: return
+        deathView.setSubmitState("Sending...", enabled = false)
+        board.submit(nickname, run) { result ->
+            val sent = result is LeaderboardResult.Loaded
+            if (sent) game.records.nickname = nickname
+            deathView.setSubmitState(if (sent) "Score sent" else SUBMIT_TEXT, enabled = !sent)
+            leaderboardView.show(result)
+        }
     }
 
     private fun finishLevel() {

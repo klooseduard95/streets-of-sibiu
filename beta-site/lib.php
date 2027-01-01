@@ -190,6 +190,7 @@ function ensure_schema(PDO $pdo): void
         $crashColumns[] = "$key " . ($mysql ? ($max > 255 ? 'TEXT' : "VARCHAR($max)") : 'TEXT') . ' NOT NULL';
     }
     $pdo->exec('CREATE TABLE IF NOT EXISTS crashes (' . implode(', ', $crashColumns) . ')' . $suffix);
+    $pdo->exec("CREATE TABLE IF NOT EXISTS scores (id $id, primit $short NOT NULL, partida CHAR(36) NOT NULL UNIQUE, porecla VARCHAR(64) NOT NULL, cheie VARCHAR(64) NOT NULL, puncte INTEGER NOT NULL, nivel INTEGER NOT NULL, ucisi INTEGER NOT NULL, secunde INTEGER NOT NULL, castigat INTEGER NOT NULL, versiune VARCHAR(64) NOT NULL)" . $suffix);
 }
 
 function rate_limited(): bool
@@ -243,4 +244,85 @@ function load_responses(): array
 function columns(): array
 {
     return array_merge(['primit'], array_keys(AUTO), array_keys(CHOICES), array_keys(RATINGS), ['dificultate'], array_keys(TEXTS));
+}
+
+const SCORE_TOP = 10;
+const SCORE_PAGE = 50;
+const BLOCKED_WORDS = ['pula', 'pizd', 'muie', 'futu', 'fute', 'curva', 'coaie', 'cacat', 'tigan', 'bozgor', 'fuck', 'shit', 'bitch', 'cunt', 'nigg', 'fagg', 'nazi', 'hitler', 'porn'];
+
+function clean_nickname($value): ?string
+{
+    $name = preg_replace('/\s+/u', ' ', clip($value, 64));
+    if ($name === null || preg_match('/^[\p{Latin}0-9 _.-]{2,16}$/u', $name) !== 1 || preg_match('/[\p{Latin}0-9]/u', $name) !== 1) {
+        return null;
+    }
+    $plain = strtolower(strtr($name, ['ă' => 'a', 'â' => 'a', 'î' => 'i', 'ș' => 's', 'ş' => 's', 'ț' => 't', 'ţ' => 't', 'Ă' => 'a', 'Â' => 'a', 'Î' => 'i', 'Ș' => 's', 'Ş' => 's', 'Ț' => 't', 'Ţ' => 't']));
+    $plain = preg_replace('/[^a-z]/', '', strtr($plain, ['0' => 'o', '1' => 'i', '3' => 'e', '4' => 'a', '5' => 's', '7' => 't']));
+    foreach (BLOCKED_WORDS as $word) {
+        if (str_contains($plain, $word)) {
+            return null;
+        }
+    }
+    return $name;
+}
+
+function plausible_score(array $row): bool
+{
+    $level = $row['nivel'];
+    $won = $row['castigat'] === 1;
+    if ($row['castigat'] > 1 || $level < 1 || $level > 8 || ($won && $level !== 8) || $row['puncte'] < 1) {
+        return false;
+    }
+    if ($row['secunde'] < ($level - 1) * 5 || $row['secunde'] > 86400 || $row['ucisi'] > 20 + $row['secunde'] * 5) {
+        return false;
+    }
+    $cleared = $won ? 8 : $level - 1;
+    $killPoints = $row['puncte'] - 50 * $cleared * ($cleared + 1);
+    if ($won) {
+        $killPoints -= 1000 + max(0, 1800 - $row['secunde']);
+    }
+    $limit = $row['ucisi'] * 50 + ($level === 8 && $row['ucisi'] > 0 ? 450 : 0);
+    return $killPoints >= 0 && $killPoints % 10 === 0 && $killPoints <= $limit;
+}
+
+function name_key(string $name): string
+{
+    return function_exists('mb_strtolower') ? mb_strtolower($name, 'UTF-8') : strtolower($name);
+}
+
+function store_score(array $row): void
+{
+    $columns = ['primit', 'partida', 'porecla', 'cheie', 'puncte', 'nivel', 'ucisi', 'secunde', 'castigat', 'versiune'];
+    $row['cheie'] = name_key($row['porecla']);
+    $sql = 'INSERT INTO scores (' . implode(', ', $columns) . ') VALUES (' . implode(', ', array_fill(0, count($columns), '?')) . ')';
+    try {
+        with_retry(fn() => db()->prepare($sql)->execute(array_map(fn($c) => $row[$c], $columns)));
+    } catch (PDOException $e) {
+        if (($e->errorInfo[0] ?? '') !== '23000') {
+            throw $e;
+        }
+    }
+}
+
+function ranked_scores(): array
+{
+    $ranked = [];
+    foreach (db()->query('SELECT porecla, cheie, puncte, nivel, secunde, castigat FROM scores ORDER BY puncte DESC, id') as $row) {
+        $key = 'k' . $row['cheie'];
+        if (!isset($ranked[$key])) {
+            $ranked[$key] = ['name' => $row['porecla'], 'points' => (int) $row['puncte'], 'level' => (int) $row['nivel'], 'seconds' => (int) $row['secunde'], 'won' => (int) $row['castigat'] === 1];
+        }
+    }
+    return $ranked;
+}
+
+function top_scores(int $limit): array
+{
+    return array_slice(array_values(ranked_scores()), 0, $limit);
+}
+
+function score_rank(string $name): int
+{
+    $index = array_search('k' . name_key($name), array_keys(ranked_scores()), true);
+    return $index === false ? 0 : $index + 1;
 }
