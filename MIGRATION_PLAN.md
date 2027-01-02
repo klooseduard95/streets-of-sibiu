@@ -684,9 +684,9 @@ The default in this plan is **Preserve**, so gameplay matches the original. Anyt
 | B2 | Medium Dash sets `can_take_dmg=false` and never restores it | Invulnerable until the next room warp or a parry | **Decided 2026-10-15: fix** (invulnerability ends with the slide; register D-B2) |
 | B3 | Medium Dash sniper bonus never applies (`"firerate"` typo) | Card text promises it | Preserve (it is a no-op) |
 | B4 | Ghost buff 1.3 truncated to int 1 | Ghost support enemies have no effect | Preserve (no-op) |
-| B5 | Card texts disagree with code (Normal Parry cooldown 0.5 vs 1 s; Charge Parry ×2/1 s vs ×10/0.5 s; Sniper +10 % crit vs 20 % total) | Players are misinformed | Preserve code and texts verbatim |
+| B5 | Card texts disagree with code (Normal Parry cooldown 0.5 vs 1 s; Charge Parry ×2/1 s vs ×10/0.5 s; Sniper +10 % crit vs 20 % total) | Players are misinformed | Preserved at first; the Charge Parry card was corrected 2027-01-02 (D70) |
 | B6 | Reload Parry adds +10 ammo without a cap | Ammo above capacity | Preserve |
-| B7 | Medium Parry / Medium Dash with a **consumable** selected → runtime error mid-function (permanent invulnerability as a side effect; in debug builds the debugger stops) | Edge case | Reproduce the release-build outcome, or guard and log. Ask |
+| B7 | Medium Parry / Medium Dash with a **consumable** selected → runtime error mid-function (permanent invulnerability as a side effect; in debug builds the debugger stops) | Edge case | Preserved at first, fixed 2027-01-02 (D69) |
 | B8 | Health Potion eligibility uses base `maxHp` 100, not upgraded max | Potion refused above 100 HP | Preserved at first, fixed 2027-01-01 (D56) |
 | B9 | `PlayerDeathSound` uses the Master bus, so the SFX slider does not affect it | Minor | Preserve |
 | B10 | `swap_item` neither duplicates the item nor re-applies weapon modifiers | Old weapon's speed/crit modifier persists until a slot change | Preserve |

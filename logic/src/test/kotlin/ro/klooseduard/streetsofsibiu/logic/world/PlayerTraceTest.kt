@@ -148,7 +148,5 @@ class PlayerTraceTest {
     )
 
     @Test
-    fun parriesAndScriptErrorPathsMatchGodot() = check(
-        listOf("normal_parry", "medium_parry_with_consumable_selected", "medium_dash_with_consumable_selected"),
-    )
+    fun normalParryMatchesGodot() = check(listOf("normal_parry"))
 }

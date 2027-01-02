@@ -302,6 +302,36 @@ class PlayerMechanicsTest {
     }
 
     @Test
+    fun reloadParryWithAConsumableSelectedIsInvulnerableOnlyForTheParry() {
+        val rig = Rig(parry = ParryType.MEDIUM)
+        rig.player.heldItem = HeldConsumable()
+        rig.tap(Action.PARRY)
+        rig.player.takeDmg(10.0)
+        assertEquals(100.0, rig.player.hp, 0.0)
+        rig.tick(4)
+        assertTrue(rig.player.modulate.b < 1.0)
+        rig.seconds(0.25)
+        rig.player.takeDmg(10.0)
+        assertEquals(90.0, rig.player.hp, 0.0)
+        assertEquals(Rgba.WHITE, rig.player.modulate)
+    }
+
+    @Test
+    fun mediumDashWithAConsumableSelectedSlidesAndEndsInvulnerability() {
+        val rig = Rig(DashType.MEDIUM)
+        rig.player.heldItem = HeldConsumable()
+        rig.hold(Action.MOVE_RIGHTWARD)
+        rig.tick(2)
+        rig.tap(Action.BLINK)
+        assertTrue(rig.player.isSliding)
+        rig.player.takeDmg(10.0)
+        assertEquals(100.0, rig.player.hp, 0.0)
+        rig.untilSlideEnds()
+        rig.player.takeDmg(10.0)
+        assertEquals(90.0, rig.player.hp, 0.0)
+    }
+
+    @Test
     fun chargeParryStanceStopsMovementForOneSecondThenEnds() {
         val rig = Rig(parry = ParryType.CHARGE)
         rig.tap(Action.PARRY)

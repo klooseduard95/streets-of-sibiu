@@ -53,7 +53,7 @@ Scurtăturile se aplică doar primului nivel al unei rulări. După test: force-
 | B1 | Atingeți „Cool thingo” | Efect de televizor vechi (linii, margini întunecate, zgomot, bară care coboară); butoanele încă funcționează | | |
 | B2 | Atingeți din nou „Cool thingo” | Efectul dispare | | |
 | B3 | Porniți efectul, mergeți în Options, apoi „Go Back” | Meniul revine **fără** efect (ca în original) | | |
-| B4 | În Options mutați pe rând Master, Music, SFX la 0 și înapoi | Volumul muzicii se schimbă imediat; la 0 nu se aude | | |
+| B4 | În Options mutați pe rând Master, Music, SFX la 0 și înapoi | Volumul muzicii se schimbă imediat; la 0 nu se aude. Glisoarele se prind ușor cu degetul, din prima | | |
 | B4b | Schimbați cele trei volume, închideți jocul complet (și din aplicațiile recente) și porniți-l din nou | Volumele rămân cum le-ați lăsat, și în Options, și la sunet | | |
 | B5 | Start Game | Apare tutorialul peste meniu (cu efectul CRT sub el, dacă era pornit) | | |
 | B6 | În tutorial atingeți „Start” | Ecran negru care se luminează, camera de start a nivelului 1, HUD (HP 100/100, Shield 0), inventar în dreapta, harta în stânga sus, Punch selectat | | |
@@ -111,6 +111,7 @@ Scurtăturile se aplică doar primului nivel al unei rulări. După test: force-
 | F1 | Fără dash deblocat, apăsați DASH | O alunecare scurtă de ~40 px (ca în original) | | |
 | F2 | Short: mergeți și apăsați DASH | Teleport scurt pe direcția de mers, apoi alunecare; personajul se colorează albastru; o urmă de „fantome”; nu primește daune în timpul alunecării; 1 s pauză până la următorul | | |
 | F3 | Medium | Ca Short, cu pauză de 0,5 s și +2 muniție la arma din mână | | |
+| F3b | Medium cu o poțiune selectată | Alunecare normală; după ea personajul primește din nou daune | | |
 
 ## G. Parry (scurtătură: `-e parry normal`, `medium`, `charge` și `-e enemies 'thief@300,0'`)
 
@@ -119,6 +120,7 @@ Scurtăturile se aplică doar primului nivel al unei rulări. După test: force-
 | G1 | Fără parry deblocat, apăsați PARRY | Nu se întâmplă nimic (ca în original) | | |
 | G2 | Normal: PARRY chiar când lovește inamicul | Clipire verde, nicio daună; 1 s până la următorul | | |
 | G3 | Medium („Reload”) | Clipire galbenă, primește muniție | | |
+| G3b | Medium cu o poțiune selectată, apoi lăsați inamicul să lovească după parry | Clipire galbenă; după parry personajul primește din nou daune | | |
 | G4 | Charge: PARRY, stați pe loc 1 s și lăsați inamicul să lovească | Nicio daună, apoi personajul e foarte rapid 2 s și lovește mult mai tare 0,5 s | | |
 
 ## H. Inamici (scurtătură: `-e enemies '…'`)

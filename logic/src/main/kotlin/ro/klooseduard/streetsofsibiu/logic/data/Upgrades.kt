@@ -93,7 +93,7 @@ object UpgradePools {
 
     val parryChoices = listOf(
         UpgradeCard.ParryCard(
-            "Charge Parry\nCharges for 1s then parries\nCan't move during charge up\nIf successful x2 primary weapons damage for 1s, reduces parry cooldown by 4s and +25% speed\n10s Cooldown",
+            "Charge Parry\nCharges for 1s then parries\nCan't move during charge up\nIf successful x10 weapon damage for 0.5s, reduces parry cooldown by 4s and +25% speed\n10s Cooldown",
             ICONS + "parry2.png", ParryType.CHARGE),
         UpgradeCard.ParryCard("Reload Parry\nNegates damage\nReloads 10 bullets\n1.5s Cooldown", ICONS + "parry3.png", ParryType.MEDIUM),
     )

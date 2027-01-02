@@ -83,7 +83,7 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
     fun physicsProcess(input: ActionInput<Action>, world: StaticWorld, delta: Double) {
         if (!physicsEnabled) return
         if (!isSliding) {
-            if (!handleParry(input)) return
+            handleParry(input)
             val (dx, dy) = moveDirection(input)
             handleItem(input)
             if (dx != 0.0 || dy != 0.0) {
@@ -94,7 +94,7 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
                 animator.stop()
             }
             if (input.isJustPressed(Action.BLINK) && dashTimer.isStopped) {
-                if (!startDash(dx, dy)) return
+                startDash(dx, dy)
             }
         } else {
             val (dx, dy) = moveDirection(input)
@@ -149,7 +149,7 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
 
     fun clearWeaponModifiers() = weaponModifiers.clear()
 
-    private fun startDash(dx: Double, dy: Double): Boolean {
+    private fun startDash(dx: Double, dy: Double) {
         onSound(PlayerSound.DASH)
         if (dx != 0.0 || dy != 0.0) {
             when (selectedDash) {
@@ -163,11 +163,7 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
                     teleportAlong(dx, dy)
                     dashTimer.start(PlayerDefs.dashCooldown(DashType.MEDIUM))
                     canTakeDmg = false
-                    when (val item = heldItem) {
-                        is HeldWeapon -> item.currentAmmo = min(item.currentAmmo + 2, item.ammoCapacity)
-                        is HeldConsumable -> return false
-                        null -> {}
-                    }
+                    (heldItem as? HeldWeapon)?.let { it.currentAmmo = min(it.currentAmmo + 2, it.ammoCapacity) }
                 }
                 DashType.NONE -> {
                     boost(dx, dy)
@@ -179,7 +175,6 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
         slideTime = 0.0
         ghostTimer.start()
         addGhost()
-        return true
     }
 
     private fun boost(dx: Double, dy: Double) {
@@ -214,16 +209,15 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
         }
     }
 
-    private fun handleParry(input: ActionInput<Action>): Boolean {
+    private fun handleParry(input: ActionInput<Action>) {
         if (input.isJustPressed(Action.PARRY) && parryTimer.isStopped) {
             when (selectedParry) {
                 ParryType.NORMAL -> normalParry()
-                ParryType.MEDIUM -> return mediumParry()
+                ParryType.MEDIUM -> mediumParry()
                 ParryType.CHARGE -> chargeParry()
                 null -> {}
             }
         }
-        return true
     }
 
     private fun normalParry() {
@@ -234,18 +228,16 @@ class Player(start: Vec2, private val runtime: GameRuntime, parent: SceneNode? =
         runtime.createTimer(0.2, processAlways = false).onTimeout { canTakeDmg = true }
     }
 
-    private fun mediumParry(): Boolean {
+    private fun mediumParry() {
         onSound(PlayerSound.PARRY)
         canTakeDmg = false
         parryTimer.start(PlayerDefs.parryCooldown(ParryType.MEDIUM))
         when (val item = heldItem) {
             is HeldWeapon -> if (item.isSniper) item.currentAmmo = item.ammoCapacity else if (item.ammoCapacity > 0) item.currentAmmo += 10
-            is HeldConsumable -> return false
-            null -> {}
+            else -> {}
         }
         flash(Rgba.PARRY_YELLOW)
         runtime.createTimer(0.2, processAlways = false).onTimeout { canTakeDmg = true }
-        return true
     }
 
     private fun chargeParry() {
