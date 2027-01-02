@@ -49,16 +49,34 @@ try {
 <main style="display: contents">
 <section class="pavement" id="noutati">
 <div class="wrap">
-<h2>Ce e nou în beta8</h2>
+<h2>Ce e nou în beta9</h2>
 <div class="news">
 <article class="tile big">
-<div><h3>Joc pe tot ecranul</h3><p>Fără benzi negre, pe orice telefon. Camera ține personajul departe de degetele tale.</p></div>
-<img src="images/fight.webp" alt="Luptă la o intersecție, cu harta în stânga și inventarul în dreapta" width="1100" height="495" loading="lazy">
+<div><h3>King Rotta poate fi învins</h3><p>Globurile lui apar pe un cerc, se luminează roșu și abia apoi pornesc. Ai timp să te ferești.</p></div>
+<img src="images/rotta-fight.webp" alt="King Rotta într-o intersecție, cu trei globuri înconjurate de lumină roșie în fața jucătorului" width="1100" height="495" loading="lazy">
 </article>
-<article class="tile half"><div class="icon"><img src="images/portal.png" alt=""></div><div><h3>Continui de unde ai rămas</h3><p>Jocul salvează la începutul fiecărui nivel, de la nivelul 2. Apasă Continue în meniu.</p></div></article>
-<article class="tile half"><div class="icon"><img src="images/potion.png" alt=""></div><div><h3>Poțiuni din două atingeri</h3><p>Prima alege poțiunea, a doua o folosește. Health Potion te vindecă până la viața maximă mărită.</p></div></article>
-<article class="tile half"><div class="icon"><i class="sprite still right player" style="background-position-y: -306px"></i></div><div><h3>Mișcare mai precisă</h3><p>Joystickul din stânga urmărește degetul și simte și mișcările mici.</p></div></article>
-<article class="tile half"><div class="icon"><img src="images/negev.png" alt=""></div><div><h3>Arme reechilibrate</h3><p>Medium Rifle, SMG și Negev lovesc mai tare, iar drujba nu mai crește fără limită.</p></div></article>
+<article class="tile half"><div class="icon"><i class="sprite still right player" style="background-position-y: -306px"></i></div><div><h3>Țintești mai ușor</h3><p>Ținta e verde și nu mai iese din ecran, iar joystickul din dreapta e mai stabil.</p></div></article>
+<article class="tile half"><div class="icon"><img src="images/ghost.png" alt=""></div><div><h3>Fantomele contează</h3><p>Inamicii atinși de sferele lor lovesc cu 30% mai tare timp de 3 secunde. Îi recunoști după aura gri.</p></div></article>
+<article class="tile half"><div class="icon"><img src="images/negev.png" alt=""></div><div><h3>Knife și Negev mai puternice</h3><p>Ambele arme lovesc mai tare.</p></div></article>
+<article class="tile half"><div class="icon"><img src="images/potion.png" alt=""></div><div><h3>Înapoi la armă</h3><p>După ce folosești o poțiune, ai din nou în mână ultima armă.</p></div></article>
+</div>
+<div class="older">
+<h3>Tot în beta9</h3>
+<ul>
+<li><strong>Volumele se păstrează</strong> după ce închizi jocul, iar glisoarele din Options sunt mai mari.</li>
+<li><strong>Reload Parry și Medium Dash</strong> nu te mai lasă invulnerabil când ai o poțiune selectată.</li>
+<li><strong>Cardul Charge Parry</strong> arată efectul real: daune x10 timp de 0,5 secunde.</li>
+</ul>
+</div>
+<div class="older">
+<h3>Din beta8</h3>
+<ul>
+<li><strong>Joc pe tot ecranul,</strong> fără benzi negre.</li>
+<li><strong>Continui de unde ai rămas:</strong> jocul salvează la începutul fiecărui nivel, de la nivelul 2.</li>
+<li><strong>Poțiuni din două atingeri:</strong> prima alege poțiunea, a doua o folosește.</li>
+<li><strong>Joystickul din stânga</strong> urmărește degetul și simte și mișcările mici.</li>
+<li><strong>Arme reechilibrate:</strong> Medium Rifle și SMG lovesc mai tare, iar drujba nu mai crește fără limită.</li>
+</ul>
 </div>
 <div class="older">
 <h3>Din beta7</h3>
